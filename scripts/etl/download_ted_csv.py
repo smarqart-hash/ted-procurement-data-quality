@@ -75,59 +75,70 @@ def explore_zip(zip_path: Path) -> None:
             print(f"\nZeilen: {len(df)}")
 
 
+def extract_csv_from_zip(zip_path: Path) -> Path:
+    """Entpackt die CSV aus dem ZIP nach data/raw/ und gibt den Pfad zurueck."""
+    csv_files = list_zip_contents(zip_path)
+    if not csv_files:
+        print("FEHLER: Keine CSV-Dateien im ZIP gefunden!")
+        sys.exit(1)
+
+    csv_name = csv_files[0]
+    extract_path = RAW_DIR / csv_name
+
+    if extract_path.exists():
+        print(f"CSV bereits entpackt: {extract_path}")
+        return extract_path
+
+    print(f"Entpacke {csv_name} nach {RAW_DIR}...")
+    with zipfile.ZipFile(zip_path) as zf:
+        zf.extract(csv_name, RAW_DIR)
+    print(f"Entpackt: {extract_path} ({extract_path.stat().st_size / 1e9:.1f} GB)")
+    return extract_path
+
+
 def process_zip(
     zip_path: Path,
     cpv_col: str = "CPV",
     country_col: str = "ISO_COUNTRY_CODE",
-    date_col: str = "DT_DISPATCH",
 ) -> None:
-    """Filtert alle CSVs im ZIP und speichert als Parquet."""
-    csv_files = list_zip_contents(zip_path)
-    print(f"Verarbeite {len(csv_files)} CSV-Dateien aus {zip_path.name}...")
+    """Entpackt CSV, filtert chunkweise und speichert als Parquet."""
+    # Schritt 1: CSV entpacken (ZIP-Stream ist zu gross fuer chunkweises Lesen)
+    csv_path = extract_csv_from_zip(zip_path)
 
+    print(f"Filtere {csv_path.name} (CPV 45, DE, 2018-2023)...")
     all_filtered: list[pd.DataFrame] = []
     total_raw = 0
 
-    with zipfile.ZipFile(zip_path) as zf:
-        for csv_name in tqdm(csv_files, desc="CSV-Dateien"):
-            with zf.open(csv_name) as f:
-                # Chunkweise lesen fuer grosse Dateien
-                for chunk in pd.read_csv(
-                    f, chunksize=50000, low_memory=False, encoding="utf-8"
-                ):
-                    total_raw += len(chunk)
+    # Chunkweise von Disk lesen — YEAR-Spalte statt Datum-Parsing (schneller)
+    for chunk in tqdm(
+        pd.read_csv(csv_path, chunksize=50000, low_memory=False, encoding="utf-8"),
+        desc="Chunks",
+    ):
+        total_raw += len(chunk)
 
-                    # CPV 45 filtern
-                    if cpv_col not in chunk.columns:
-                        print(
-                            f"  WARNUNG: Spalte '{cpv_col}' nicht in {csv_name}"
-                        )
-                        continue
-                    mask_cpv = chunk[cpv_col].astype(str).str.startswith("45")
+        # CPV 45 filtern
+        if cpv_col not in chunk.columns:
+            print(f"  WARNUNG: Spalte '{cpv_col}' nicht gefunden!")
+            continue
+        mask_cpv = chunk[cpv_col].astype(str).str.startswith("45")
 
-                    # Land DE filtern
-                    if country_col not in chunk.columns:
-                        print(
-                            f"  WARNUNG: Spalte '{country_col}' nicht in {csv_name}"
-                        )
-                        continue
-                    mask_country = (
-                        chunk[country_col]
-                        .astype(str)
-                        .str.upper()
-                        .isin(["DE", "DEU"])
-                    )
+        # Land DE filtern
+        if country_col not in chunk.columns:
+            print(f"  WARNUNG: Spalte '{country_col}' nicht gefunden!")
+            continue
+        mask_country = (
+            chunk[country_col].astype(str).str.upper().isin(["DE", "DEU"])
+        )
 
-                    # Zeitraum 2018-2023 filtern (falls Spalte vorhanden)
-                    if date_col in chunk.columns:
-                        dates = pd.to_datetime(chunk[date_col], errors="coerce")
-                        mask_date = dates.dt.year.between(2018, 2023)
-                    else:
-                        mask_date = pd.Series(True, index=chunk.index)
+        # Zeitraum 2018-2023 filtern (YEAR-Spalte ist schneller als Datum-Parsing)
+        if "YEAR" in chunk.columns:
+            mask_date = chunk["YEAR"].between(2018, 2023)
+        else:
+            mask_date = pd.Series(True, index=chunk.index)
 
-                    filtered = chunk[mask_cpv & mask_country & mask_date]
-                    if len(filtered) > 0:
-                        all_filtered.append(filtered)
+        filtered = chunk[mask_cpv & mask_country & mask_date]
+        if len(filtered) > 0:
+            all_filtered.append(filtered)
 
     if not all_filtered:
         print("FEHLER: Keine Records nach Filterung gefunden!")
@@ -178,14 +189,11 @@ if __name__ == "__main__":
         default="ISO_COUNTRY_CODE",
         help="Name der Laender-Spalte",
     )
-    parser.add_argument(
-        "--date-col", default="DT_DISPATCH", help="Name der Datums-Spalte"
-    )
     args = parser.parse_args()
 
     if args.explore:
         explore_zip(args.explore)
     elif args.process:
-        process_zip(args.process, args.cpv_col, args.country_col, args.date_col)
+        process_zip(args.process, args.cpv_col, args.country_col)
     else:
         parser.print_help()
