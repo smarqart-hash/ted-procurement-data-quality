@@ -1,4 +1,5 @@
 """Hilfsfunktionen fuer explorative Datenanalyse."""
+
 import pandas as pd
 
 
@@ -13,9 +14,7 @@ def compute_null_matrix(df: pd.DataFrame) -> dict[str, float]:
     return {col: float(df[col].isna().mean()) for col in df.columns}
 
 
-def compute_yearly_coverage(
-    df: pd.DataFrame, value_col: str, year_col: str = "YEAR"
-) -> pd.Series:
+def compute_yearly_coverage(df: pd.DataFrame, value_col: str, year_col: str = "YEAR") -> pd.Series:
     """Berechnet Coverage (Nicht-Null-Anteil) eines Feldes pro Jahr.
 
     Returns:

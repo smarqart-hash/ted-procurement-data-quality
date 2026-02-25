@@ -1,10 +1,11 @@
 # tests/utils/test_validate_tender.py
 """Tests fuer Tender-Plausibilitaetspruefungen."""
-import pytest
-import pandas as pd
+
 from datetime import date
 
-from scripts.utils.validate_tender import validate_tender_df, ValidationResult
+import pandas as pd
+
+from scripts.utils.validate_tender import validate_tender_df
 
 
 class TestValidateTenderDf:
@@ -47,56 +48,66 @@ class TestValidateTenderDf:
 
     def test_can_award_before_dispatch_valid(self):
         """Bei CAN ist award_date vor publication_date (dispatch) normales Verhalten."""
-        df = self._make_df({
-            "award_date": [date(2020, 3, 1)],
-            "publication_date": [date(2020, 6, 15)],
-            "notice_type": ["CAN"],
-        })
+        df = self._make_df(
+            {
+                "award_date": [date(2020, 3, 1)],
+                "publication_date": [date(2020, 6, 15)],
+                "notice_type": ["CAN"],
+            }
+        )
         result = validate_tender_df(df)
         assert result.invalid_count == 0  # KEIN Fehler
 
     def test_non_can_award_before_publication_flagged(self):
         """Bei Nicht-CAN ist award_date vor publication_date ein Fehler."""
-        df = self._make_df({
-            "award_date": [date(2019, 1, 1)],
-            "publication_date": [date(2020, 6, 15)],
-            "notice_type": ["CN"],  # Contract Notice, nicht CAN
-        })
+        df = self._make_df(
+            {
+                "award_date": [date(2019, 1, 1)],
+                "publication_date": [date(2020, 6, 15)],
+                "notice_type": ["CN"],  # Contract Notice, nicht CAN
+            }
+        )
         result = validate_tender_df(df)
         assert result.invalid_count > 0
 
     def test_award_way_before_publication_flagged(self):
         """award_date > 365 Tage vor publication_date ist auch bei CAN verdaechtig."""
-        df = self._make_df({
-            "award_date": [date(2018, 1, 1)],
-            "publication_date": [date(2020, 6, 15)],
-            "notice_type": ["CAN"],
-        })
+        df = self._make_df(
+            {
+                "award_date": [date(2018, 1, 1)],
+                "publication_date": [date(2020, 6, 15)],
+                "notice_type": ["CAN"],
+            }
+        )
         result = validate_tender_df(df)
         assert result.invalid_count > 0
 
     def test_abort_on_high_invalid_rate(self):
         """Mehr als 5% ungueltige Records erzeugt Warnung."""
         # 2 von 3 Records ungueltig = 66%
-        df = pd.DataFrame({
-            "notice_id": ["valid-1", None, None],
-            "publication_date": [date(2020, 6, 15)] * 3,
-            "cpv_code": ["45210000"] * 3,
-            "country_code": ["DE"] * 3,
-            "notice_type": ["CAN"] * 3,
-            "procedure_type": ["open"] * 3,
-            "estimated_value": [5500000.0, None, None],
-            "award_value": [None, None, None],
-        })
+        df = pd.DataFrame(
+            {
+                "notice_id": ["valid-1", None, None],
+                "publication_date": [date(2020, 6, 15)] * 3,
+                "cpv_code": ["45210000"] * 3,
+                "country_code": ["DE"] * 3,
+                "notice_type": ["CAN"] * 3,
+                "procedure_type": ["open"] * 3,
+                "estimated_value": [5500000.0, None, None],
+                "award_value": [None, None, None],
+            }
+        )
         result = validate_tender_df(df)
         assert result.abort_recommended
 
     def test_null_report_generated(self):
         """Null-Report zaehlt fehlende Werte pro Feld."""
-        df = self._make_df({
-            "estimated_value": [None],
-            "num_bids": [None],
-        })
+        df = self._make_df(
+            {
+                "estimated_value": [None],
+                "num_bids": [None],
+            }
+        )
         result = validate_tender_df(df)
         assert "estimated_value" in result.null_report
         assert result.null_report["estimated_value"] == 1.0  # 100% null

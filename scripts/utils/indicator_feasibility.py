@@ -1,4 +1,5 @@
 """Machbarkeitspruefung: Welche Indikatoren sind mit den Daten berechenbar?"""
+
 from dataclasses import dataclass
 
 import pandas as pd
@@ -103,8 +104,7 @@ def check_indicator_feasibility(
             val_cov = coverage.get("VALUE_EURO", 0.0)
             if est_cov < 0.50 and val_cov >= 0.50:
                 notes_parts.append(
-                    "Eingeschraenkt: estimated_value unbrauchbar, "
-                    "nur VALUE_EURO verfuegbar"
+                    "Eingeschraenkt: estimated_value unbrauchbar, " "nur VALUE_EURO verfuegbar"
                 )
                 all_above_min = False
 
@@ -116,14 +116,12 @@ def check_indicator_feasibility(
 
         if defn["id"] == 7:  # Keine Bekanntmachung
             notes_parts.append(
-                "Pruefe ob CN-Records (Contract Notices) im Datensatz "
-                "enthalten sind"
+                "Pruefe ob CN-Records (Contract Notices) im Datensatz " "enthalten sind"
             )
 
         if defn["id"] == 8:  # Vertragsnachtraege
             notes_parts.append(
-                "Pruefe ob Modification-Notices im Datensatz enthalten "
-                "oder separat zu laden"
+                "Pruefe ob Modification-Notices im Datensatz enthalten " "oder separat zu laden"
             )
 
         missing_fields = [n for n in notes_parts if "fehlt" in n.lower()]

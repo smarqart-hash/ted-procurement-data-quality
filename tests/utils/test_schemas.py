@@ -1,7 +1,10 @@
 # tests/utils/test_schemas.py
 """Tests fuer TED-Record Schema-Validierung."""
-import pytest
+
 from datetime import date
+
+import pytest
+
 from scripts.utils.schemas import TedRecord
 
 

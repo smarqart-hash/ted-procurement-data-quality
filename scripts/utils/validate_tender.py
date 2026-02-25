@@ -1,9 +1,9 @@
 # scripts/utils/validate_tender.py
 """Plausibilitaetspruefungen fuer TED-Vergaberecords."""
+
 from dataclasses import dataclass, field
 
 import pandas as pd
-
 
 # Felder die niemals null sein duerfen
 REQUIRED_FIELDS = ["notice_id", "publication_date", "cpv_code", "country_code"]
@@ -103,9 +103,12 @@ def validate_tender_df(df: pd.DataFrame) -> ValidationResult:
             days_diff = (pub_dt - award_dt).dt.days
 
             # Bei CAN: award_date darf bis 365 Tage vor publication_date liegen
-            is_can = date_check.get(
-                "notice_type", pd.Series("", index=date_check.index)
-            ).astype(str).str.upper().isin(["CAN", "CONTRACT AWARD"])
+            is_can = (
+                date_check.get("notice_type", pd.Series("", index=date_check.index))
+                .astype(str)
+                .str.upper()
+                .isin(["CAN", "CONTRACT AWARD"])
+            )
             bad_dates = pd.Series(False, index=date_check.index)
 
             # Nicht-CAN: award_date vor publication_date ist Fehler

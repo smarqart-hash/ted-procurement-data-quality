@@ -14,7 +14,6 @@ from pathlib import Path
 import pandas as pd
 from tqdm import tqdm
 
-
 PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 RAW_DIR = PROJECT_ROOT / "data" / "raw"
 CHECKSUMS_FILE = PROJECT_ROOT / "data" / "checksums.sha256"

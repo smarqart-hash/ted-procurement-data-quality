@@ -1,9 +1,9 @@
 # tests/utils/test_data_checks.py
 """Tests fuer Daten-Integritaetschecks."""
-import pandas as pd
-import pytest
 
-from scripts.utils.data_checks import check_duplicates, check_analysis_level
+import pandas as pd
+
+from scripts.utils.data_checks import check_analysis_level, check_duplicates
 
 
 class TestCheckDuplicates:
@@ -26,18 +26,22 @@ class TestCheckDuplicates:
 class TestCheckAnalysisLevel:
     def test_lot_level_detected(self):
         """Mehrere Records pro Notice = Lot-Ebene."""
-        df = pd.DataFrame({
-            "ID_NOTICE_CAN": ["N1", "N1", "N1", "N2"],
-            "ID_AWARD": ["A1", "A2", "A3", "A4"],
-        })
+        df = pd.DataFrame(
+            {
+                "ID_NOTICE_CAN": ["N1", "N1", "N1", "N2"],
+                "ID_AWARD": ["A1", "A2", "A3", "A4"],
+            }
+        )
         result = check_analysis_level(df)
         assert result["level"] == "lot"
 
     def test_notice_level_detected(self):
         """Ein Record pro Notice = Notice-Ebene."""
-        df = pd.DataFrame({
-            "ID_NOTICE_CAN": ["N1", "N2", "N3"],
-            "ID_AWARD": ["A1", "A2", "A3"],
-        })
+        df = pd.DataFrame(
+            {
+                "ID_NOTICE_CAN": ["N1", "N2", "N3"],
+                "ID_AWARD": ["A1", "A2", "A3"],
+            }
+        )
         result = check_analysis_level(df)
         assert result["level"] == "notice"

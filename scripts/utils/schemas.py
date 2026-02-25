@@ -1,9 +1,10 @@
 # scripts/utils/schemas.py
 """Pydantic-Schemas fuer TED-Vergaberecords (CPV 45, DE)."""
+
 from datetime import date
 from typing import Optional
 
-from pydantic import BaseModel, field_validator, computed_field
+from pydantic import BaseModel, computed_field, field_validator
 
 # EU-Schwellenwerte Bauleistungen — aus config/scoring_v1.yaml
 THRESHOLD_HISTORY: dict[str, int] = {

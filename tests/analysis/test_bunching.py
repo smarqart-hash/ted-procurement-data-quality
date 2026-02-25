@@ -1,8 +1,8 @@
 # tests/analysis/test_bunching.py
 """Tests fuer Bunching-Estimator (Kleven/Waseem 2013)."""
+
 import numpy as np
 import pandas as pd
-import pytest
 
 from scripts.analysis.bunching import bunching_estimator, scaled_bunching_params
 
@@ -27,24 +27,31 @@ class TestBunchingEstimatorBasic:
         """Ergebnis enthaelt alle erwarteten Keys."""
         data = self._make_uniform_data()
         result = bunching_estimator(data, threshold=1.0, bin_width=0.01)
-        required = ["excess_mass_ratio", "se", "ci_lower", "ci_upper",
-                     "p_value", "n_window", "bins", "observed_counts",
-                     "counterfactual_counts", "excluded_mask"]
+        required = [
+            "excess_mass_ratio",
+            "se",
+            "ci_lower",
+            "ci_upper",
+            "p_value",
+            "n_window",
+            "bins",
+            "observed_counts",
+            "counterfactual_counts",
+            "excluded_mask",
+        ]
         for key in required:
             assert key in result, f"Key '{key}' fehlt"
 
     def test_no_bunching_not_significant(self):
         """Gleichverteilte Daten: kein signifikantes Bunching."""
         data = self._make_uniform_data(n=5000)
-        result = bunching_estimator(data, threshold=1.0, bin_width=0.01,
-                                     n_bootstrap=200)
+        result = bunching_estimator(data, threshold=1.0, bin_width=0.01, n_bootstrap=200)
         assert result["p_value"] > 0.05
 
     def test_bunching_detected(self):
         """Kuenstliches Bunching wird als positiv erkannt."""
         data = self._make_bunching_data(n=5000)
-        result = bunching_estimator(data, threshold=1.0, bin_width=0.01,
-                                     n_bootstrap=200)
+        result = bunching_estimator(data, threshold=1.0, bin_width=0.01, n_bootstrap=200)
         assert result["excess_mass_ratio"] > 0
 
     def test_too_few_values_returns_error(self):
@@ -64,8 +71,7 @@ class TestBunchingEstimatorBasic:
     def test_no_redundant_keys(self):
         """Keine redundanten Keys wie n_bunching_region (D-03)."""
         data = self._make_uniform_data()
-        result = bunching_estimator(data, threshold=1.0, bin_width=0.01,
-                                     n_bootstrap=50)
+        result = bunching_estimator(data, threshold=1.0, bin_width=0.01, n_bootstrap=50)
         assert "n_bunching_region" not in result
 
 
@@ -79,13 +85,13 @@ class TestIntegrationConstraint:
     def test_counterfactual_mass_equals_observed(self):
         """Kontrafaktische Gesamtmasse = beobachtete Gesamtmasse (Integration Constraint)."""
         data = self._make_uniform_data()
-        result = bunching_estimator(data, threshold=1.0, bin_width=0.01,
-                                     n_bootstrap=50)
+        result = bunching_estimator(data, threshold=1.0, bin_width=0.01, n_bootstrap=50)
         observed_total = result["observed_counts"].sum()
         cf_total = result["counterfactual_counts"].sum()
         # Toleranz 2% — perfekte Gleichheit unrealistisch bei Polynom-Fit
-        assert abs(cf_total - observed_total) / observed_total < 0.02, \
-            f"Massendifferenz {abs(cf_total - observed_total)/observed_total:.4f} > 2%"
+        assert (
+            abs(cf_total - observed_total) / observed_total < 0.02
+        ), f"Massendifferenz {abs(cf_total - observed_total)/observed_total:.4f} > 2%"
 
 
 class TestResidualBootstrap:
@@ -98,17 +104,20 @@ class TestResidualBootstrap:
     def test_bootstrap_method_param_accepted(self):
         """bootstrap_method Parameter wird akzeptiert."""
         data = self._make_uniform_data()
-        result = bunching_estimator(data, threshold=1.0, bin_width=0.01,
-                                     n_bootstrap=50, bootstrap_method="residual")
+        result = bunching_estimator(
+            data, threshold=1.0, bin_width=0.01, n_bootstrap=50, bootstrap_method="residual"
+        )
         assert "error" not in result
 
     def test_both_bootstrap_methods_produce_se(self):
         """Beide Bootstrap-Methoden liefern endliche SE."""
         data = self._make_uniform_data()
-        r_nonparam = bunching_estimator(data, threshold=1.0, bin_width=0.01,
-                                         n_bootstrap=100, bootstrap_method="nonparametric")
-        r_residual = bunching_estimator(data, threshold=1.0, bin_width=0.01,
-                                         n_bootstrap=100, bootstrap_method="residual")
+        r_nonparam = bunching_estimator(
+            data, threshold=1.0, bin_width=0.01, n_bootstrap=100, bootstrap_method="nonparametric"
+        )
+        r_residual = bunching_estimator(
+            data, threshold=1.0, bin_width=0.01, n_bootstrap=100, bootstrap_method="residual"
+        )
         assert np.isfinite(r_nonparam["se"])
         assert np.isfinite(r_residual["se"])
 
@@ -123,15 +132,13 @@ class TestPercentilePValue:
     def test_percentile_p_value_present(self):
         """Ergebnis enthaelt percentile_p_value."""
         data = self._make_uniform_data()
-        result = bunching_estimator(data, threshold=1.0, bin_width=0.01,
-                                     n_bootstrap=100)
+        result = bunching_estimator(data, threshold=1.0, bin_width=0.01, n_bootstrap=100)
         assert "p_value_percentile" in result
 
     def test_bootstrap_normality_check_present(self):
         """Ergebnis enthaelt Shapiro-Wilk p-Wert der Bootstrap-Verteilung."""
         data = self._make_uniform_data()
-        result = bunching_estimator(data, threshold=1.0, bin_width=0.01,
-                                     n_bootstrap=100)
+        result = bunching_estimator(data, threshold=1.0, bin_width=0.01, n_bootstrap=100)
         assert "bootstrap_normality_p" in result
 
 
@@ -146,11 +153,15 @@ class TestScaledBandwidth:
         """+-10% Fenster darf nicht an 'zu wenige Bins' scheitern."""
         params = scaled_bunching_params(window_pct=0.10)
         data = self._make_uniform_data(n=10000)
-        result = bunching_estimator(data, threshold=1.0, bin_width=0.01,
-                                     poly_degree=params["poly_degree"],
-                                     bunching_lower_pct=params["bunching_lower_pct"],
-                                     bunching_upper_pct=params["bunching_upper_pct"],
-                                     n_bootstrap=50)
+        result = bunching_estimator(
+            data,
+            threshold=1.0,
+            bin_width=0.01,
+            poly_degree=params["poly_degree"],
+            bunching_lower_pct=params["bunching_lower_pct"],
+            bunching_upper_pct=params["bunching_upper_pct"],
+            n_bootstrap=50,
+        )
         assert "error" not in result
 
     def test_very_narrow_window_scales_bunching(self):

@@ -8,12 +8,12 @@ Regeln:
 Verwendung:
     python scripts/etl/prepare_clean_dataset.py
 """
+
 import hashlib
 from dataclasses import dataclass
 from pathlib import Path
 
 import pandas as pd
-
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 RAW_PATH = PROJECT_ROOT / "data" / "raw" / "ted_cpv45_de_2018_2023.parquet"
