@@ -223,6 +223,39 @@ Gleicher Auftraggeber/Auftragnehmer mit verschiedenen Schreibweisen wird als ver
 
 ---
 
+## Gate G1b — Phase-1-Abschluss
+
+| # | Kriterium | Ergebnis | Bestanden? |
+|---|-----------|----------|:----------:|
+| G1b-1 | EDA-Notebook fehlerfrei | `notebooks/02_eda.ipynb` — 27 Zellen, 9 Figuren, keine Errors | Ja |
+| G1b-2 | Datenqualitaets-Report vollstaendig | Dieses Dokument (9 Abschnitte + Gate) | Ja |
+| G1b-3 | >=5/8 Indikatoren machbar | 7/8 machbar (nur #5 Preisanomalien nicht) | Ja |
+| G1b-4 | Bereinigter Datensatz + Checksum | `data/processed/ted_cpv45_de_2018_2023_clean.parquet` (115.494 Records) | Ja |
+| G1b-5 | Alle Tests gruen | 54/54 passed | Ja |
+| G1b-6 | Bunching-Report (G1a) | `notebooks/01_schwellenwert_bunching.ipynb` + Review-Fixes | Ja |
+| G1b-7 | SHA-256 Checksums aktuell | 3 Eintraege in `data/checksums.sha256` | Ja |
+| G1b-8 | Keine Firmennamen in Outputs | Geprueft — alle Buyer anonymisiert (Buyer_1, Buyer_2, ...) | Ja |
+
+**Ergebnis: 8/8 Kriterien bestanden.**
+
+### Empfehlung fuer Phase 2
+
+**GO** — Die Daten sind ausreichend fuer Phase 2 (Supabase + ETL).
+
+Empfohlene Reihenfolge Phase 2:
+1. Supabase-Schema (basierend auf bereinigtem Datensatz, 76 Spalten inkl. data_source)
+2. ETL-Pipeline (Parquet → Supabase mit Validierung + Audit-Trail)
+3. Entity Resolution (Buyer/Supplier Deduplizierung — 8.046 CAE_NAME, 38.541 WIN_NAME)
+4. RLS-Policies und Service-Key-Management
+
+Bekannte Risiken fuer Phase 2:
+- Indikator 5 (Preisanomalien) braucht alternative Methodik (Intra-CPV statt EST vs. AWARD)
+- Indikator 2 (Kurze Fristen) braucht Proxy-Definition (DT_AWARD ist Zuschlagsdatum, nicht Frist)
+- Entity Resolution ist aufwaendig (Fuzzy Matching ueber 38k+ Namen)
+- Lot-vs-Notice-Aggregation muss pro Indikator definiert werden
+
+---
+
 ## 9. Disclaimer
 
 Dieser Report dokumentiert die Datenqualitaet des TED-Datensatzes fuer Forschungszwecke. Alle statistischen Auffaelligkeiten sind **Indikatoren**, keine Tatsachenbehauptungen. Die Analyse dient der wissenschaftlichen Untersuchung von Integritaetsrisiken in oeffentlichen Vergabeverfahren. Methodische Details und Einschraenkungen sind vollstaendig dokumentiert.
