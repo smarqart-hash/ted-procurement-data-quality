@@ -1,0 +1,159 @@
+"""Berechnet alle Indikatoren und aggregiert zum Integritaets-Index.
+
+Verwendung:
+    python scripts/scoring/compute_scores.py
+"""
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+from scripts.scoring.config_loader import load_scoring_config, TED_FIELD_MAP
+from scripts.scoring.indicators import (
+    compute_single_bidder,
+    compute_procedure_type,
+    compute_contract_amendments,
+    compute_repeat_winner,
+    compute_no_publication,
+    compute_short_deadline,
+    compute_price_anomaly,
+    compute_contract_splitting,
+)
+
+
+PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
+CLEAN_PATH = PROJECT_ROOT / "data" / "processed" / "ted_cpv45_de_2018_2023_clean.parquet"
+SCORES_PATH = PROJECT_ROOT / "data" / "processed" / "integrity_scores.parquet"
+
+INDICATOR_COLUMNS = [
+    "ind_1_single_bidder",
+    "ind_2_short_deadline",
+    "ind_3_procedure_type",
+    "ind_4_repeat_winner",
+    "ind_5_price_anomaly",
+    "ind_6_contract_splitting",
+    "ind_7_no_publication",
+    "ind_8_contract_amendments",
+]
+
+
+def aggregate_to_notice_level(df: pd.DataFrame) -> pd.DataFrame:
+    """Aggregiert Lot-Ebene auf Notice-Ebene.
+
+    Regeln:
+    - Modifications (ID_TYPE=6) werden separat gehalten (fuer Indikator 8)
+    - Bei Multi-Lot: konservativster Wert (Minimum NUMBER_OFFERS, Maximum VALUE_EURO)
+    - Erste Verfahrensart (TOP_TYPE) wird uebernommen
+    """
+    # Nur CANs (ID_TYPE=3) fuer Hauptaggregation
+    cans = df[df["ID_TYPE"] == 3].copy()
+
+    if len(cans) == 0:
+        return df.drop_duplicates(subset=["ID_NOTICE_CAN"])
+
+    agg_rules = {
+        "NUMBER_OFFERS": "min",     # Konservativ: wenigste Bieter
+        "VALUE_EURO": "sum",        # Gesamt-Auftragswert
+        "TOP_TYPE": "first",        # Verfahrensart der Notice
+        "CPV": "first",
+        "CAE_NAME": "first",
+        "WIN_NAME": "first",
+        "DT_DISPATCH": "first",
+        "DT_AWARD": "first",
+        "YEAR": "first",
+        "ID_TYPE": "first",
+        "data_source": "first",
+    }
+
+    # Nur vorhandene Spalten aggregieren
+    agg_rules = {k: v for k, v in agg_rules.items() if k in cans.columns}
+
+    result = cans.groupby("ID_NOTICE_CAN", as_index=False).agg(agg_rules)
+    return result
+
+
+def compute_all_indicators(df: pd.DataFrame, df_full: pd.DataFrame) -> pd.DataFrame:
+    """Berechnet alle 8 Indikatoren.
+
+    Args:
+        df: Auf Notice-Ebene aggregierter DataFrame (nur CANs)
+        df_full: Vollstaendiger DataFrame (inkl. Modifications fuer Indikator 8)
+
+    Returns:
+        DataFrame mit ID_NOTICE_CAN + 8 Indikator-Spalten
+    """
+    result = df[["ID_NOTICE_CAN"]].copy()
+
+    result["ind_1_single_bidder"] = compute_single_bidder(df).values
+    result["ind_2_short_deadline"] = compute_short_deadline(df).values
+    result["ind_3_procedure_type"] = compute_procedure_type(df).values
+    result["ind_4_repeat_winner"] = compute_repeat_winner(df).values
+    result["ind_5_price_anomaly"] = compute_price_anomaly(df).values
+    result["ind_6_contract_splitting"] = compute_contract_splitting(df).values
+    result["ind_7_no_publication"] = compute_no_publication(df).values
+
+    # Indikator 8: braucht vollstaendigen DataFrame (mit Modifications)
+    amendments = compute_contract_amendments(df_full)
+    result = result.merge(
+        amendments.rename(columns={"score": "ind_8_contract_amendments"}),
+        on="ID_NOTICE_CAN",
+        how="left",
+    )
+    result["ind_8_contract_amendments"] = result["ind_8_contract_amendments"].fillna(0.0)
+
+    return result
+
+
+def compute_composite_score(scores_df: pd.DataFrame) -> pd.DataFrame:
+    """Berechnet Integritaets-Index (Gleichgewichtung) + Coverage.
+
+    Coverage = Anteil der 8 Indikatoren die nicht NaN sind.
+    Score mit Coverage < 50% wird als "nicht belastbar" markiert.
+    """
+    result = scores_df.copy()
+    ind_cols = [c for c in INDICATOR_COLUMNS if c in scores_df.columns]
+
+    # Coverage: Anteil nicht-NaN Indikatoren
+    result["coverage"] = scores_df[ind_cols].notna().mean(axis=1)
+
+    # Gleichgewichteter Durchschnitt (nur ueber vorhandene Indikatoren)
+    result["integrity_index"] = scores_df[ind_cols].mean(axis=1)
+
+    # Belastbarkeits-Flag
+    result["reliable"] = result["coverage"] >= 0.5
+
+    return result
+
+
+if __name__ == "__main__":
+    config = load_scoring_config()
+    print(f"Scoring-Config: v{config.version}, {len(config.indicators)} Indikatoren")
+
+    print(f"\nLade {CLEAN_PATH}...")
+    df_full = pd.read_parquet(CLEAN_PATH)
+    print(f"Records geladen: {len(df_full):,}")
+
+    print("Aggregiere auf Notice-Ebene...")
+    df_notices = aggregate_to_notice_level(df_full)
+    print(f"Notices: {len(df_notices):,}")
+
+    print("Berechne Indikatoren...")
+    scores = compute_all_indicators(df_notices, df_full)
+
+    print("Berechne Composite Score...")
+    scores = compute_composite_score(scores)
+
+    # Statistiken
+    for col in INDICATOR_COLUMNS:
+        if col in scores.columns:
+            coverage = scores[col].notna().mean()
+            mean_score = scores[col].mean()
+            print(f"  {col}: Coverage {coverage:.1%}, Mean {mean_score:.3f}")
+
+    print(f"\nIntegrity Index: Mean {scores['integrity_index'].mean():.3f}")
+    print(f"Coverage: Mean {scores['coverage'].mean():.1%}")
+    print(f"Reliable (>=50% Coverage): {scores['reliable'].mean():.1%}")
+
+    SCORES_PATH.parent.mkdir(parents=True, exist_ok=True)
+    scores.to_parquet(SCORES_PATH, index=False)
+    print(f"\nGespeichert: {SCORES_PATH}")
