@@ -11,7 +11,6 @@ from dataclasses import dataclass
 
 from rapidfuzz import fuzz
 
-
 # Rechtsformen die entfernt werden (sortiert nach Laenge, laengste zuerst)
 LEGAL_FORMS = [
     r"\bGmbH\s*&\s*Co\.?\s*KG\b",
@@ -95,6 +94,9 @@ def cluster_names(
 ) -> ClusterResult:
     """Clustert eine Liste von Namen per Fuzzy-Matching.
 
+    Nutzt rapidfuzz.process.extractOne fuer schnelle C-optimierte Suche.
+    Greedy-Algorithmus: erster passender Cluster gewinnt.
+
     Args:
         names: Liste von Original-Namen
         threshold: Mindest-Aehnlichkeit fuer Cluster (0-100)
@@ -102,13 +104,16 @@ def cluster_names(
     Returns:
         ClusterResult mit Cluster-Zuordnung
     """
+    from rapidfuzz import process as rfprocess
+
     unique_names = list(set(names))
     normalized = {name: normalize_name(name) for name in unique_names}
 
-    # Greedy-Clustering: erster passender Cluster gewinnt
-    clusters: dict[str, list[str]] = {}  # canonical -> [varianten]
+    clusters: dict[str, list[str]] = {}
     name_to_cluster: dict[str, str] = {}
-    canonical_normalized: dict[str, str] = {}  # canonical -> normalized form
+    # Liste der kanonischen normalisierten Namen (fuer extractOne)
+    canonical_list: list[str] = []  # normalized forms
+    canonical_originals: list[str] = []  # original names
 
     for original_name in unique_names:
         norm = normalized[original_name]
@@ -117,15 +122,18 @@ def cluster_names(
             name_to_cluster[original_name] = original_name
             continue
 
-        # Suche passenden existierenden Cluster
+        # Suche besten Match in existierenden Clustern (C-optimiert)
         best_match = None
-        best_score = 0
-
-        for canonical, canon_norm in canonical_normalized.items():
-            score = fuzz.token_sort_ratio(norm, canon_norm)
-            if score >= threshold and score > best_score:
-                best_match = canonical
-                best_score = score
+        if canonical_list:
+            result = rfprocess.extractOne(
+                norm,
+                canonical_list,
+                scorer=fuzz.token_sort_ratio,
+                score_cutoff=threshold,
+            )
+            if result is not None:
+                _, score, idx = result
+                best_match = canonical_originals[idx]
 
         if best_match is not None:
             clusters[best_match].append(original_name)
@@ -133,7 +141,8 @@ def cluster_names(
         else:
             clusters[original_name] = [original_name]
             name_to_cluster[original_name] = original_name
-            canonical_normalized[original_name] = norm
+            canonical_list.append(norm)
+            canonical_originals.append(original_name)
 
     # Mapping fuer alle Namen (inkl. Duplikate in der Eingabe)
     full_mapping = {}
