@@ -232,6 +232,11 @@ Alle Plots: Keine Vergabestellen- oder Firmennamen. Nur aggregierte Daten.
 | Datum | Aenderung | Begruendung |
 |-------|-----------|-------------|
 | 2026-02-25 | Initiale Version | VOR Datenkontakt erstellt |
+| 2026-02-25 | Primaerfeld VALUE_EURO statt AWARD_EST_VALUE_EURO | 86% null bei estimated_value, Analyse sonst nicht durchfuehrbar |
+| 2026-02-25 | Estimator-Upgrade: Integration Constraint, Residual-Bootstrap, Percentile-p-Wert | Adversarial Review 06 (A-01, A-02, A-04) |
+| 2026-02-25 | Bandbreiten-Sensitivitaet: Skalierte Bunching-Parameter | Adversarial Review 06 (A-03) |
+| 2026-02-25 | Ergaenzt: Bin-Breiten-Sensitivitaet, Linkszensierung-Check, Power-Analyse | Adversarial Review 06 (A-06, C-01, C-03) |
+| 2026-02-25 | Duplikat-Check, Analyse-Ebene-Bestimmung, Record-Count-Erklaerung | Adversarial Review 06 (B-03, B-04, B-05) |
 
 > Alle Aenderungen nach Datenkontakt MUESSEN hier dokumentiert werden.
 > Nachtraegliche Anpassungen an Hypothesen oder Tests sind nur mit
