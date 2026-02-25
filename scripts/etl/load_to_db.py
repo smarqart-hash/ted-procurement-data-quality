@@ -12,7 +12,6 @@ from pathlib import Path
 
 import pandas as pd
 
-
 PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 
 
@@ -30,9 +29,9 @@ def transform_buyers(
     buyer_mapping: pd.DataFrame,
 ) -> TransformResult:
     """Transformiert Auftraggeber-Daten in Buyer-Tabelle."""
-    merged = df[
-        ["CAE_NAME", "CAE_TYPE", "MAIN_ACTIVITY", "CAE_TOWN"]
-    ].drop_duplicates(subset=["CAE_NAME"])
+    merged = df[["CAE_NAME", "CAE_TYPE", "MAIN_ACTIVITY", "CAE_TOWN"]].drop_duplicates(
+        subset=["CAE_NAME"]
+    )
     merged = merged.merge(
         buyer_mapping[["raw_name", "canonical_name", "canonical_id"]],
         left_on="CAE_NAME",
@@ -128,23 +127,15 @@ def transform_tenders(
     supplier_mapping: pd.DataFrame,
 ) -> TransformResult:
     """Transformiert Tender-Daten mit Entity-IDs."""
-    buyer_map_dict = dict(
-        zip(buyer_mapping["raw_name"], buyer_mapping["canonical_id"])
-    )
-    supplier_map_dict = dict(
-        zip(supplier_mapping["raw_name"], supplier_mapping["canonical_id"])
-    )
+    buyer_map_dict = dict(zip(buyer_mapping["raw_name"], buyer_mapping["canonical_id"]))
+    supplier_map_dict = dict(zip(supplier_mapping["raw_name"], supplier_mapping["canonical_id"]))
 
     result = pd.DataFrame(
         {
             "notice_id": df["ID_NOTICE_CAN"],
             "year": df["YEAR"],
-            "dt_dispatch": pd.to_datetime(
-                df["DT_DISPATCH"], dayfirst=True, errors="coerce"
-            ),
-            "dt_award": pd.to_datetime(
-                df["DT_AWARD"], dayfirst=True, errors="coerce"
-            ),
+            "dt_dispatch": pd.to_datetime(df["DT_DISPATCH"], dayfirst=True, errors="coerce"),
+            "dt_award": pd.to_datetime(df["DT_AWARD"], dayfirst=True, errors="coerce"),
             "cpv": df["CPV"],
             "procedure_type": df["TOP_TYPE"],
             "notice_type": df["ID_TYPE"],

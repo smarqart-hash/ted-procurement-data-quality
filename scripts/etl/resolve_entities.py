@@ -12,16 +12,13 @@ from pathlib import Path
 PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(PROJECT_ROOT))
 
-import pandas as pd
+import pandas as pd  # noqa: E402
 
-from scripts.utils.entity_resolution import cluster_names
+from scripts.utils.entity_resolution import cluster_names  # noqa: E402
+
 CLEAN_PATH = PROJECT_ROOT / "data" / "processed" / "ted_cpv45_de_2018_2023_clean.parquet"
-BUYER_MAPPING_PATH = (
-    PROJECT_ROOT / "data" / "processed" / "entity_mapping_buyers.parquet"
-)
-SUPPLIER_MAPPING_PATH = (
-    PROJECT_ROOT / "data" / "processed" / "entity_mapping_suppliers.parquet"
-)
+BUYER_MAPPING_PATH = PROJECT_ROOT / "data" / "processed" / "entity_mapping_buyers.parquet"
+SUPPLIER_MAPPING_PATH = PROJECT_ROOT / "data" / "processed" / "entity_mapping_suppliers.parquet"
 
 
 @dataclass
@@ -38,9 +35,7 @@ def _build_mapping(cluster_result, entity_type: str) -> pd.DataFrame:
     """Baut Mapping-DataFrame aus ClusterResult."""
     rows = []
     for canonical, variants in cluster_result.clusters.items():
-        canonical_id = hashlib.sha256(
-            f"{entity_type}:{canonical}".encode()
-        ).hexdigest()[:16]
+        canonical_id = hashlib.sha256(f"{entity_type}:{canonical}".encode()).hexdigest()[:16]
         for variant in variants:
             rows.append(
                 {

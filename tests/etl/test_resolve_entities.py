@@ -1,6 +1,5 @@
 """Tests fuer Entity Resolution Pipeline."""
 
-import numpy as np
 import pandas as pd
 
 from scripts.etl.resolve_entities import (
@@ -55,7 +54,6 @@ class TestResolveSuppliers:
     """Supplier-Deduplizierung."""
 
     def _make_df(self, n: int = 20) -> pd.DataFrame:
-        rng = np.random.default_rng(42)
         names = [f"Firma_{i} GmbH" for i in range(n)]
         names[1] = "Firma_0 GmbH"  # Duplikat
         return pd.DataFrame(
