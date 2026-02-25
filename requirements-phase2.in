@@ -1,0 +1,10 @@
+# Phase 2: ETL + Supabase (erst wenn lokal validiert)
+-r requirements.in
+supabase>=2.0
+
+# Phase 3: Scoring + ML
+scikit-learn>=1.5
+networkx>=3.3
+
+# Phase 4+: Embeddings (erst nach DPA mit OpenAI)
+openai>=1.0

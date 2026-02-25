@@ -1,0 +1,113 @@
+# Scoring-Konfiguration v1 — OSINT Vergabedaten-Analyse
+# Versioniert in Git. Aenderungen erfordern neuen Scoring-Run.
+# Referenz: docs/plans/2026-02-25-adversarial-review.md
+
+version: "1.0.0"
+created: "2026-02-25"
+methodology: "DIGIWHIST CRI (Fazekas/Kocsis 2020), Gleichgewichtung"
+
+# EU-Schwellenwerte Bauleistungen (CPV 45) — biennal aktualisiert
+# Quelle: Delegierte Verordnungen der EU-Kommission
+threshold_history:
+  - period: "2018-2019"
+    threshold_eur: 5548000
+    regulation: "VO (EU) 2017/2364"
+  - period: "2020-2021"
+    threshold_eur: 5350000
+    regulation: "VO (EU) 2019/1828"
+  - period: "2022-2023"
+    threshold_eur: 5382000
+    regulation: "VO (EU) 2021/1952"
+  - period: "2024-2025"
+    threshold_eur: 5538000
+    regulation: "VO (EU) 2023/2495"
+
+# Scope
+scope:
+  cpv_prefix: "45"  # Bauarbeiten
+  country: "DEU"
+  time_range: "2018-2023"
+  data_source_primary: "ted_api"  # CC BY 4.0
+  data_source_validation: "opentender"  # CC BY-NC-SA 4.0, NUR Validierung
+
+# Kern-Indikatoren (gleichgewichtet)
+# Jeder Indikator liefert einen Wert zwischen 0.0 und 1.0
+indicators:
+  - id: "single_bidder"
+    name: "Einzelbieter"
+    weight: 0.125  # 1/8 Gleichgewichtung
+    description: "Nur ein Bieter, CPV-normalisiert (Z-Score)"
+    requires_fields: ["num_bids"]
+    normalization: "cpv_zscore"
+
+  - id: "short_deadline"
+    name: "Kurze Fristen"
+    weight: 0.125
+    description: "Angebotsfrist unter gesetzlichem Minimum oder CPV-Median"
+    requires_fields: ["submission_deadline", "publication_date", "procedure_type"]
+    normalization: "cpv_zscore"
+
+  - id: "procedure_switch"
+    name: "Verfahrenswechsel"
+    weight: 0.125
+    description: "Nicht-offenes Verfahren, abgestuft"
+    requires_fields: ["procedure_type"]
+    scoring_map:
+      open: 0.0
+      restricted: 0.3
+      negotiated: 0.7
+      direct: 1.0
+
+  - id: "repeat_winner"
+    name: "Wiederholter Zuschlag"
+    weight: 0.125
+    description: "Gleicher Auftragnehmer bei gleichem Auftraggeber, marktnormalisiert"
+    requires_fields: ["buyer_id", "supplier_id"]
+    normalization: "cpv_market_share"
+
+  - id: "price_anomaly"
+    name: "Preisanomalie"
+    weight: 0.125
+    description: "award_value / estimated_value Ratio, nur wenn estimated_value vorhanden"
+    requires_fields: ["award_value", "estimated_value"]
+    min_coverage: 0.7  # Nur berechnen wenn >=70% der Records estimated_value haben
+
+  - id: "contract_splitting"
+    name: "Auftragssplitting"
+    weight: 0.125
+    description: "Gleicher Auftraggeber, gleiche CPV, Zeitfenster 60 Tage, Summe nahe Schwellenwert"
+    requires_fields: ["buyer_id", "award_value", "cpv_code", "award_date"]
+    time_window_days: 60
+    threshold_proximity: 0.15  # ±15% vom Schwellenwert
+
+  - id: "no_publication"
+    name: "Keine Bekanntmachung"
+    weight: 0.125
+    description: "Award Notice ohne vorherige Contract Notice"
+    requires_fields: ["notice_type", "procedure_id"]
+
+  - id: "contract_amendments"
+    name: "Vertragsnachtraege"
+    weight: 0.125
+    description: "Nachtraegliche Vertragsaenderungen (CAN-Modif)"
+    requires_fields: ["notice_type"]
+
+# Experimentelle Indikatoren (NICHT im Kern-Score)
+experimental_indicators:
+  - id: "copy_paste_specs"
+    name: "Copy-Paste-Ausschreibungen"
+    status: "nicht_validiert"
+    condition: "Erst nach empirischer Kalibrierung + CPV-Baseline"
+
+  - id: "network_cluster"
+    name: "Netzwerk-Cluster"
+    status: "nicht_validiert"
+    condition: "Erst nach bipartiter Modellierung + Entity Resolution"
+
+# Score-Regeln
+scoring_rules:
+  aggregation: "equal_weight"  # Gleichgewichtung (DIGIWHIST-Standard)
+  min_coverage: 0.5  # Score mit <50% berechenbaren Indikatoren = "nicht belastbar"
+  fixed_threshold: null  # KEIN fester Perzentil-Schwellenwert (Adversarial Review MR-20)
+  temporal_baseline: "rolling_median"  # Rollierender Median, COVID als Kontextvariable
+  covid_period: "2020-03 bis 2021-12"

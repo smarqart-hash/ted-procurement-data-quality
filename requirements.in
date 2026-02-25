@@ -1,0 +1,17 @@
+# Phase 1: Daten-Exploration + Bunching-Analyse
+pandas>=2.2
+jupyter>=1.0
+matplotlib>=3.9
+seaborn>=0.13
+openpyxl>=3.1
+scipy>=1.14
+numpy>=2.0
+
+# Validierung + Entity Resolution
+pydantic>=2.0
+rapidfuzz>=3.0
+
+# Utilities
+requests>=2.32
+tqdm>=4.66
+python-dotenv>=1.0
