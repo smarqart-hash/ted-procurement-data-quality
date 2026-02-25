@@ -92,17 +92,31 @@ def validate_tender_df(df: pd.DataFrame) -> ValidationResult:
                 invalid_mask = invalid_mask | bad_values
 
     # Zeitliche Konsistenz: award_date nach publication_date
+    # AUSNAHME: Bei CAN (Contract Award Notice) ist award_date VOR dispatch normal
+    # (EU-Richtlinie 2014/24/EU: 30 Tage nach Zuschlag fuer CAN-Veroeffentlichung)
     if "award_date" in df.columns and "publication_date" in df.columns:
         both_present = df["award_date"].notna() & df["publication_date"].notna()
         if both_present.any():
-            date_check = df.loc[both_present]
-            bad_dates = pd.to_datetime(date_check["award_date"]) < pd.to_datetime(
-                date_check["publication_date"]
-            )
+            date_check = df.loc[both_present].copy()
+            award_dt = pd.to_datetime(date_check["award_date"], format="mixed", dayfirst=True)
+            pub_dt = pd.to_datetime(date_check["publication_date"], format="mixed", dayfirst=True)
+            days_diff = (pub_dt - award_dt).dt.days
+
+            # Bei CAN: award_date darf bis 365 Tage vor publication_date liegen
+            is_can = date_check.get(
+                "notice_type", pd.Series("", index=date_check.index)
+            ).astype(str).str.upper().isin(["CAN", "CONTRACT AWARD"])
+            bad_dates = pd.Series(False, index=date_check.index)
+
+            # Nicht-CAN: award_date vor publication_date ist Fehler
+            bad_dates = bad_dates | (~is_can & (award_dt < pub_dt))
+            # CAN: award_date > 365 Tage vor publication_date ist verdaechtig
+            bad_dates = bad_dates | (is_can & (days_diff > 365))
+
             if bad_dates.any():
                 count = int(bad_dates.sum())
                 result.errors.append(
-                    f"award_date vor publication_date: {count} Records"
+                    f"Zeitliche Inkonsistenz (award/publication): {count} Records"
                 )
                 invalid_mask.loc[bad_dates[bad_dates].index] = True
 

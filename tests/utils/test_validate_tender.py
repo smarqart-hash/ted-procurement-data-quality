@@ -45,11 +45,32 @@ class TestValidateTenderDf:
         result = validate_tender_df(df)
         assert result.invalid_count > 0
 
-    def test_award_before_publication_flagged(self):
-        """award_date vor publication_date ist ein Fehler."""
+    def test_can_award_before_dispatch_valid(self):
+        """Bei CAN ist award_date vor publication_date (dispatch) normales Verhalten."""
+        df = self._make_df({
+            "award_date": [date(2020, 3, 1)],
+            "publication_date": [date(2020, 6, 15)],
+            "notice_type": ["CAN"],
+        })
+        result = validate_tender_df(df)
+        assert result.invalid_count == 0  # KEIN Fehler
+
+    def test_non_can_award_before_publication_flagged(self):
+        """Bei Nicht-CAN ist award_date vor publication_date ein Fehler."""
         df = self._make_df({
             "award_date": [date(2019, 1, 1)],
             "publication_date": [date(2020, 6, 15)],
+            "notice_type": ["CN"],  # Contract Notice, nicht CAN
+        })
+        result = validate_tender_df(df)
+        assert result.invalid_count > 0
+
+    def test_award_way_before_publication_flagged(self):
+        """award_date > 365 Tage vor publication_date ist auch bei CAN verdaechtig."""
+        df = self._make_df({
+            "award_date": [date(2018, 1, 1)],
+            "publication_date": [date(2020, 6, 15)],
+            "notice_type": ["CAN"],
         })
         result = validate_tender_df(df)
         assert result.invalid_count > 0
