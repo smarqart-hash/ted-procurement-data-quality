@@ -1,5 +1,6 @@
 # scripts/utils/data_checks.py
 """Daten-Integritaetschecks fuer TED-Vergabedaten."""
+
 import pandas as pd
 
 
