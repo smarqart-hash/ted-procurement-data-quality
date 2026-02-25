@@ -3,7 +3,7 @@
 > **For Claude:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task.
 
 **Datum:** 25.02.2026
-**Status:** ENTWURF v2.1 — nach Adversarial Finetuning (41 Findings, 10 CRITICAL)
+**Status:** ENTWURF v2.2 — QA-Strategie + Test-Gates ergaenzt
 **Grundlage:** Adversarial Review Phase 1 (54 Findings), Forschungsrecherche (120+ Quellen), Adversarial Review Phase 2 (41 Findings)
 **Review:** [05-vorgehensplan-v2-review.md](../review/05-vorgehensplan-v2-review.md)
 
@@ -177,6 +177,14 @@ Phase 2+: RDD Verfahrensart + Auftragssplitting + Preis   → Vollstaendiges Pap
 ### Konkrete Aufgaben (korrigiert)
 
 ```
+Tag 0: Pre-Analysis-Plan (VOR jeder Datenanalyse!)
+├─ Hypothesen festlegen (H0: keine ungewoehnliche Haeufung, H1: Bunching vorhanden)
+├─ Tests + Signifikanzniveau definieren (Kleven/Waseem, alpha = 0.05)
+├─ Erwartete Effektstaerke schaetzen (aus Tas 2022: ~15-25% Excess Mass)
+├─ Bandbreiten und Sensitivitaets-Parameter vorab fixieren
+├─ Ergebnis: docs/deliverables/pre-analysis-plan-bunching.md
+└─ In Git committen BEVOR Daten analysiert werden
+
 Tag 1: Daten beschaffen + Vorab-Zaehlung
 ├─ ZUERST: TED CSV auf data.europa.eu pruefen (10 min, koennte Wochen sparen)
 ├─ Vorab-Zaehlung via TED Search API: Wie viele CAN fuer CPV 45 DE 2018-2023?
@@ -271,7 +279,16 @@ Tag 4-5: Deskriptive Stats + Report
 - [ ] notebooks/01_schwellenwert_bunching.ipynb (Kleven/Waseem, 3 Perioden, Bandbreiten-Sensitivitaet)
 - [ ] docs/deliverables/schwellenwert-bunching-report.md (anonymisiert)
 
-**Go/No-Go:** Mindestens 300 Records im Analysefenster (±30% um Schwellenwert) pro Periode. Density-Plot zeigt interpretierbare Ergebnisse. Mindestens 2 von 3 Robustheitspruefungen konsistent.
+**QA-Deliverables:**
+- [ ] docs/deliverables/pre-analysis-plan-bunching.md — VOR der Analyse schreiben (Hypothesen, Tests, erwartete Effektstaerke)
+- [ ] data/checksums.sha256 — SHA-256 Hashes aller Rohdaten, in Git
+- [ ] scripts/utils/schemas.py — Pydantic-Model fuer TED-Records + Validierung
+- [ ] tests/utils/test_schemas.py — Unit Tests fuer Schema-Validierung
+- [ ] tests/utils/test_validate_tender.py — Unit Tests fuer Plausibilitaets-Checks
+- [ ] Null-Report im Notebook: Welche Felder fehlen wie oft?
+- [ ] Notebook "Restart Kernel & Run All" fehlerfrei
+
+**Go/No-Go (Gate G1a):** Mindestens 300 Records im Analysefenster (±30% um Schwellenwert) pro Periode. Density-Plot zeigt interpretierbare Ergebnisse. Mindestens 2 von 3 Robustheitspruefungen konsistent. Pre-Analysis-Plan geschrieben.
 
 ---
 
@@ -283,7 +300,14 @@ Tag 4-5: Deskriptive Stats + Report
 - [ ] data/processed/cpv45_de_2018_2023.parquet (gefilterter, bereinigter Datensatz)
 - [ ] Coverage-Matrix: Welche Indikatoren sind berechenbar?
 
-**Go/No-Go:** Mindestens 4 der 8 Kern-Indikatoren haben genuegend Datenabdeckung (>60% nicht-null). Falls weniger: Scope anpassen (Zeitraum erweitern oder CPV-Gruppe aendern).
+**QA-Deliverables:**
+- [ ] Duplikat-Pruefung: Script + Test (gleiche notice_id/tender_id?)
+- [ ] Ausreisser-Report: estimated/award Ratio >10x oder <0.1x dokumentiert
+- [ ] Zeitreihen-Konsistenz: Keine Monatsluecken, eForms-Bruch sichtbar?
+- [ ] Stichproben-Vergleich TED vs. OpenTender (100 Records, Abweichungen dokumentiert)
+- [ ] Notebook "Restart Kernel & Run All" fehlerfrei
+
+**Go/No-Go (Gate G1b):** Mindestens 4 der 8 Kern-Indikatoren haben genuegend Datenabdeckung (>60% nicht-null). Falls weniger: Scope anpassen (Zeitraum erweitern oder CPV-Gruppe aendern).
 
 ---
 
@@ -300,7 +324,15 @@ Tag 4-5: Deskriptive Stats + Report
 - [ ] Entity Resolution (Organisations-Deduplizierung)
 - [ ] data_source Feld pro Record (F-07)
 
-**Go/No-Go:** Alle Records aus Phase 1b in Supabase geladen. validate_tender() laeuft, <5% Quarantaene-Rate. RLS-Test: Anon-Key kann nur Aggregate lesen.
+**QA-Deliverables:**
+- [ ] tests/etl/test_load_tenders.py — Unit Tests fuer ETL (Randfaelle, Encoding, Duplikate)
+- [ ] tests/utils/test_validate_tender.py — erweitert: >5% invalide = Abbruch testen
+- [ ] Idempotenz-Test: Pipeline 2x laufen → gleiches Ergebnis, keine Duplikate
+- [ ] RLS-Smoke-Test: Script das mit Anon-Key testet (nur Aggregate lesbar)
+- [ ] Entity-Resolution-Stichprobe: 50 Matches manuell, Precision/Recall dokumentiert
+- [ ] Quarantaene-Analyse: Warum wurden Records abgelehnt? Systematische Muster?
+
+**Go/No-Go (Gate G2):** Alle Records aus Phase 1b in Supabase geladen. validate_tender() laeuft, <5% Quarantaene-Rate. RLS-Test: Anon-Key kann nur Aggregate lesen. Idempotenz-Test bestanden.
 
 ---
 
@@ -322,7 +354,15 @@ Tag 4-5: Deskriptive Stats + Report
 - [ ] notebooks/03_scoring_validation.ipynb — Ergebnis-Verteilungen, Sanity Checks
 - [ ] Coverage-Metrik pro Score (F-19): Score mit <50% Coverage = "nicht belastbar"
 
-**Go/No-Go:** Mindestens 5 Indikatoren berechnet. Score-Verteilung ist nicht bimodal/degeneriert. Stichprobe von 20 hohen Scores manuell plausibel.
+**QA-Deliverables:**
+- [ ] tests/scoring/test_indicators.py — Unit Tests pro Indikator (bekannte Inputs/Outputs, Nullen, Extremwerte)
+- [ ] tests/scoring/test_composite.py — Bekannte-Ergebnis-Test mit synthetischem Mini-Datensatz (10 Records, handberechnet)
+- [ ] Korrelations-Matrix: Indikatoren untereinander (r > 0.8 = Redundanz pruefen)
+- [ ] Verteilungs-Sanity: Histogramm nicht bimodal, nicht >80% auf einem Wert
+- [ ] Scoring-Config-Freeze: config/scoring_v1.yaml waehrend Analyse-Runde unveraendert (Git-Hash dokumentiert)
+- [ ] Multiple-Testing-Korrektur: Bonferroni bei >3 gleichzeitigen Tests
+
+**Go/No-Go (Gate G3):** Mindestens 5 Indikatoren berechnet. Score-Verteilung ist nicht bimodal/degeneriert. Stichprobe von 20 hohen Scores manuell plausibel. Alle Unit Tests gruen.
 
 ---
 
@@ -335,7 +375,15 @@ Tag 4-5: Deskriptive Stats + Report
 - [ ] Pflicht-Disclaimer auf jedem Output (F-03)
 - [ ] Pseudonymisierung: Einzelunternehmer-Namen gehasht (F-13)
 
-**Go/No-Go:** False-Positive-Rate geschaetzt. Report ist oeffentlichkeitsfaehig (Disclaimer, keine Tatsachenbehauptungen, Methodik offengelegt).
+**QA-Deliverables:**
+- [ ] Top-50 Manual Review: Jeder Case mit Begruendung (plausibel / erklaerbar / auffaellig)
+- [ ] False-Positive-Rate: Aus Manual Review berechnet und dokumentiert
+- [ ] Anonymisierungs-Audit: Automatisiert + manuell pruefen — kein Output enthaelt Namen
+- [ ] Limitations-Checklist: Jedes Finding aus Adversarial Review im Report adressiert?
+- [ ] Peer-Review-Simulation: Fachfremde Person liest Report → Versteht Methodik? Falsche Schluesse?
+- [ ] docs/deliverables/methodik.md — Alle Entscheidungen mit Begruendung (Reproduzierbarkeit)
+
+**Go/No-Go (Gate G4):** False-Positive-Rate geschaetzt und dokumentiert. Anonymisierungs-Audit bestanden. Report ist oeffentlichkeitsfaehig (Disclaimer, keine Tatsachenbehauptungen, Methodik offengelegt). Limitations-Checklist komplett.
 
 ---
 
@@ -347,6 +395,123 @@ Nur wenn Phase 4 abgeschlossen und Ergebnisse oeffentlichkeitsfaehig sind.
 - Gestuftes Zugangsmodell (F-23)
 - Widerspruchsverfahren (F-24)
 - Score-Dekomposition (F-25)
+
+---
+
+## 5a. Qualitaetssicherung & Test-Strategie
+
+### Leitprinzip
+
+**Lieber langsamer, dafuer wasserdicht.** Jede Phase hat ein QA-Gate, das bestanden werden muss, bevor die naechste Phase beginnt. Fehler in fruehen Phasen (Daten, Methodik) propagieren durch das gesamte Projekt und sind spaeter kaum noch korrigierbar.
+
+### Vier QA-Saeulen
+
+| Saeule | Was | Wie | Wann |
+|--------|-----|-----|------|
+| **1. Daten-Integritaet** | Sind die Daten vollstaendig, korrekt und nachvollziehbar? | SHA-256 Hashes, Pydantic-Schemas, Null-Checks, Plausibilitaetspruefungen | Jeder Daten-Import |
+| **2. Reproduzierbarkeit** | Kann jemand anders dasselbe Ergebnis erhalten? | Random Seeds fixiert, Notebooks von oben nach unten ausfuehrbar, alle Parameter in Config | Jede Analyse |
+| **3. Statistische Robustheit** | Sind die Ergebnisse stabil, nicht zufaellig? | Sensitivitaetsanalysen, Konfidenzintervalle, Multiple-Testing-Korrektur (Bonferroni), Pre-Analysis-Plan | Jede statistische Aussage |
+| **4. Code-Qualitaet** | Ist der Code korrekt, lesbar, wartbar? | Unit Tests (pytest), Type Hints, Black + Ruff, Code Review vor Merge | Jeder Commit |
+
+### Test-Pyramide
+
+```
+                    ┌─────────────────┐
+                    │  Manuelle Review │  ← Top-50 Cases, Stichproben, Plausibilitaet
+                    ├─────────────────┤
+                │   Integration Tests   │  ← ETL Pipeline End-to-End, Scoring Pipeline
+                ├───────────────────────┤
+            │      Unit Tests (pytest)      │  ← Jede Funktion, jeder Indikator
+            ├───────────────────────────────┤
+        │      Daten-Validierung (Pydantic)     │  ← Schema, Typen, Wertebereiche
+        ├───────────────────────────────────────┤
+    │         Statische Analyse (Ruff + mypy)       │  ← Linting, Type Checking
+    └───────────────────────────────────────────────┘
+```
+
+### Konkrete QA-Massnahmen pro Phase
+
+#### Phase 1a: Daten + Bunching
+
+| Massnahme | Beschreibung | Artefakt |
+|-----------|-------------|----------|
+| **Pre-Analysis-Plan** | VOR der Analyse: Hypothesen, Tests, Schwellenwerte, erwartete Effektstaerke festlegen. Verhindert p-Hacking und nachtraegliches Anpassen. | docs/deliverables/pre-analysis-plan-bunching.md |
+| **Daten-Checksums** | SHA-256 nach Download, in Git versioniert | data/checksums.sha256 |
+| **Schema-Validierung** | Pydantic-Model fuer TED-Records: Pflichtfelder, Typen, Wertebereiche | scripts/utils/schemas.py + tests/ |
+| **Null-Report** | Automatischer Report: Welche Felder fehlen wie oft? Threshold: >30% null = Warning, >70% = Feld nicht nutzbar | Im Notebook dokumentiert |
+| **Plausibilitaets-Checks** | estimated_value > 0? award_date nach publication_date? CPV beginnt mit "45"? Land = "DE"? | scripts/utils/validate_tender.py + tests/ |
+| **Bandbreiten-Sensitivitaet** | 3 Fenstergroessen (±5%, ±10%, ±20%) — Ergebnis muss in mindestens 2 von 3 konsistent sein | Im Notebook |
+| **MwSt.-Robustheit** | Analyse mit und ohne ±19% Korrektur, Differenz dokumentieren | Im Notebook |
+| **Reproduzierbarkeits-Test** | Notebook laeuft "Restart Kernel & Run All" fehlerfrei durch | CI-Check oder manuell |
+
+#### Phase 1b: EDA + Datenqualitaet
+
+| Massnahme | Beschreibung | Artefakt |
+|-----------|-------------|----------|
+| **Coverage-Matrix** | Automatisiert: Pro Feld und Periode: % non-null, Min/Max/Median | notebooks/02_eda + Report |
+| **Duplikat-Pruefung** | Gleiche notice_id oder tender_id mehrfach? Deduplizierungs-Logik dokumentieren | Script + Test |
+| **Ausreisser-Analyse** | estimated_value / award_value Ratio: Werte >10x oder <0.1x flaggen | Im Notebook |
+| **Zeitreihen-Konsistenz** | Keine Luecken in Monats-Aggregaten? eForms-Bruch Nov 2022 sichtbar? | Im Notebook |
+| **Vergleich TED vs. OpenTender** | Stichprobe 100 Records: Stimmen Felder ueberein? Systematische Abweichungen? | Dokumentiert im Report |
+
+#### Phase 2: ETL + DB
+
+| Massnahme | Beschreibung | Artefakt |
+|-----------|-------------|----------|
+| **Eingangsvalidierung** | validate_tender() vor jedem DB-Import. >5% invalide = Pipeline-Abbruch | scripts/utils/validate_tender.py |
+| **Quarantaene-Tabelle** | Invalide Records nicht verwerfen, sondern in quarantine_records mit Grund speichern | DB-Schema |
+| **Idempotenz-Test** | Pipeline 2x laufen lassen → gleiches Ergebnis, keine Duplikate | Integration Test |
+| **Audit-Trail** | pipeline_runs: Zeitstempel, Record-Count, Fehler-Count, Config-Version | DB-Schema |
+| **Entity-Resolution-Validierung** | Stichprobe 50 Organisations-Matches manuell pruefen: Precision + Recall schaetzen | Dokumentiert |
+| **RLS-Smoke-Test** | Mit Anon-Key: Kann nur Aggregate lesen? Einzeldaten blockiert? | Test-Script |
+
+#### Phase 3: Scoring
+
+| Massnahme | Beschreibung | Artefakt |
+|-----------|-------------|----------|
+| **Unit Tests pro Indikator** | Jeder Indikator hat eigene Tests mit bekannten Inputs/Outputs (Randfaelle, Nullen, Extremwerte) | tests/scoring/test_indicators.py |
+| **Bekannte-Ergebnis-Test** | Synthetischer Mini-Datensatz (10 Records) mit handberechneten erwarteten Scores | tests/scoring/test_composite.py |
+| **Verteilungs-Sanity-Check** | Score-Histogramm: Nicht bimodal, nicht >80% auf einem Wert, nicht alle gleich | Im Notebook |
+| **Korrelations-Matrix** | Indikatoren untereinander: r > 0.8 = Redundanz pruefen | Im Notebook |
+| **Multiple-Testing-Korrektur** | Bonferroni bei >3 gleichzeitigen Hypothesentests. Dokumentiert im Pre-Analysis-Plan | Report |
+| **Scoring-Config-Freeze** | config/scoring_v1.yaml darf waehrend einer Analyse-Runde NICHT geaendert werden. Neue Version = neuer Run | Git-versioniert |
+
+#### Phase 4: Validierung
+
+| Massnahme | Beschreibung | Artefakt |
+|-----------|-------------|----------|
+| **Top-50 Manual Review** | Die 50 hoechsten Scores manuell auf Plausibilitaet pruefen: Kennen wir den Fall? Gibt es eine harmlose Erklaerung? | Dokumentiert im Report |
+| **False-Positive-Schaetzung** | Aus Manual Review: Wie viele der Top-50 haben plausible Erklaerung? → FP-Rate | Report |
+| **Anonymisierungs-Audit** | Automatisiert pruefen: Kein Output-Dokument enthaelt Organisationsnamen, GF-Namen oder identifizierbare Einzelfaelle | Script + manuell |
+| **Peer-Review-Simulation** | Ergebnis-Report einer fachfremden Person geben: Versteht sie die Methodik? Zieht sie falsche Schluesse? | Feedback dokumentiert |
+| **Limitations-Vollstaendigkeit** | Jede bekannte Limitation aus Adversarial Review im Report adressiert? Checklist durchgehen | Checklist |
+
+### Dokumentations-Strategie
+
+Ja, Dokumentation ist durchgaengig vorgesehen:
+
+| Typ | Pfad | Zweck |
+|-----|------|-------|
+| **Pre-Analysis-Plan** | docs/deliverables/pre-analysis-plan-bunching.md | Hypothesen + Tests VOR Analyse festlegen |
+| **Bunching-Report** | docs/deliverables/schwellenwert-bunching-report.md | Ergebnis Quick Win (anonymisiert) |
+| **Datenqualitaets-Report** | docs/deliverables/datenqualitaets-report-cpv45-de.md | Feldabdeckung, Limitationen |
+| **Integritaetsanalyse-Report** | docs/deliverables/integritaetsanalyse-cpv45-de.md | Hauptergebnis (anonymisiert) |
+| **Methodik-Dokumentation** | docs/deliverables/methodik.md | Reproduzierbar: Alle Entscheidungen mit Begruendung |
+| **Adversarial Reviews** | docs/review/ | Alle Review-Findings + Massnahmen (bereits vorhanden) |
+| **Scoring-Config** | config/scoring_v1.yaml | Alle Parameter externalisiert, versioniert |
+| **Pipeline-Logs** | logs/ (JSON Lines, nicht in Git) | Jeder ETL/Scoring-Run protokolliert |
+| **Checksums** | data/checksums.sha256 | Rohdaten-Integritaet nachweisbar |
+
+### QA-Gates (MUSS bestanden werden)
+
+| Gate | Phase | Kriterium | Bei Nicht-Bestehen |
+|------|-------|-----------|-------------------|
+| **G0** | 0→1a | Alle Imports laufen, Config valide | Setup fixen |
+| **G1a** | 1a→1b | ≥300 Records im Analysefenster, Notebook laeuft durch, Pre-Analysis-Plan geschrieben | Scope anpassen oder Datenquelle wechseln |
+| **G1b** | 1b→2 | ≥4 Indikatoren haben >60% Abdeckung, Datenqualitaets-Report fertig | CPV oder Zeitraum erweitern |
+| **G2** | 2→3 | validate_tender() <5% Quarantaene, RLS funktioniert, Audit-Trail befuellt | ETL-Pipeline debuggen |
+| **G3** | 3→4 | ≥5 Indikatoren berechnet, Scores nicht degeneriert, 20 Stichproben plausibel | Indikatoren anpassen |
+| **G4** | 4→Publikation | FP-Rate geschaetzt, Anonymisierungs-Audit bestanden, Limitations komplett | Nachbessern, ggf. Scope reduzieren |
 
 ---
 
