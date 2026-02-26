@@ -46,6 +46,16 @@ logs/               — Pipeline-Logs (JSON Lines, NICHT in Git)
 - **OpenAI** — text-embedding-3-small (DPA erforderlich, Personendaten vorher entfernen)
 - **Next.js 15** — Dashboard (Phase 4)
 
+## Qualitaetssicherung (PFLICHT)
+
+- **Maximale Gruendlichkeit** — keine QS-Schritte ueberspringen
+- Jedes Deliverable vor Abschluss verifizieren (Tests, Checks, Gates)
+- Analysen: Robustheitschecks, Sensitivitaetsanalysen, Power-Analysen
+- Pre-Analysis-Plans VOR Datenkontakt committen
+- Gate-Kriterien explizit pruefen und dokumentieren
+- Code: Linting (Black + Ruff), Tests, Review vor Commit
+- Daten: Validierung, Checksums, Coverage-Pruefung
+
 ## Code-Konventionen
 
 - Kommentare: Deutsch
@@ -54,18 +64,25 @@ logs/               — Pipeline-Logs (JSON Lines, NICHT in Git)
 - Python: Black + Ruff
 - Immutable Patterns bevorzugen
 
-## Scoring-Methodik (aus Adversarial Review)
+## Scoring-Methodik (v1.1.0, aus Adversarial Review + Phase 4a Iteration)
 
-### Kern-Indikatoren (gleichgewichtet, validiert)
+### Kern-Indikatoren (7 Stueck, gleichgewichtet 1/7, validiert)
 
-1. Single Bidder — MIT CPV-Normalisierung (Z-Score)
-2. Kurze Fristen — inkl. gesetzliche Mindestfristen
-3. Verfahrenswechsel — abgestuft (Open=0, Restricted=0.3, Negotiated=0.7, Direct=1.0)
-4. Repeat Winner — MIT Marktnormalisierung
-5. Preisanomalien — nur wenn estimated_value vorhanden + plausibel
-6. Auftragssplitting — Zeitfenster + Naehe zum Schwellenwert
-7. Keine Bekanntmachung — NEU (DIGIWHIST CRI-Kernindikator)
-8. Vertragsnachtraege — NEU (Decarolis 2022, OCP 2024)
+1. Single Bidder — CPV-Normalisierung (Z-Score), Temporal-Baseline (Halbjahres-Kohorten)
+2. Kurze Fristen — inkl. gesetzliche Mindestfristen, Temporal-Baseline
+3. Verfahrenstransparenz — Zusammenfuehrung Ind 3+7 via max() (r=0.840 Redundanz bestaetigt)
+   - Verfahrenstyp: Open=0, Restricted=0.3, Negotiated=0.7, Direct=1.0
+   - Keine Bekanntmachung: ID_TYPE != 3 (Modifications)
+4. Repeat Winner — MIT Marktnormalisierung, Temporal-Baseline, Entity Resolution
+5. Preisanomalien — nur wenn estimated_value vorhanden + plausibel, Temporal-Baseline
+6. Auftragssplitting — Zeitfenster + Naehe zum Schwellenwert, Entity Resolution
+8. Vertragsnachtraege — Decarolis 2022, OCP 2024, Entity Resolution
+
+### Aktive Erweiterungen (v1.1.0)
+
+- **Entity Resolution:** Fuzzy-Matching (rapidfuzz, threshold=85) fuer Ind 4/6/8
+- **Temporal-Baseline:** Halbjahres-Kohorten (YYYY-H1/H2) fuer Ind 1/2/4/5
+- **COVID-Flag:** 2020-03 bis 2021-12 als Kontextvariable
 
 ### Experimentell (NICHT im Kern-Score)
 
@@ -75,6 +92,7 @@ logs/               — Pipeline-Logs (JSON Lines, NICHT in Git)
 ### Entfernt
 
 - ~~Fehlende Felder~~ → separate Transparenz-Dimension (Datenqualitaets-Bias)
+- ~~Ind 7 (Keine Bekanntmachung)~~ → zusammengefuehrt mit Ind 3 zu procedure_transparency
 
 ### Score-Regeln
 
@@ -82,7 +100,8 @@ logs/               — Pipeline-Logs (JSON Lines, NICHT in Git)
 - KEIN fester Perzentil-Schwellenwert (kein "Top 5% = High Risk")
 - Kontinuierlicher Score + relative Kategorien innerhalb CPV-Gruppen
 - Coverage-Metrik: Wie viele Indikatoren berechenbar? Score mit Coverage < 50% = "nicht belastbar"
-- Temporal-Baseline: Rollierender Median, COVID als Kontextvariable
+- Temporal-Baseline: Halbjahres-Kohorten, COVID als Kontextvariable
+- Scoring-Config: `config/scoring_v1.1.yaml` (Git-versioniert)
 
 ## Security-Anforderungen (aus Adversarial Review)
 
@@ -91,7 +110,7 @@ logs/               — Pipeline-Logs (JSON Lines, NICHT in Git)
 - **Quarantaene:** Invalide Records → quarantine_records Tabelle
 - **Audit-Trail:** pipeline_runs Tabelle, Scoring-Provenance, JSON Lines Logs
 - **Supabase RLS:** Von Anfang an. Service Key NUR in Backend-Scripts
-- **Scoring-Config:** Externalisiert in config/scoring_v1.yaml (Git-versioniert)
+- **Scoring-Config:** Externalisiert in config/scoring_v1.1.yaml (Git-versioniert)
 - **Scoring-Versionierung:** is_current + superseded_by, alte Scores nie loeschen
 - **OpenAI:** DPA abschliessen, Personendaten vor Embedding entfernen
 - **Dependencies:** pip-compile --generate-hashes, pip-audit vor Commits
@@ -111,8 +130,11 @@ logs/               — Pipeline-Logs (JSON Lines, NICHT in Git)
 
 1. **Daten sammeln & verstehen** — Download, Hashing, EDA, Validierung, Datenqualitaet
 2. **Supabase + Embeddings** — Schema + RLS, ETL + Audit-Trail, Entity Resolution, Embeddings
-3. **Integritaets-Indikatoren** — 8 Kern-Indikatoren, Gleichgewichtung, CPV-Normalisierung
+3. **Integritaets-Indikatoren** — 7 Kern-Indikatoren (v1.1), Gleichgewichtung, CPV-Normalisierung
 4. **Validierung & Dashboard** — Gestufter Zugang, Disclaimer, Widerspruchsverfahren, Dekomposition
+   - Phase 4a (Scoring-Iteration): ABGESCHLOSSEN — Ind 3/7 Merge, Entity Resolution, Temporal-Baseline
+   - Phase 4a (Cluster-Analyse): ABGESCHLOSSEN — OPE-Anomalien, Buyer-Supplier-Netzwerke, Splitting-Vertiefung, Regionale Haefung
+   - Phase 4a (Deepdive): ABGESCHLOSSEN — Netzwerk-Graph, Regionale Dekomposition, OPE-Validierung, Temporal-Shifts, HHI
 
 ## Referenz-Dokumente
 
@@ -120,3 +142,8 @@ logs/               — Pipeline-Logs (JSON Lines, NICHT in Git)
 - [Phase 1 Design](docs/plans/2026-02-25-phase1-design.md)
 - [Handover](docs/plans/2026-02-25-osint-vergabe-handover.md)
 - [OSINT-Strategie](docs/research/20260225-eu-vergabe-apis/osint_vergabedaten_analyse.md)
+- [Phase 4a Scoring-Iteration](docs/plans/2026-02-26-phase4a-scoring-iteration.md)
+- [Phase 4a Implementation](docs/plans/2026-02-26-phase4a-implementation.md)
+- [Phase 4a Cluster-Report](docs/plans/2026-02-26-phase4a-cluster-report.md)
+- [Stufe 1 Desk Research](docs/plans/2026-02-26-stufe1-desk-research.md)
+- [Phase 4a Deepdive-Report](docs/plans/2026-02-26-phase4a-deepdive-report.md)
