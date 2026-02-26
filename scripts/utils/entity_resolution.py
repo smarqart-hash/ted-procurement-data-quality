@@ -92,10 +92,11 @@ def cluster_names(
     names: list[str],
     threshold: int = 85,
 ) -> ClusterResult:
-    """Clustert eine Liste von Namen per Fuzzy-Matching.
+    """Clustert eine Liste von Namen per Normalisierung + Fuzzy-Matching.
 
-    Nutzt rapidfuzz.process.extractOne fuer schnelle C-optimierte Suche.
-    Greedy-Algorithmus: erster passender Cluster gewinnt.
+    Zweistufig fuer Performance:
+    1. Exakte Gruppierung nach normalisiertem Namen (O(n), schnell)
+    2. Optional: Fuzzy-Matching zwischen Gruppen (nur wenn threshold < 100)
 
     Args:
         names: Liste von Original-Namen
@@ -104,45 +105,75 @@ def cluster_names(
     Returns:
         ClusterResult mit Cluster-Zuordnung
     """
-    from rapidfuzz import process as rfprocess
-
     unique_names = list(set(names))
     normalized = {name: normalize_name(name) for name in unique_names}
 
-    clusters: dict[str, list[str]] = {}
-    name_to_cluster: dict[str, str] = {}
-    # Liste der kanonischen normalisierten Namen (fuer extractOne)
-    canonical_list: list[str] = []  # normalized forms
-    canonical_originals: list[str] = []  # original names
-
+    # Stufe 1: Exakte Gruppierung nach normalisiertem Namen
+    norm_groups: dict[str, list[str]] = {}
     for original_name in unique_names:
         norm = normalized[original_name]
-        if not norm:
-            clusters[original_name] = [original_name]
-            name_to_cluster[original_name] = original_name
-            continue
+        key = norm if norm else f"__empty_{original_name}"
+        if key not in norm_groups:
+            norm_groups[key] = []
+        norm_groups[key].append(original_name)
 
-        # Suche besten Match in existierenden Clustern (C-optimiert)
-        best_match = None
-        if canonical_list:
-            result = rfprocess.extractOne(
-                norm,
-                canonical_list,
+    # Stufe 2: Fuzzy-Merge naher Gruppen (nur bei threshold < 100)
+    if threshold < 100:
+        from rapidfuzz import process as rfprocess
+
+        norm_keys = list(norm_groups.keys())
+        merged = [False] * len(norm_keys)
+        merge_target: dict[int, int] = {}  # src_idx -> target_idx
+
+        for i, key in enumerate(norm_keys):
+            if merged[i] or key.startswith("__empty_"):
+                continue
+            # Suche aehnliche Gruppen unter den noch nicht gemergten
+            candidates = [
+                (j, norm_keys[j])
+                for j in range(i + 1, len(norm_keys))
+                if not merged[j] and not norm_keys[j].startswith("__empty_")
+            ]
+            if not candidates:
+                continue
+            candidate_strs = [c[1] for c in candidates]
+            matches = rfprocess.extract(
+                key,
+                candidate_strs,
                 scorer=fuzz.token_sort_ratio,
                 score_cutoff=threshold,
+                limit=None,
             )
-            if result is not None:
-                _, score, idx = result
-                best_match = canonical_originals[idx]
+            for match_str, score, match_idx in matches:
+                real_idx = candidates[match_idx][0]
+                if not merged[real_idx]:
+                    merge_target[real_idx] = i
+                    merged[real_idx] = True
 
-        if best_match is not None:
-            clusters[best_match].append(original_name)
-            name_to_cluster[original_name] = best_match
-        else:
-            clusters[original_name] = [original_name]
-            name_to_cluster[original_name] = original_name
-            canonical_list.append(norm)
-            canonical_originals.append(original_name)
+        # Merges ausfuehren
+        final_groups: dict[str, list[str]] = {}
+        for i, key in enumerate(norm_keys):
+            if i in merge_target:
+                target_key = norm_keys[merge_target[i]]
+                if target_key not in final_groups:
+                    final_groups[target_key] = []
+                final_groups[target_key].extend(norm_groups[key])
+            elif not merged[i]:
+                if key not in final_groups:
+                    final_groups[key] = []
+                final_groups[key].extend(norm_groups[key])
+    else:
+        final_groups = norm_groups
+
+    # Cluster aufbauen: erster Name der Gruppe = canonical
+    clusters: dict[str, list[str]] = {}
+    name_to_cluster: dict[str, str] = {}
+
+    for _norm_key, group_names in final_groups.items():
+        canonical = group_names[0]
+        clusters[canonical] = group_names
+        for name in group_names:
+            name_to_cluster[name] = canonical
 
     # Mapping fuer alle Namen (inkl. Duplikate in der Eingabe)
     full_mapping = {}
