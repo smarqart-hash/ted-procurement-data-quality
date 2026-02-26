@@ -256,6 +256,33 @@ Bekannte Risiken fuer Phase 2:
 
 ---
 
+## Gate G2a — Phase-2a-Abschluss (Lokale Vorbereitung)
+
+| # | Kriterium | Ergebnis | Bestanden? |
+|---|-----------|----------|:----------:|
+| G2a-1 | Entity Resolution Buyer ausgefuehrt | 8.046 → 4.902 Cluster (39,1% Reduktion) | Ja |
+| G2a-2 | Entity Resolution Supplier ausgefuehrt | 38.541 → 23.198 Cluster (39,8% Reduktion) | Ja |
+| G2a-3 | Reduktion dokumentiert | Buyer/Supplier-Mappings als Parquet gespeichert | Ja |
+| G2a-4 | Schema-Migrationen vorhanden | `supabase/migrations/001_core_schema.sql` + `002_rls_policies.sql` | Ja |
+| G2a-5 | ETL-Pipeline getestet | 5 Tests gruen (transform_buyers, transform_suppliers, transform_tenders) | Ja |
+| G2a-6 | Alle Tests gruen | 117/117 passed | Ja |
+| G2a-7 | Linting sauber | ruff + black clean | Ja |
+
+**Ergebnis: 7/7 Kriterien bestanden.**
+
+### Empfehlung fuer Phase 2b (Supabase-Integration)
+
+**GO** — Alle lokalen Vorbereitungen abgeschlossen.
+
+Naechste Schritte (erfordern Supabase-Cloud-Account):
+1. Supabase-Projekt erstellen (Region: EU Frankfurt)
+2. Schema-Migrationen ausfuehren (`supabase db push`)
+3. ETL-Pipeline gegen Supabase laufen lassen (Service Key)
+4. RLS-Policies testen
+5. Embeddings (OpenAI text-embedding-3-small) — DPA erforderlich
+
+---
+
 ## 9. Disclaimer
 
 Dieser Report dokumentiert die Datenqualitaet des TED-Datensatzes fuer Forschungszwecke. Alle statistischen Auffaelligkeiten sind **Indikatoren**, keine Tatsachenbehauptungen. Die Analyse dient der wissenschaftlichen Untersuchung von Integritaetsrisiken in oeffentlichen Vergabeverfahren. Methodische Details und Einschraenkungen sind vollstaendig dokumentiert.
