@@ -64,7 +64,7 @@ logs/               — Pipeline-Logs (JSON Lines, NICHT in Git)
 - Python: Black + Ruff
 - Immutable Patterns bevorzugen
 
-## Scoring-Methodik (v1.1.0, aus Adversarial Review + Phase 4a Iteration)
+## Scoring-Methodik (v1.2.0, aus Adversarial Review + Phase 4a Iteration + Deepdive-Findings)
 
 ### Kern-Indikatoren (7 Stueck, gleichgewichtet 1/7, validiert)
 
@@ -74,15 +74,16 @@ logs/               — Pipeline-Logs (JSON Lines, NICHT in Git)
    - Verfahrenstyp: Open=0, Restricted=0.3, Negotiated=0.7, Direct=1.0
    - Keine Bekanntmachung: ID_TYPE != 3 (Modifications)
 4. Repeat Winner — MIT Marktnormalisierung, Temporal-Baseline, Entity Resolution
-5. Preisanomalien — nur wenn estimated_value vorhanden + plausibel, Temporal-Baseline
-6. Auftragssplitting — Zeitfenster + Naehe zum Schwellenwert, Entity Resolution
+5. Preisanomalien — nur wenn estimated_value vorhanden + plausibel, Temporal-Baseline, Platzhalter-Filter (min_value_eur)
+6. Auftragssplitting — Zeitfenster + Naehe zum Schwellenwert, Entity Resolution, Platzhalter-Filter (min_value_eur)
 8. Vertragsnachtraege — Decarolis 2022, OCP 2024, Entity Resolution
 
-### Aktive Erweiterungen (v1.1.0)
+### Aktive Erweiterungen (v1.2.0)
 
 - **Entity Resolution:** Fuzzy-Matching (rapidfuzz, threshold=85) fuer Ind 4/6/8
 - **Temporal-Baseline:** Halbjahres-Kohorten (YYYY-H1/H2) fuer Ind 1/2/4/5
 - **COVID-Flag:** 2020-03 bis 2021-12 als Kontextvariable
+- **Platzhalter-Filter (v1.2):** VALUE_EURO < 100 EUR → Ind 5 NaN, Ind 6 Score=0 (Datenartefakt-Hypothese)
 
 ### Experimentell (NICHT im Kern-Score)
 
@@ -101,7 +102,8 @@ logs/               — Pipeline-Logs (JSON Lines, NICHT in Git)
 - Kontinuierlicher Score + relative Kategorien innerhalb CPV-Gruppen
 - Coverage-Metrik: Wie viele Indikatoren berechenbar? Score mit Coverage < 50% = "nicht belastbar"
 - Temporal-Baseline: Halbjahres-Kohorten, COVID als Kontextvariable
-- Scoring-Config: `config/scoring_v1.1.yaml` (Git-versioniert)
+- Scoring-Config: `config/scoring_v1.2.yaml` (Git-versioniert)
+- Platzhalter-Filter: min_value_eur=100 (VALUE_EURO < 100 = Datenartefakt-Hypothese)
 
 ## Security-Anforderungen (aus Adversarial Review)
 
@@ -110,7 +112,7 @@ logs/               — Pipeline-Logs (JSON Lines, NICHT in Git)
 - **Quarantaene:** Invalide Records → quarantine_records Tabelle
 - **Audit-Trail:** pipeline_runs Tabelle, Scoring-Provenance, JSON Lines Logs
 - **Supabase RLS:** Von Anfang an. Service Key NUR in Backend-Scripts
-- **Scoring-Config:** Externalisiert in config/scoring_v1.1.yaml (Git-versioniert)
+- **Scoring-Config:** Externalisiert in config/scoring_v1.2.yaml (Git-versioniert)
 - **Scoring-Versionierung:** is_current + superseded_by, alte Scores nie loeschen
 - **OpenAI:** DPA abschliessen, Personendaten vor Embedding entfernen
 - **Dependencies:** pip-compile --generate-hashes, pip-audit vor Commits
@@ -130,7 +132,7 @@ logs/               — Pipeline-Logs (JSON Lines, NICHT in Git)
 
 1. **Daten sammeln & verstehen** — Download, Hashing, EDA, Validierung, Datenqualitaet
 2. **Supabase + Embeddings** — Schema + RLS, ETL + Audit-Trail, Entity Resolution, Embeddings
-3. **Integritaets-Indikatoren** — 7 Kern-Indikatoren (v1.1), Gleichgewichtung, CPV-Normalisierung
+3. **Integritaets-Indikatoren** — 7 Kern-Indikatoren (v1.2), Gleichgewichtung, CPV-Normalisierung
 4. **Validierung & Dashboard** — Gestufter Zugang, Disclaimer, Widerspruchsverfahren, Dekomposition
    - Phase 4a (Scoring-Iteration): ABGESCHLOSSEN — Ind 3/7 Merge, Entity Resolution, Temporal-Baseline
    - Phase 4a (Cluster-Analyse): ABGESCHLOSSEN — OPE-Anomalien, Buyer-Supplier-Netzwerke, Splitting-Vertiefung, Regionale Haefung
@@ -147,3 +149,4 @@ logs/               — Pipeline-Logs (JSON Lines, NICHT in Git)
 - [Phase 4a Cluster-Report](docs/plans/2026-02-26-phase4a-cluster-report.md)
 - [Stufe 1 Desk Research](docs/plans/2026-02-26-stufe1-desk-research.md)
 - [Phase 4a Deepdive-Report](docs/plans/2026-02-26-phase4a-deepdive-report.md)
+- [Scoring v1.2 VALUE-Filter Plan](docs/plans/2026-02-26-scoring-v1.2-value-filter.md)

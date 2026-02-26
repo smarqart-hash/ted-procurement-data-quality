@@ -3,6 +3,7 @@ import pytest
 import pandas as pd
 import numpy as np
 from scripts.scoring.indicators import (
+    assign_temporal_cohort,
     compute_single_bidder,
     compute_procedure_type,
     compute_contract_amendments,
@@ -11,6 +12,7 @@ from scripts.scoring.indicators import (
     compute_short_deadline,
     compute_price_anomaly,
     compute_contract_splitting,
+    compute_procedure_transparency,
 )
 
 
@@ -225,6 +227,69 @@ class TestPriceAnomaly:
         scores = compute_price_anomaly(df)
         assert scores.isna().all()  # Zu kleine Gruppe
 
+    def test_placeholder_values_return_nan(self):
+        """VALUE_EURO < min_value_eur (100) wird als NaN behandelt."""
+        values = [0.01] * 5 + [1e6] * 20  # 5 Platzhalter + 20 normale
+        df = pd.DataFrame({
+            "VALUE_EURO": values,
+            "CPV": [45210000] * 25,
+            "YEAR": [2020] * 25,
+        })
+        scores = compute_price_anomaly(df, min_value_eur=100)
+        # Platzhalter (0.01) muessen NaN sein
+        assert scores.iloc[:5].isna().all()
+        # Normale Werte duerfen Score haben
+        assert scores.iloc[5:].notna().any()
+
+    def test_default_min_value_is_zero(self):
+        """Ohne min_value_eur: altes Verhalten (keine Filterung)."""
+        values = [0.01] * 5 + [1e6] * 20
+        df = pd.DataFrame({
+            "VALUE_EURO": values,
+            "CPV": [45210000] * 25,
+            "YEAR": [2020] * 25,
+        })
+        scores = compute_price_anomaly(df)  # Kein min_value_eur
+        # Platzhalter werden NICHT gefiltert (Rueckwaertskompatibilitaet)
+        assert scores.iloc[:5].notna().any()
+
+
+class TestProcedureTransparency:
+    """Kombinierter Indikator: max(Verfahrenstyp, Keine Bekanntmachung)."""
+
+    def test_open_procedure_scores_zero(self):
+        df = pd.DataFrame({"TOP_TYPE": ["OPE"]})
+        scores = compute_procedure_transparency(df)
+        assert scores.iloc[0] == 0.0
+
+    def test_noc_takes_max(self):
+        """NOC: Ind3=0.8, Ind7=1.0 → max=1.0."""
+        df = pd.DataFrame({"TOP_TYPE": ["NOC"]})
+        scores = compute_procedure_transparency(df)
+        assert scores.iloc[0] == 1.0
+
+    def test_awp_scores_one(self):
+        df = pd.DataFrame({"TOP_TYPE": ["AWP"]})
+        scores = compute_procedure_transparency(df)
+        assert scores.iloc[0] == 1.0
+
+    def test_nic_takes_procedure_score(self):
+        """NIC: Ind3=0.5, Ind7=0.0 → max=0.5."""
+        df = pd.DataFrame({"TOP_TYPE": ["NIC"]})
+        scores = compute_procedure_transparency(df)
+        assert scores.iloc[0] == 0.5
+
+    def test_restricted_takes_procedure_score(self):
+        """RES: Ind3=0.3, Ind7=0.0 → max=0.3."""
+        df = pd.DataFrame({"TOP_TYPE": ["RES"]})
+        scores = compute_procedure_transparency(df)
+        assert scores.iloc[0] == 0.3
+
+    def test_null_returns_nan(self):
+        df = pd.DataFrame({"TOP_TYPE": [None]})
+        scores = compute_procedure_transparency(df)
+        assert pd.isna(scores.iloc[0])
+
 
 class TestContractSplitting:
     """Indikator 6: Auftragssplitting."""
@@ -260,3 +325,142 @@ class TestContractSplitting:
         scores = compute_contract_splitting(df).dropna()
         assert (scores >= 0).all()
         assert (scores <= 1).all()
+
+    def test_placeholder_values_excluded_from_clusters(self):
+        """VALUE_EURO < min_value_eur wird aus Cluster-Berechnung ausgeschlossen."""
+        df = pd.DataFrame({
+            "CAE_NAME": ["Stadt A"] * 4,
+            "CPV": [45210000] * 4,
+            "VALUE_EURO": [0.01, 1.7e6, 1.7e6, 1.8e6],
+            "DT_DISPATCH": ["01/06/20", "01/06/20", "15/06/20", "25/06/20"],
+            "YEAR": [2020] * 4,
+        })
+        scores = compute_contract_splitting(df, min_value_eur=100)
+        # Platzhalter-Record sollte Score 0 haben
+        assert scores.iloc[0] == 0.0
+
+
+class TestTemporalCohort:
+    """Zuordnung von Halbjahres-Kohorten."""
+
+    def test_same_month_same_cohort(self):
+        dates = pd.to_datetime(["2020-06-01", "2020-06-15"])
+        cohorts = assign_temporal_cohort(dates)
+        assert cohorts.iloc[0] == cohorts.iloc[1]
+
+    def test_twelve_months_apart_different_cohort(self):
+        dates = pd.to_datetime(["2020-01-01", "2021-02-01"])
+        cohorts = assign_temporal_cohort(dates)
+        assert cohorts.iloc[0] != cohorts.iloc[1]
+
+    def test_covid_flag(self):
+        dates = pd.to_datetime(["2019-12-01", "2020-06-01", "2022-01-01"])
+        _, covid_flags = assign_temporal_cohort(dates, return_covid=True)
+        assert not covid_flags.iloc[0]  # Pre-COVID
+        assert covid_flags.iloc[1]  # COVID
+        assert not covid_flags.iloc[2]  # Post-COVID
+
+    def test_nat_returns_nan_cohort(self):
+        dates = pd.to_datetime(["2020-06-01", pd.NaT])
+        cohorts = assign_temporal_cohort(dates)
+        assert pd.notna(cohorts.iloc[0])
+        assert pd.isna(cohorts.iloc[1])
+
+
+class TestSingleBidderTemporal:
+    """Ind 1 mit Temporal-Baseline."""
+
+    def test_temporal_normalization_changes_scores(self):
+        """Scores sollten sich aendern wenn temporal normalisiert wird."""
+        rng = np.random.default_rng(42)
+        n = 200
+        # 2020: viele Einzelbieter (COVID), 2022: wenige
+        offers_2020 = rng.choice([1, 1, 1, 2, 3], size=n // 2)
+        offers_2022 = rng.choice([1, 3, 5, 7, 10], size=n // 2)
+        df = pd.DataFrame({
+            "NUMBER_OFFERS": np.concatenate([offers_2020, offers_2022]),
+            "CPV": [45210000] * n,
+            "DT_DISPATCH": (
+                ["01/06/20"] * (n // 2) + ["01/06/22"] * (n // 2)
+            ),
+        })
+        scores_static = compute_single_bidder(df)
+        scores_temporal = compute_single_bidder(df, use_temporal=True)
+        # Scores sollten sich unterscheiden (temporal normalisierung)
+        assert not np.allclose(
+            scores_static.dropna().values,
+            scores_temporal.dropna().values,
+            rtol=0.01,
+        )
+
+
+class TestValueFilterRegression:
+    """Sicherstellung: Filter betrifft NUR Ind 5 und 6."""
+
+    def test_ind1_unaffected_by_placeholder(self):
+        """Ind 1 (Single Bidder) nutzt kein VALUE_EURO — unveraendert."""
+        df = pd.DataFrame({
+            "NUMBER_OFFERS": [1, 1, 5, 5, 3],
+            "CPV": [45210000] * 5,
+            "VALUE_EURO": [0.01, 0.01, 1e6, 1e6, 1e6],
+        })
+        scores = compute_single_bidder(df)
+        assert scores.iloc[0] > scores.iloc[2]
+
+    def test_ind3_unaffected_by_placeholder(self):
+        """Ind 3 (Verfahrenstransparenz) nutzt kein VALUE_EURO."""
+        df = pd.DataFrame({"TOP_TYPE": ["OPE", "AWP", "NOC"]})
+        scores = compute_procedure_transparency(df)
+        assert scores.iloc[0] == 0.0
+        assert scores.iloc[1] == 1.0
+
+    def test_ind5_old_behavior_preserved(self):
+        """Ohne min_value_eur: exakt gleiches Verhalten wie v1.1."""
+        values = [0.01] * 5 + [1e6] * 20
+        df = pd.DataFrame({
+            "VALUE_EURO": values,
+            "CPV": [45210000] * 25,
+            "YEAR": [2020] * 25,
+        })
+        scores_default = compute_price_anomaly(df)
+        scores_zero = compute_price_anomaly(df, min_value_eur=0.0)
+        pd.testing.assert_series_equal(scores_default, scores_zero)
+
+    def test_cpv_group_cascade_to_nan(self):
+        """CPV-Gruppe faellt nach Filter unter 10 → alle NaN.
+
+        Edge Case (Adversarial Review M-2): Wenn Platzhalter-Ausschluss
+        eine CPV-Gruppe unter min_group_size (10) bringt, bekommen ALLE
+        Records dieser Gruppe NaN — auch die mit VALUE_EURO >= 100.
+        """
+        values = [0.01] * 5 + [1e6] * 7
+        df = pd.DataFrame({
+            "VALUE_EURO": values,
+            "CPV": [45210000] * 12,
+            "YEAR": [2020] * 12,
+        })
+        scores = compute_price_anomaly(df, min_value_eur=100)
+        # Platzhalter: NaN (gefiltert)
+        assert scores.iloc[:5].isna().all()
+        # Echte Werte: AUCH NaN (Gruppe < 10 nach Filter)
+        assert scores.iloc[5:].isna().all()
+
+    def test_ind6_filter_proves_exclusion_in_cluster(self):
+        """Platzhalter-Record IN einem Splitting-Cluster wird ausgeschlossen.
+
+        Fix fuer Adversarial Review L-2: Beweist dass der Filter wirkt,
+        nicht nur der Default (0.0).
+        """
+        df = pd.DataFrame({
+            "CAE_NAME": ["Stadt A"] * 5,
+            "CPV": [45210000] * 5,
+            "VALUE_EURO": [0.01, 1.7e6, 1.7e6, 1.8e6, 0.01],
+            "DT_DISPATCH": ["01/06/20", "05/06/20", "15/06/20", "25/06/20", "28/06/20"],
+            "YEAR": [2020] * 5,
+        })
+        scores_filtered = compute_contract_splitting(df, min_value_eur=100)
+        # Platzhalter-Records (Index 0, 4) muessen Score 0.0 haben
+        assert scores_filtered.iloc[0] == 0.0
+        assert scores_filtered.iloc[4] == 0.0
+        # Mindestens 1 echter Record muss berechenbar sein
+        assert (scores_filtered.iloc[1:4] >= 0.0).all()

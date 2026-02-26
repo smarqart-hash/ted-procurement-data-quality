@@ -30,12 +30,42 @@ THRESHOLDS = {
     2022: 5_382_000, 2023: 5_382_000,
 }
 
+# COVID-Zeitraum fuer Temporal-Baseline
+COVID_START = pd.Timestamp("2020-03-01")
+COVID_END = pd.Timestamp("2021-12-31")
 
-def compute_single_bidder(df: pd.DataFrame) -> pd.Series:
+
+def assign_temporal_cohort(
+    dates: pd.Series,
+    return_covid: bool = False,
+) -> pd.Series | tuple[pd.Series, pd.Series]:
+    """Weist jedem Datum eine Halbjahres-Kohorte zu.
+
+    Einfache Implementierung: YYYY-H1/H2 statt echtes Rolling-Window
+    (performanter, ausreichend granular fuer 6 Jahre Daten).
+
+    Returns:
+        cohorts: Series mit Kohorte (z.B. "2020-H1")
+        covid_flags: (optional) Series mit bool
+    """
+    dates = pd.Series(pd.to_datetime(dates, errors="coerce"))
+    half = (dates.dt.month > 6).astype(int) + 1
+    cohorts = dates.dt.year.astype(str) + "-H" + half.astype(str)
+    cohorts = cohorts.where(dates.notna(), other=pd.NA)
+
+    if return_covid:
+        covid_flags = (dates >= COVID_START) & (dates <= COVID_END)
+        covid_flags = covid_flags.where(dates.notna(), other=pd.NA)
+        return cohorts, covid_flags
+    return cohorts
+
+
+def compute_single_bidder(df: pd.DataFrame, use_temporal: bool = False) -> pd.Series:
     """Indikator 1: Einzelbieter mit CPV-Normalisierung (Z-Score).
 
     Score = 1 - (percentile_rank innerhalb CPV-Gruppe).
     Weniger Bieter = hoeherer Score.
+    Wenn use_temporal=True: Normalisierung innerhalb CPV + Halbjahres-Kohorte.
     NaN wenn NUMBER_OFFERS fehlt.
     """
     scores = pd.Series(np.nan, index=df.index, dtype=float)
@@ -47,7 +77,14 @@ def compute_single_bidder(df: pd.DataFrame) -> pd.Series:
     # CPV-Division (5-stellig) fuer Normalisierung
     cpv_div = df["CPV"].astype(str).str[:5]
 
-    for cpv, group_idx in df[mask].groupby(cpv_div[mask]).groups.items():
+    if use_temporal and "DT_DISPATCH" in df.columns:
+        dt = pd.to_datetime(df["DT_DISPATCH"], dayfirst=True, errors="coerce")
+        cohort = assign_temporal_cohort(dt)
+        group_key = cpv_div + "_" + cohort.fillna("UNK")
+    else:
+        group_key = cpv_div
+
+    for key, group_idx in df[mask].groupby(group_key[mask]).groups.items():
         group_offers = df.loc[group_idx, "NUMBER_OFFERS"]
         if len(group_offers) < 5:
             # Zu kleine Gruppe: einfacher binaerer Score
@@ -116,11 +153,11 @@ def compute_contract_amendments(df: pd.DataFrame) -> pd.DataFrame:
     return all_notices[["ID_NOTICE_CAN", "score"]]
 
 
-def compute_repeat_winner(df: pd.DataFrame) -> pd.Series:
+def compute_repeat_winner(df: pd.DataFrame, use_temporal: bool = False) -> pd.Series:
     """Indikator 4: Wiederholter Zuschlag (CPV-normalisiert).
 
     Misst wie oft ein Supplier bei einem Buyer gewinnt,
-    relativ zum CPV-Marktdurchschnitt.
+    relativ zum CPV-Marktdurchschnitt (+ Kohorte wenn temporal).
     NaN wenn WIN_NAME fehlt.
     """
     scores = pd.Series(np.nan, index=df.index, dtype=float)
@@ -143,11 +180,21 @@ def compute_repeat_winner(df: pd.DataFrame) -> pd.Series:
 
     # Median Pair-Count pro CPV als Baseline
     df_with_cpv = df[mask].assign(cpv_div=cpv_div[mask])
+
+    if use_temporal and "DT_DISPATCH" in df.columns:
+        dt = pd.to_datetime(df["DT_DISPATCH"], dayfirst=True, errors="coerce")
+        cohort = assign_temporal_cohort(dt)
+        df_with_cpv = df_with_cpv.assign(
+            group_key=cpv_div[mask] + "_" + cohort[mask].fillna("UNK")
+        )
+    else:
+        df_with_cpv = df_with_cpv.assign(group_key=cpv_div[mask])
+
     pair_counts_with_cpv = df_with_cpv.merge(
         pair_counts, on=["CAE_NAME", "WIN_NAME"], how="left"
     )
 
-    for cpv, group in pair_counts_with_cpv.groupby("cpv_div"):
+    for key, group in pair_counts_with_cpv.groupby("group_key"):
         median_count = group["pair_count"].median()
         if median_count < 1:
             median_count = 1.0
@@ -170,11 +217,24 @@ def compute_no_publication(df: pd.DataFrame) -> pd.Series:
     return result
 
 
-def compute_short_deadline(df: pd.DataFrame) -> pd.Series:
+def compute_procedure_transparency(df: pd.DataFrame) -> pd.Series:
+    """Kombinierter Indikator: Verfahrenstransparenz.
+
+    Zusammenfuehrung von Ind 3 (Verfahrenstyp) und Ind 7 (Keine Bekanntmachung).
+    Score = max(procedure_type_score, no_publication_score).
+    Vermeidet Doppelzaehlung bei NOC/AWP.
+    """
+    proc_score = compute_procedure_type(df)
+    pub_score = compute_no_publication(df)
+    combined = pd.concat([proc_score, pub_score], axis=1)
+    return combined.max(axis=1)
+
+
+def compute_short_deadline(df: pd.DataFrame, use_temporal: bool = False) -> pd.Series:
     """Indikator 2: Auffaellig kurze Vergabedauer.
 
     Misst abs(DT_AWARD - DT_DISPATCH) in Tagen.
-    Z-Score innerhalb CPV + Verfahrensart.
+    Z-Score innerhalb CPV + Verfahrensart (+ Kohorte wenn temporal).
     Kurze Dauer = hoher Score.
     """
     scores = pd.Series(np.nan, index=df.index, dtype=float)
@@ -189,6 +249,10 @@ def compute_short_deadline(df: pd.DataFrame) -> pd.Series:
 
     cpv_div = df["CPV"].astype(str).str[:5]
     group_key = cpv_div + "_" + df["TOP_TYPE"].fillna("UNK")
+
+    if use_temporal:
+        cohort = assign_temporal_cohort(dt_dispatch)
+        group_key = group_key + "_" + cohort.fillna("UNK")
 
     for key, group_idx in df[mask].groupby(group_key[mask]).groups.items():
         group_dur = duration.loc[group_idx]
@@ -208,15 +272,28 @@ def compute_short_deadline(df: pd.DataFrame) -> pd.Series:
     return scores
 
 
-def compute_price_anomaly(df: pd.DataFrame) -> pd.Series:
+def compute_price_anomaly(
+    df: pd.DataFrame,
+    use_temporal: bool = False,
+    min_value_eur: float = 0.0,
+) -> pd.Series:
     """Indikator 5: Intra-CPV-Wertvergleich (Z-Score).
 
     Misst wie stark VALUE_EURO vom CPV+Jahr-Median abweicht.
+    Wenn temporal: CPV + Halbjahres-Kohorte statt CPV + Jahr.
     Extreme Werte (hoch oder niedrig) = hoher Score.
     NaN wenn VALUE_EURO fehlt oder CPV-Gruppe < 10 Records.
+
+    Args:
+        min_value_eur: Mindestwert in EUR. Werte darunter gelten als
+            wahrscheinliche Platzhalter und werden als NaN behandelt.
     """
     scores = pd.Series(np.nan, index=df.index, dtype=float)
     mask = df["VALUE_EURO"].notna() & (df["VALUE_EURO"] > 0)
+
+    # Platzhalter-Filter: VALUE_EURO < min_value_eur → NaN
+    if min_value_eur > 0:
+        mask = mask & (df["VALUE_EURO"] >= min_value_eur)
 
     if mask.sum() < 10:
         return scores
@@ -224,7 +301,13 @@ def compute_price_anomaly(df: pd.DataFrame) -> pd.Series:
     # Log-Transform fuer bessere Normalverteilung
     log_value = np.log1p(df.loc[mask, "VALUE_EURO"])
     cpv_div = df["CPV"].astype(str).str[:5]
-    group_key = cpv_div[mask].astype(str) + "_" + df.loc[mask, "YEAR"].astype(str)
+
+    if use_temporal and "DT_DISPATCH" in df.columns:
+        dt = pd.to_datetime(df["DT_DISPATCH"], dayfirst=True, errors="coerce")
+        cohort = assign_temporal_cohort(dt)
+        group_key = cpv_div[mask].astype(str) + "_" + cohort[mask].fillna("UNK")
+    else:
+        group_key = cpv_div[mask].astype(str) + "_" + df.loc[mask, "YEAR"].astype(str)
 
     for key, group_idx in df[mask].groupby(group_key).groups.items():
         if len(group_idx) < 10:
@@ -241,16 +324,27 @@ def compute_price_anomaly(df: pd.DataFrame) -> pd.Series:
     return scores
 
 
-def compute_contract_splitting(df: pd.DataFrame) -> pd.Series:
+def compute_contract_splitting(
+    df: pd.DataFrame,
+    min_value_eur: float = 0.0,
+) -> pd.Series:
     """Indikator 6: Auftragssplitting (Zeitfenster-Ansatz).
 
     Gleicher Buyer + CPV-Division + Zeitfenster 60 Tage.
     Score basierend auf Naehe der Cluster-Summe zum EU-Schwellenwert.
+
+    Args:
+        min_value_eur: Mindestwert in EUR. Werte darunter gelten als
+            wahrscheinliche Platzhalter und werden ausgeschlossen.
     """
     scores = pd.Series(0.0, index=df.index, dtype=float)
 
     dt_dispatch = pd.to_datetime(df["DT_DISPATCH"], dayfirst=True, errors="coerce")
     mask = dt_dispatch.notna() & df["VALUE_EURO"].notna()
+
+    # Platzhalter-Filter
+    if min_value_eur > 0:
+        mask = mask & (df["VALUE_EURO"] >= min_value_eur)
 
     if mask.sum() < 5:
         return scores

@@ -10,15 +10,16 @@ import pandas as pd
 
 from scripts.scoring.config_loader import load_scoring_config, TED_FIELD_MAP
 from scripts.scoring.indicators import (
+    assign_temporal_cohort,
     compute_single_bidder,
-    compute_procedure_type,
+    compute_procedure_transparency,
     compute_contract_amendments,
     compute_repeat_winner,
-    compute_no_publication,
     compute_short_deadline,
     compute_price_anomaly,
     compute_contract_splitting,
 )
+from scripts.scoring.resolve_entities import resolve_scoring_entities
 
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
@@ -28,11 +29,10 @@ SCORES_PATH = PROJECT_ROOT / "data" / "processed" / "integrity_scores.parquet"
 INDICATOR_COLUMNS = [
     "ind_1_single_bidder",
     "ind_2_short_deadline",
-    "ind_3_procedure_type",
+    "ind_3_procedure_transparency",
     "ind_4_repeat_winner",
     "ind_5_price_anomaly",
     "ind_6_contract_splitting",
-    "ind_7_no_publication",
     "ind_8_contract_amendments",
 ]
 
@@ -72,28 +72,53 @@ def aggregate_to_notice_level(df: pd.DataFrame) -> pd.DataFrame:
     return result
 
 
-def compute_all_indicators(df: pd.DataFrame, df_full: pd.DataFrame) -> pd.DataFrame:
-    """Berechnet alle 8 Indikatoren.
+def compute_all_indicators(
+    df: pd.DataFrame,
+    df_full: pd.DataFrame,
+    min_value_eur: float = 0.0,
+) -> pd.DataFrame:
+    """Berechnet alle 7 Indikatoren (v1.2: mit Platzhalter-Filter).
 
     Args:
         df: Auf Notice-Ebene aggregierter DataFrame (nur CANs)
         df_full: Vollstaendiger DataFrame (inkl. Modifications fuer Indikator 8)
+        min_value_eur: Mindestwert fuer VALUE_EURO (an Ind 5/6 weitergereicht)
 
     Returns:
-        DataFrame mit ID_NOTICE_CAN + 8 Indikator-Spalten
+        DataFrame mit ID_NOTICE_CAN + 7 Indikator-Spalten
     """
     result = df[["ID_NOTICE_CAN"]].copy()
 
-    result["ind_1_single_bidder"] = compute_single_bidder(df).values
-    result["ind_2_short_deadline"] = compute_short_deadline(df).values
-    result["ind_3_procedure_type"] = compute_procedure_type(df).values
-    result["ind_4_repeat_winner"] = compute_repeat_winner(df).values
-    result["ind_5_price_anomaly"] = compute_price_anomaly(df).values
-    result["ind_6_contract_splitting"] = compute_contract_splitting(df).values
-    result["ind_7_no_publication"] = compute_no_publication(df).values
+    result["ind_1_single_bidder"] = compute_single_bidder(df, use_temporal=True).values
+    result["ind_2_short_deadline"] = compute_short_deadline(df, use_temporal=True).values
+    result["ind_3_procedure_transparency"] = compute_procedure_transparency(df).values
+    result["ind_5_price_anomaly"] = compute_price_anomaly(
+        df, use_temporal=True, min_value_eur=min_value_eur,
+    ).values
+
+    # Ind 4, 6, 8: nutze resolved-Spalten wenn vorhanden
+    buyer_col = "CAE_NAME_RESOLVED" if "CAE_NAME_RESOLVED" in df.columns else "CAE_NAME"
+    winner_col = "WIN_NAME_RESOLVED" if "WIN_NAME_RESOLVED" in df.columns else "WIN_NAME"
+
+    # Ind 4: Repeat Winner — mit resolved Entity-Namen
+    df_resolved = df.copy()
+    if buyer_col != "CAE_NAME":
+        df_resolved["CAE_NAME"] = df[buyer_col].fillna(df["CAE_NAME"])
+    if winner_col != "WIN_NAME":
+        df_resolved["WIN_NAME"] = df[winner_col].fillna(df["WIN_NAME"])
+    result["ind_4_repeat_winner"] = compute_repeat_winner(df_resolved, use_temporal=True).values
+
+    # Ind 6: Contract Splitting — mit resolved Buyer-Namen
+    result["ind_6_contract_splitting"] = compute_contract_splitting(
+        df_resolved, min_value_eur=min_value_eur,
+    ).values
 
     # Indikator 8: braucht vollstaendigen DataFrame (mit Modifications)
-    amendments = compute_contract_amendments(df_full)
+    buyer_col_full = "CAE_NAME_RESOLVED" if "CAE_NAME_RESOLVED" in df_full.columns else "CAE_NAME"
+    df_full_resolved = df_full.copy()
+    if buyer_col_full != "CAE_NAME":
+        df_full_resolved["CAE_NAME"] = df_full[buyer_col_full].fillna(df_full["CAE_NAME"])
+    amendments = compute_contract_amendments(df_full_resolved)
     result = result.merge(
         amendments.rename(columns={"score": "ind_8_contract_amendments"}),
         on="ID_NOTICE_CAN",
@@ -107,7 +132,7 @@ def compute_all_indicators(df: pd.DataFrame, df_full: pd.DataFrame) -> pd.DataFr
 def compute_composite_score(scores_df: pd.DataFrame) -> pd.DataFrame:
     """Berechnet Integritaets-Index (Gleichgewichtung) + Coverage.
 
-    Coverage = Anteil der 8 Indikatoren die nicht NaN sind.
+    Coverage = Anteil der 7 Indikatoren die nicht NaN sind.
     Score mit Coverage < 50% wird als "nicht belastbar" markiert.
     """
     result = scores_df.copy()
@@ -137,8 +162,20 @@ if __name__ == "__main__":
     df_notices = aggregate_to_notice_level(df_full)
     print(f"Notices: {len(df_notices):,}")
 
-    print("Berechne Indikatoren...")
-    scores = compute_all_indicators(df_notices, df_full)
+    print("Entity Resolution...")
+    df_notices = resolve_scoring_entities(df_notices, threshold=85)
+    df_full = resolve_scoring_entities(df_full, threshold=85)
+    print("  Resolved-Spalten hinzugefuegt")
+
+    print(f"Berechne Indikatoren (min_value_eur={config.min_value_eur})...")
+    scores = compute_all_indicators(
+        df_notices, df_full, min_value_eur=config.min_value_eur,
+    )
+
+    # COVID-Flag hinzufuegen
+    dt = pd.to_datetime(df_notices["DT_DISPATCH"], dayfirst=True, errors="coerce")
+    _, covid = assign_temporal_cohort(dt, return_covid=True)
+    scores["is_covid"] = covid.values
 
     print("Berechne Composite Score...")
     scores = compute_composite_score(scores)

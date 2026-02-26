@@ -15,9 +15,9 @@ class TestLoadScoringConfig:
         config = load_scoring_config()
         assert isinstance(config, ScoringConfig)
 
-    def test_has_8_indicators(self):
+    def test_has_7_indicators(self):
         config = load_scoring_config()
-        assert len(config.indicators) == 8
+        assert len(config.indicators) == 7
 
     def test_weights_sum_to_one(self):
         config = load_scoring_config()
@@ -34,6 +34,14 @@ class TestLoadScoringConfig:
     def test_min_coverage_default(self):
         config = load_scoring_config()
         assert config.min_coverage == 0.5
+
+    def test_v12_has_min_value_eur(self):
+        config = load_scoring_config()
+        assert config.min_value_eur == 100
+
+    def test_version_is_1_2(self):
+        config = load_scoring_config()
+        assert config.version == "1.2.0"
 
 
 class TestTedFieldMap:

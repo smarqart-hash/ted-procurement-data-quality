@@ -495,13 +495,14 @@ def validate_ope_top_n(
     ope_anomalies: pd.DataFrame,
     meta: pd.DataFrame,
     top_n: int = 50,
+    min_value_eur: float = 100.0,
 ) -> pd.DataFrame:
     """Klassifiziert OPE-Anomalien als plausible Auffaelligkeit vs. Datenartefakt.
 
     Dreistufig: plausible_anomaly / likely_artifact / inconclusive.
 
     Pruefkriterien:
-    1. VALUE_EURO plausibel? (>= 1000 EUR)
+    1. VALUE_EURO plausibel? (>= min_value_eur)
     2. Exakt runder Wert? (Zehnerpotenz)
     3. Fehlende Pflichtfelder (WIN_NAME, DT_AWARD, NUMBER_OFFERS)
     4. VALUE_EURO vs. CPV-Division-Median (extreme Abweichung)
@@ -511,6 +512,7 @@ def validate_ope_top_n(
         ope_anomalies: Output von find_ope_anomalies(), sortiert nach Score
         meta: DataFrame mit VALUE_EURO, AWARD_EST_VALUE_EURO, NUMBER_OFFERS, etc.
         top_n: Anzahl der Top-Faelle
+        min_value_eur: Schwellenwert fuer wahrscheinliche Platzhalter
 
     Returns:
         DataFrame Top-N mit Spalten: classification, artifact_reasons,
@@ -558,9 +560,9 @@ def validate_ope_top_n(
 
         value = row.get("VALUE_EURO", np.nan)
 
-        # Regel 1: Implausibel niedriger Wert
-        if pd.notna(value) and value < 1000:
-            reasons.append("value_below_1000")
+        # Regel 1: Implausibel niedriger Wert (wahrscheinlicher Platzhalter)
+        if pd.notna(value) and value < min_value_eur:
+            reasons.append(f"value_below_{int(min_value_eur)}")
 
         # Regel 2: Exakt runder Wert (Zehnerpotenz >= 1e6)
         if pd.notna(value) and value >= 1e6:
@@ -719,6 +721,7 @@ def detect_buyer_score_shifts(
 def compute_buyer_hhi(
     meta: pd.DataFrame,
     min_awards: int = 5,
+    min_value_eur: float = 0.0,
 ) -> pd.DataFrame:
     """Berechnet Herfindahl-Hirschman-Index pro Buyer (Supplier-Konzentration).
 
@@ -729,6 +732,7 @@ def compute_buyer_hhi(
     Args:
         meta: DataFrame mit CAE_NAME, WIN_NAME, VALUE_EURO
         min_awards: Mindestanzahl Vergaben pro Buyer
+        min_value_eur: Mindestwert fuer VALUE_EURO (Platzhalter-Filter)
 
     Returns:
         DataFrame mit CAE_NAME, hhi, n_awards, n_suppliers,
@@ -738,8 +742,10 @@ def compute_buyer_hhi(
     if not required.issubset(meta.columns):
         raise ValueError(f"Fehlende Spalten: {required - set(meta.columns)}")
 
-    # Nur Records mit gueltigem Wert
+    # Nur Records mit gueltigem Wert (+ Platzhalter-Filter)
     valid = meta[meta["VALUE_EURO"].notna() & (meta["VALUE_EURO"] > 0)].copy()
+    if min_value_eur > 0:
+        valid = valid[valid["VALUE_EURO"] >= min_value_eur]
 
     rows = []
     for buyer, group in valid.groupby("CAE_NAME"):

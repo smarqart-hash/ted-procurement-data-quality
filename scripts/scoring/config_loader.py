@@ -6,7 +6,7 @@ import yaml
 
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
-CONFIG_PATH = PROJECT_ROOT / "config" / "scoring_v1.yaml"
+CONFIG_PATH = PROJECT_ROOT / "config" / "scoring_v1.2.yaml"
 
 # Mapping: Config-Feldnamen → TED-CSV-Spaltennamen
 TED_FIELD_MAP = {
@@ -45,6 +45,7 @@ class ScoringConfig:
     aggregation: str
     temporal_baseline: str
     covid_period: str
+    min_value_eur: float
 
 
 def load_scoring_config(path: Path = CONFIG_PATH) -> ScoringConfig:
@@ -70,4 +71,5 @@ def load_scoring_config(path: Path = CONFIG_PATH) -> ScoringConfig:
         aggregation=rules["aggregation"],
         temporal_baseline=rules["temporal_baseline"],
         covid_period=rules["covid_period"],
+        min_value_eur=rules.get("min_value_eur", 0.0),
     )
