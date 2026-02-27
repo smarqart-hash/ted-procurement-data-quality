@@ -18,6 +18,11 @@ Fokus: Deutsche Bauauftraege (CPV 45), Zeitraum 2018–2023.
 - **Primaere Datenquelle:** TED API (CC BY 4.0) — keine NC-Beschraenkung
 - **Upstream-Validierung:** DÖE OpenData API (oeffentlichevergabe.de) — eForms-DE ab Okt 2023
 - **Sekundaer:** OpenTender.eu (CC BY-NC-SA 4.0) — nur fuer EDA/Validierung
+- **Unterschwellen-Quellen (recherchiert):** Keine bundesweite historische Quelle fuer 2018–2023 verfuegbar
+  - Vergabe.NRW: JSON-API mit Unterschwellen (dl-de/by-2-0), aber nur NRW
+  - Destatis Vergabestatistik (GENESIS 79994): Record-Level nur via FDZ-Antrag
+  - DÖE: Unterschwellen-Pflicht nur Bund, erst ab Okt 2023, eForms-UNS im Aufbau
+  - Siehe `docs/research/2026-02-27-unterschwellen-datenquellen.md`
 - **data_source Feld PFLICHT** pro Record (Lizenz-Tracking)
 
 ## Projektstruktur
@@ -87,7 +92,7 @@ logs/               — Pipeline-Logs (JSON Lines, NICHT in Git)
 4. Repeat Winner — MIT Marktnormalisierung, Temporal-Baseline, Entity Resolution
 5. Preisanomalien — nur wenn estimated_value vorhanden + plausibel, Temporal-Baseline, Platzhalter-Filter (min_value_eur)
 6. Auftragssplitting — Zeitfenster + Naehe zum Schwellenwert, Entity Resolution, Platzhalter-Filter (min_value_eur)
-   - **ANALYSE-BLOCKER:** TED = nur Oberschwelle. Echtes Splitting drueckt Auftraege UNTER den Schwellenwert → in TED unsichtbar. Splitting-Nachweis mit TED allein nicht moeglich, Unterschwellen-Daten (Datenservice Oeffentl. Einkauf) erforderlich.
+   - **ANALYSE-BLOCKER:** TED = nur Oberschwelle. Echtes Splitting drueckt Auftraege UNTER den Schwellenwert → in TED unsichtbar. Splitting-Nachweis mit TED allein nicht moeglich. Recherche (2026-02-27): Keine bundesweite historische Unterschwellen-Quelle verfuegbar — Vergabe.NRW (nur NRW), Destatis FDZ (nur via Antrag), DÖE (erst ab 2023). Bunching-Proxy bleibt bester TED-seitiger Ansatz.
 8. Vertragsnachtraege — Decarolis 2022, OCP 2024, Entity Resolution
 
 ### Aktive Erweiterungen (v1.2.0)
@@ -208,3 +213,6 @@ logs/               — Pipeline-Logs (JSON Lines, NICHT in Git)
 - [Paper Gate Review](docs/review/2026-02-27-paper-gate-review.md)
 - [DÖE Cross-Check (Upstream-Triangulation + §39 VgV)](docs/review/2026-02-27-doe-crosscheck.md)
 - [Adversarial-Flanken Aufloesungen](docs/review/2026-02-27-adversarial-flanken.md)
+- [Unterschwellen-Datenquellen Recherche](docs/research/2026-02-27-unterschwellen-datenquellen.md)
+- [Wettbewerbsanalyse Machbarkeit](docs/research/2026-02-27-wettbewerbsanalyse-machbarkeit.md)
+- [Intelligence-Produkte Plan (Vergabe-Monitor Schnittmenge)](docs/plans/2026-02-27-intelligence-products-plan.md)
