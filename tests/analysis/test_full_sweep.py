@@ -4,8 +4,14 @@ import pandas as pd
 import pytest
 
 from scripts.analysis.full_sweep import (
+    analyze_award_criteria,
+    analyze_bidder_groups,
     analyze_central_purchasing,
+    analyze_context_flags,
+    analyze_eu_funds,
     analyze_framework_impact,
+    analyze_geographic_proximity,
+    analyze_lot_award_splitting,
 )
 
 
@@ -93,3 +99,226 @@ class TestAnalyzeCentralPurchasing:
         result = analyze_central_purchasing(scores, meta)
         central_count = result.loc[result["is_central"], "count"].iloc[0]
         assert central_count == 2
+
+
+class TestAnalyzeLotAwardSplitting:
+    def test_returns_categories(self):
+        scores = pd.DataFrame({
+            "ID_NOTICE_CAN": [1, 2, 3],
+            "ind_6_contract_splitting": [0.8, 0.3, 0.0],
+            "integrity_index": [0.5, 0.3, 0.1],
+        })
+        meta = pd.DataFrame({
+            "ID_NOTICE_CAN": [1, 2, 3],
+            "NUMBER_AWARDS": [3, 1, 1],
+            "LOTS_NUMBER": [3, 1, 1],
+        })
+        result = analyze_lot_award_splitting(scores, meta)
+        assert "category" in result.columns
+        assert set(result["category"]) == {"single_award", "lot_award"}
+
+    def test_multi_award_higher_splitting_score(self):
+        scores = pd.DataFrame({
+            "ID_NOTICE_CAN": range(20),
+            "ind_6_contract_splitting": [0.7] * 10 + [0.1] * 10,
+            "integrity_index": [0.5] * 20,
+        })
+        meta = pd.DataFrame({
+            "ID_NOTICE_CAN": range(20),
+            "NUMBER_AWARDS": [3] * 10 + [1] * 10,
+            "LOTS_NUMBER": [3] * 10 + [1] * 10,
+        })
+        result = analyze_lot_award_splitting(scores, meta)
+        lot_mean = result.loc[result["category"] == "lot_award", "mean_ind6"].iloc[0]
+        single_mean = result.loc[
+            result["category"] == "single_award", "mean_ind6"
+        ].iloc[0]
+        assert lot_mean > single_mean
+
+    def test_excess_awards_detected(self):
+        """NUMBER_AWARDS > LOTS_NUMBER = echtes Signal"""
+        scores = pd.DataFrame({
+            "ID_NOTICE_CAN": [1, 2],
+            "ind_6_contract_splitting": [0.5, 0.5],
+            "integrity_index": [0.5, 0.5],
+        })
+        meta = pd.DataFrame({
+            "ID_NOTICE_CAN": [1, 2],
+            "NUMBER_AWARDS": [5, 2],
+            "LOTS_NUMBER": [3, 2],
+        })
+        result = analyze_lot_award_splitting(scores, meta)
+        assert "excess_award" in set(result["category"])
+
+
+class TestAnalyzeAwardCriteria:
+    def test_returns_crosstab(self):
+        scores = pd.DataFrame({
+            "ID_NOTICE_CAN": range(4),
+            "ind_1_single_bidder": [1.0, 0.0, 1.0, 0.0],
+            "integrity_index": [0.6, 0.3, 0.5, 0.2],
+        })
+        meta = pd.DataFrame({
+            "ID_NOTICE_CAN": range(4),
+            "CRIT_CODE": ["L", "L", "M", "M"],
+            "NUMBER_OFFERS": [1, 5, 1, 3],
+        })
+        result = analyze_award_criteria(scores, meta)
+        assert "crit_code" in result.columns
+        assert "is_single_bidder" in result.columns
+        assert "mean_integrity" in result.columns
+
+    def test_lowest_price_single_bidder_highest_score(self):
+        n = 100
+        scores = pd.DataFrame({
+            "ID_NOTICE_CAN": range(n),
+            "ind_1_single_bidder": [1.0] * 25 + [0.0] * 25 + [1.0] * 25 + [0.0] * 25,
+            "integrity_index": [0.8] * 25 + [0.3] * 25 + [0.5] * 25 + [0.2] * 25,
+        })
+        meta = pd.DataFrame({
+            "ID_NOTICE_CAN": range(n),
+            "CRIT_CODE": ["L"] * 50 + ["M"] * 50,
+            "NUMBER_OFFERS": [1] * 25 + [5] * 25 + [1] * 25 + [5] * 25,
+        })
+        result = analyze_award_criteria(scores, meta)
+        l_single = result[(result["crit_code"] == "L") & result["is_single_bidder"]]
+        assert l_single["mean_integrity"].iloc[0] > 0.7
+
+
+class TestAnalyzeBidderGroups:
+    def test_returns_comparison(self):
+        scores = pd.DataFrame({
+            "ID_NOTICE_CAN": range(4),
+            "ind_1_single_bidder": [0.5, 0.5, 0.5, 0.5],
+            "integrity_index": [0.5, 0.5, 0.5, 0.5],
+        })
+        meta = pd.DataFrame({
+            "ID_NOTICE_CAN": range(4),
+            "B_AWARDED_TO_A_GROUP": ["Y", "N", "Y", "N"],
+            "NUMBER_OFFERS": [3, 3, 1, 1],
+        })
+        result = analyze_bidder_groups(scores, meta)
+        assert "is_group" in result.columns
+        assert "mean_offers" in result.columns
+        assert len(result) == 2
+
+    def test_groups_have_more_offers(self):
+        """Bietergemeinschaften: mehr Angebote (Wettbewerbssimulation-Hypothese)"""
+        scores = pd.DataFrame({
+            "ID_NOTICE_CAN": range(20),
+            "ind_1_single_bidder": [0.3] * 10 + [0.7] * 10,
+            "integrity_index": [0.4] * 10 + [0.5] * 10,
+        })
+        meta = pd.DataFrame({
+            "ID_NOTICE_CAN": range(20),
+            "B_AWARDED_TO_A_GROUP": ["Y"] * 10 + ["N"] * 10,
+            "NUMBER_OFFERS": [5] * 10 + [2] * 10,
+        })
+        result = analyze_bidder_groups(scores, meta)
+        grp_offers = result.loc[result["is_group"], "mean_offers"].iloc[0]
+        no_grp_offers = result.loc[~result["is_group"], "mean_offers"].iloc[0]
+        assert grp_offers > no_grp_offers
+
+
+class TestAnalyzeEuFunds:
+    def test_returns_comparison(self):
+        scores = pd.DataFrame({
+            "ID_NOTICE_CAN": range(4),
+            "integrity_index": [0.5, 0.3, 0.6, 0.2],
+        })
+        meta = pd.DataFrame({
+            "ID_NOTICE_CAN": range(4),
+            "B_EU_FUNDS": ["Y", "N", "Y", "N"],
+        })
+        result = analyze_eu_funds(scores, meta)
+        assert "is_eu_funded" in result.columns
+        assert "mean_integrity" in result.columns
+
+    def test_per_indicator_breakdown(self):
+        scores = pd.DataFrame({
+            "ID_NOTICE_CAN": range(4),
+            "ind_1_single_bidder": [0.5] * 4,
+            "ind_2_short_deadline": [0.5] * 4,
+            "ind_3_procedure_transparency": [0.5] * 4,
+            "ind_4_repeat_winner": [0.5] * 4,
+            "ind_5_price_anomaly": [0.5] * 4,
+            "ind_6_contract_splitting": [0.5] * 4,
+            "ind_8_contract_amendments": [0.5] * 4,
+            "integrity_index": [0.5] * 4,
+        })
+        meta = pd.DataFrame({
+            "ID_NOTICE_CAN": range(4),
+            "B_EU_FUNDS": ["Y", "N", "Y", "N"],
+        })
+        result = analyze_eu_funds(scores, meta)
+        assert "mean_ind_1_single_bidder" in result.columns
+
+
+class TestAnalyzeContextFlags:
+    def test_returns_all_flags(self):
+        scores = pd.DataFrame({
+            "ID_NOTICE_CAN": range(4),
+            "ind_1_single_bidder": [0.5] * 4,
+            "integrity_index": [0.5] * 4,
+        })
+        meta = pd.DataFrame({
+            "ID_NOTICE_CAN": range(4),
+            "B_ELECTRONIC_AUCTION": ["Y", "N", "Y", "N"],
+            "B_SUBCONTRACTED": ["Y", "Y", "N", "N"],
+        })
+        result = analyze_context_flags(
+            scores, meta, flags=["B_ELECTRONIC_AUCTION", "B_SUBCONTRACTED"]
+        )
+        assert "flag_name" in result.columns
+        assert set(result["flag_name"]) == {
+            "B_ELECTRONIC_AUCTION",
+            "B_SUBCONTRACTED",
+        }
+
+    def test_p_values_present(self):
+        n = 40
+        scores = pd.DataFrame({
+            "ID_NOTICE_CAN": range(n),
+            "ind_1_single_bidder": np.random.RandomState(42).rand(n),
+            "integrity_index": np.random.RandomState(42).rand(n),
+        })
+        meta = pd.DataFrame({
+            "ID_NOTICE_CAN": range(n),
+            "B_ELECTRONIC_AUCTION": ["Y"] * (n // 2) + ["N"] * (n // 2),
+        })
+        result = analyze_context_flags(
+            scores, meta, flags=["B_ELECTRONIC_AUCTION"]
+        )
+        assert "p_value_integrity" in result.columns
+
+
+class TestAnalyzeGeographicProximity:
+    def test_returns_distance_stats(self):
+        meta = pd.DataFrame({
+            "ID_NOTICE_CAN": [1, 2, 3],
+            "CAE_POSTAL_CODE": ["10115", "80331", "10115"],
+            "WIN_POSTAL_CODE": ["10117", "20095", "80331"],
+        })
+        scores = pd.DataFrame({
+            "ID_NOTICE_CAN": [1, 2, 3],
+            "integrity_index": [0.3, 0.7, 0.5],
+        })
+        result = analyze_geographic_proximity(scores, meta)
+        assert "same_plz_prefix" in result.columns
+        assert "mean_integrity" in result.columns
+
+    def test_same_region_lower_score(self):
+        """Lokale Vergabe = Normalfall → niedrigere Scores erwartet"""
+        scores = pd.DataFrame({
+            "ID_NOTICE_CAN": range(20),
+            "integrity_index": [0.2] * 10 + [0.6] * 10,
+        })
+        meta = pd.DataFrame({
+            "ID_NOTICE_CAN": range(20),
+            "CAE_POSTAL_CODE": ["10115"] * 10 + ["10115"] * 10,
+            "WIN_POSTAL_CODE": ["10117"] * 10 + ["80331"] * 10,
+        })
+        result = analyze_geographic_proximity(scores, meta)
+        local = result.loc[result["same_plz_prefix"], "mean_integrity"].iloc[0]
+        remote = result.loc[~result["same_plz_prefix"], "mean_integrity"].iloc[0]
+        assert local < remote

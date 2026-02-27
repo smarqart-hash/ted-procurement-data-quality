@@ -109,3 +109,269 @@ def analyze_central_purchasing(
         result["p_value_ind6"] = np.nan
 
     return result
+
+
+def analyze_lot_award_splitting(
+    scores: pd.DataFrame,
+    meta: pd.DataFrame,
+) -> pd.DataFrame:
+    """H3: Trennt Losvergaben von echtem Splitting.
+
+    Kategorien:
+    - single_award: NUMBER_AWARDS <= 1
+    - lot_award: NUMBER_AWARDS == LOTS_NUMBER (regulaere Losvergabe)
+    - excess_award: NUMBER_AWARDS > LOTS_NUMBER (mehr Zuschlaege als Lose)
+    """
+    cols = ["ID_NOTICE_CAN", "NUMBER_AWARDS", "LOTS_NUMBER"]
+    merged = scores.merge(meta[cols], on="ID_NOTICE_CAN")
+
+    def _categorize(row):
+        na = row.get("NUMBER_AWARDS", 1)
+        lots = row.get("LOTS_NUMBER", 1)
+        if pd.isna(na) or na <= 1:
+            return "single_award"
+        if not pd.isna(lots) and na > lots:
+            return "excess_award"
+        return "lot_award"
+
+    merged["category"] = merged.apply(_categorize, axis=1)
+
+    groups = []
+    for cat, grp in merged.groupby("category"):
+        groups.append({
+            "category": cat,
+            "count": len(grp),
+            "mean_ind6": grp["ind_6_contract_splitting"].mean(),
+            "mean_integrity": grp["integrity_index"].mean(),
+        })
+
+    result = pd.DataFrame(groups)
+
+    # Kruskal-Wallis-Test (3 Gruppen)
+    group_scores = [
+        g["ind_6_contract_splitting"].dropna().values
+        for _, g in merged.groupby("category")
+    ]
+    group_scores = [g for g in group_scores if len(g) > 0]
+    if len(group_scores) >= 2:
+        _, p = stats.kruskal(*group_scores)
+        result["p_value_kruskal"] = p
+    else:
+        result["p_value_kruskal"] = np.nan
+
+    return result
+
+
+def analyze_award_criteria(
+    scores: pd.DataFrame,
+    meta: pd.DataFrame,
+) -> pd.DataFrame:
+    """H2: Crosstab CRIT_CODE x Single-Bidder.
+
+    Hypothese: L (nur Preis) + Single Bidder = hoechstes Integritaetsrisiko.
+    Berechnet Chi-Quadrat-Test fuer Unabhaengigkeit.
+    """
+    cols = ["ID_NOTICE_CAN", "CRIT_CODE", "NUMBER_OFFERS"]
+    merged = scores.merge(meta[cols], on="ID_NOTICE_CAN")
+    merged = merged.dropna(subset=["CRIT_CODE", "NUMBER_OFFERS"])
+    merged["is_single_bidder"] = merged["NUMBER_OFFERS"] == 1
+
+    # Nur L und M behalten (andere Codes sind selten/unklar)
+    merged = merged[merged["CRIT_CODE"].isin(["L", "M"])]
+
+    groups = []
+    for (crit, single), grp in merged.groupby(["CRIT_CODE", "is_single_bidder"]):
+        groups.append({
+            "crit_code": crit,
+            "is_single_bidder": single,
+            "count": len(grp),
+            "mean_integrity": grp["integrity_index"].mean(),
+            "mean_ind1": (
+                grp["ind_1_single_bidder"].mean()
+                if "ind_1_single_bidder" in grp
+                else np.nan
+            ),
+        })
+
+    result = pd.DataFrame(groups)
+
+    # Chi-Quadrat: Sind L-Vergaben haeufiger Single-Bidder?
+    contingency = pd.crosstab(merged["CRIT_CODE"], merged["is_single_bidder"])
+    if contingency.shape == (2, 2):
+        chi2, p, _, _ = stats.chi2_contingency(contingency)
+        result["chi2"] = chi2
+        result["p_value_chi2"] = p
+    else:
+        result["chi2"] = np.nan
+        result["p_value_chi2"] = np.nan
+
+    return result
+
+
+def analyze_bidder_groups(
+    scores: pd.DataFrame,
+    meta: pd.DataFrame,
+) -> pd.DataFrame:
+    """H4: Vergleicht Bietergemeinschaften vs. Einzelbieter.
+
+    Prueft ob Bietergemeinschaften hoehere NUMBER_OFFERS haben
+    und ob Ind 1 (Single Bidder) bei Gruppen anders verteilt ist.
+    """
+    cols = ["ID_NOTICE_CAN", "B_AWARDED_TO_A_GROUP", "NUMBER_OFFERS"]
+    merged = scores.merge(meta[cols], on="ID_NOTICE_CAN")
+    merged = merged.dropna(subset=["B_AWARDED_TO_A_GROUP"])
+    merged["is_group"] = merged["B_AWARDED_TO_A_GROUP"].str.upper() == "Y"
+
+    groups = []
+    for is_g, grp in merged.groupby("is_group"):
+        groups.append({
+            "is_group": is_g,
+            "group": "Bietergemeinschaft" if is_g else "Einzelbieter",
+            "count": len(grp),
+            "mean_ind1": grp["ind_1_single_bidder"].mean(),
+            "mean_offers": grp["NUMBER_OFFERS"].mean(),
+            "single_bidder_rate": (grp["NUMBER_OFFERS"] == 1).mean(),
+            "mean_integrity": grp["integrity_index"].mean(),
+        })
+
+    result = pd.DataFrame(groups)
+
+    # Mann-Whitney fuer NUMBER_OFFERS
+    g_offers = merged.loc[merged["is_group"], "NUMBER_OFFERS"].dropna()
+    ng_offers = merged.loc[~merged["is_group"], "NUMBER_OFFERS"].dropna()
+    if len(g_offers) > 0 and len(ng_offers) > 0:
+        _, p = stats.mannwhitneyu(g_offers, ng_offers, alternative="two-sided")
+        result["p_value_offers"] = p
+    else:
+        result["p_value_offers"] = np.nan
+
+    return result
+
+
+def analyze_eu_funds(
+    scores: pd.DataFrame,
+    meta: pd.DataFrame,
+) -> pd.DataFrame:
+    """H5: Vergleicht EU-kofinanzierte vs. nationale Vergaben.
+
+    Erwartet: EU-gefuerderte haben niedrigere Scores (strengere Pruefung).
+    Berechnet Effektgroesse (Cohen's d) und Mann-Whitney pro Indikator.
+    """
+    merged = scores.merge(
+        meta[["ID_NOTICE_CAN", "B_EU_FUNDS"]], on="ID_NOTICE_CAN"
+    )
+    merged = merged.dropna(subset=["B_EU_FUNDS"])
+    merged["is_eu_funded"] = merged["B_EU_FUNDS"].str.upper() == "Y"
+
+    ind_cols = [c for c in IND_COLS if c in merged.columns]
+
+    groups = []
+    for is_eu, grp in merged.groupby("is_eu_funded"):
+        row = {
+            "is_eu_funded": is_eu,
+            "group": "EU-kofinanziert" if is_eu else "National",
+            "count": len(grp),
+            "mean_integrity": grp["integrity_index"].mean(),
+        }
+        for col in ind_cols:
+            row[f"mean_{col}"] = grp[col].mean()
+        groups.append(row)
+
+    result = pd.DataFrame(groups)
+
+    # Mann-Whitney pro Indikator
+    for col in ind_cols:
+        eu_vals = merged.loc[merged["is_eu_funded"], col].dropna()
+        nat_vals = merged.loc[~merged["is_eu_funded"], col].dropna()
+        if len(eu_vals) > 0 and len(nat_vals) > 0:
+            _, p = stats.mannwhitneyu(eu_vals, nat_vals, alternative="two-sided")
+            result[f"p_{col}"] = p
+        else:
+            result[f"p_{col}"] = np.nan
+
+    return result
+
+
+def analyze_context_flags(
+    scores: pd.DataFrame,
+    meta: pd.DataFrame,
+    flags: list[str] | None = None,
+) -> pd.DataFrame:
+    """H7/H8: Generische Flag-Analyse (Y/N Spalten vs. Score).
+
+    Berechnet Mann-Whitney pro Flag x integrity_index.
+    """
+    if flags is None:
+        flags = ["B_ELECTRONIC_AUCTION", "B_SUBCONTRACTED"]
+
+    rows = []
+    for flag in flags:
+        if flag not in meta.columns:
+            continue
+        merged = scores.merge(meta[["ID_NOTICE_CAN", flag]], on="ID_NOTICE_CAN")
+        merged = merged.dropna(subset=[flag])
+        merged["_flag"] = merged[flag].str.upper() == "Y"
+
+        for val, grp in merged.groupby("_flag"):
+            rows.append({
+                "flag_name": flag,
+                "flag_value": val,
+                "count": len(grp),
+                "mean_integrity": grp["integrity_index"].mean(),
+                "mean_ind1": (
+                    grp["ind_1_single_bidder"].mean()
+                    if "ind_1_single_bidder" in grp
+                    else np.nan
+                ),
+            })
+
+        # Mann-Whitney
+        y_vals = merged.loc[merged["_flag"], "integrity_index"].dropna()
+        n_vals = merged.loc[~merged["_flag"], "integrity_index"].dropna()
+        if len(y_vals) > 0 and len(n_vals) > 0:
+            _, p = stats.mannwhitneyu(y_vals, n_vals, alternative="two-sided")
+            for r in rows[-2:]:
+                r["p_value_integrity"] = p
+
+    return pd.DataFrame(rows)
+
+
+def analyze_geographic_proximity(
+    scores: pd.DataFrame,
+    meta: pd.DataFrame,
+    plz_prefix_len: int = 2,
+) -> pd.DataFrame:
+    """H9: Vergleicht lokale vs. entfernte Vergaben anhand PLZ-Praefix.
+
+    same_plz_prefix = Buyer und Supplier teilen die ersten N Ziffern der PLZ.
+    Hypothese: Lokale Vergabe = Normalfall im Bau → niedrigere Scores.
+    """
+    cols = ["ID_NOTICE_CAN", "CAE_POSTAL_CODE", "WIN_POSTAL_CODE"]
+    merged = scores.merge(meta[cols], on="ID_NOTICE_CAN")
+    merged = merged.dropna(subset=["CAE_POSTAL_CODE", "WIN_POSTAL_CODE"])
+
+    merged["cae_prefix"] = merged["CAE_POSTAL_CODE"].astype(str).str[:plz_prefix_len]
+    merged["win_prefix"] = merged["WIN_POSTAL_CODE"].astype(str).str[:plz_prefix_len]
+    merged["same_plz_prefix"] = merged["cae_prefix"] == merged["win_prefix"]
+
+    groups = []
+    for same, grp in merged.groupby("same_plz_prefix"):
+        groups.append({
+            "same_plz_prefix": same,
+            "group": "Lokal" if same else "Entfernt",
+            "count": len(grp),
+            "mean_integrity": grp["integrity_index"].mean(),
+        })
+
+    result = pd.DataFrame(groups)
+
+    # Mann-Whitney
+    local = merged.loc[merged["same_plz_prefix"], "integrity_index"].dropna()
+    remote = merged.loc[~merged["same_plz_prefix"], "integrity_index"].dropna()
+    if len(local) > 0 and len(remote) > 0:
+        _, p = stats.mannwhitneyu(local, remote, alternative="two-sided")
+        result["p_value"] = p
+    else:
+        result["p_value"] = np.nan
+
+    return result
