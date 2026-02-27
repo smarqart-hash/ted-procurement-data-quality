@@ -1,4 +1,4 @@
-# DÖE Cross-Check: Platzhalter-Validierung und Feldabdeckung
+# DÖE Cross-Check: Platzhalter-Validierung, Feldabdeckung und Rechtslage
 
 **Datum:** 2026-02-27
 **Status:** ABGESCHLOSSEN
@@ -117,7 +117,109 @@ DÖE liefert 19 CSV-Dateien pro Monat (eForms-DE-Struktur):
 
 ---
 
-## 5. Conclusion
+## 5. Vertiefung: Nur CAN-Standard (Vergabeergebnisse)
+
+Der Gesamt-Vergleich (Abschnitt 3-4) mischt Notice-Typen. Fuer einen fairen TED-Vergleich
+muessen wir auf **CAN-Standard** (Contract Award Notices, formType=result, noticeType=can-standard)
+filtern — das ist das DÖE-Aequivalent zu den TED-CANs in unserem Datensatz.
+
+### 5.1 CAN-Standard CPV 45, aggregiert ueber 6 Monate
+
+| Metrik | DÖE (CAN, CPV 45) | TED (CAN, CPV 45) |
+|--------|-------------------|-------------------|
+| Gesamt-Records | 14.842 | 115.494 |
+| Mit Wert (noticeValue/VALUE_EURO) | 4.274 (28.8%) | 96.838 (83.8%) |
+| NULL (kein Wert) | 10.568 (71.2%) | 18.656 (16.1%) |
+| Platzhalter (<100 EUR) | 447 (3.0% gesamt) | 19.012 (16.5% gesamt) |
+| PH-Rate (von validen) | 10.5% | ~20% |
+
+### 5.2 Notice-Typ-Aufschluesselung (DÖE Dez 2024, CPV 45)
+
+| formType/noticeType | N | Mit Wert | NULL | PH | PH% (valide) | NULL% |
+|---------------------|---|----------|------|----|--------------|-------|
+| result/can-standard | 2.641 | 1.123 | 1.518 | 162 | 14.4% | 57.5% |
+| cont-modif/can-modif | 437 | 87 | 350 | 12 | 13.8% | 80.1% |
+| result/can-desg | 24 | 0 | 24 | 0 | — | 100% |
+| dir-awa-pre/veat | 12 | 0 | 12 | 0 | — | 100% |
+
+### 5.3 Kern-Erkenntnis: DÖE hat MEHR Luecken als TED
+
+Die DÖE als Upstream-Quelle hat **nicht** vollstaendigere Daten als TED — im Gegenteil:
+
+- **71.2% NULL-Rate** bei CAN-Standard (vs. 16.1% bei TED)
+- Die E-Vergabe-Plattformen sind zwar der **Ursprung** der Daten, aber die Vergabestellen
+  tragen den Auftragswert haeufig nicht ein
+- Mehr Daten als auf der E-Vergabe-Plattform existieren nirgends — was dort nicht
+  eingetragen wird, kann weder DÖE noch TED haben
+
+---
+
+## 6. Rechtliche Erklaerung: §39 VgV und eForms-Unpublished-Mechanismus
+
+### 6.1 Gesetzliche Grundlage
+
+Die hohe NULL-Rate ist kein technischer Fehler, sondern hat eine **gesetzliche Grundlage**.
+
+**§39 Abs. 6 VgV** (Vergabeverordnung) bestimmt:
+
+> *"Der oeffentliche Auftraggeber ist nicht verpflichtet, einzelne Angaben zu
+> veroeffentlichen, wenn deren Veroeffentlichung (1) den Gesetzesvollzug behindern,
+> (2) dem oeffentlichen Interesse zuwiderlaufen, (3) **berechtigte geschaeftliche
+> Interessen eines Unternehmens schaedigen** oder (4) den lauteren Wettbewerb
+> zwischen Unternehmen beeintraechtigen wuerde."*
+
+Der Auftragswert faellt unter Punkt (3): Seine Veroeffentlichung kann Rueckschluesse auf
+die Kalkulation des Auftragnehmers zulassen und dessen Wettbewerbsposition schaedigen.
+Vergabestellen duerfen ihn deshalb **legal zurueckhalten**.
+
+### 6.2 Technische Umsetzung: eForms BT-161 Privacy-Mechanismus
+
+Das eForms-Schema (EU-Durchfuehrungsverordnung 2019/1780) implementiert diese Ausnahme
+als **strukturierten Unpublished-Mechanismus** fuer BT-161 (Notice Value):
+
+| eForms-Feld | Funktion |
+|-------------|----------|
+| BT-195(BT-161) | Flag: "Feld nicht veroeffentlicht" |
+| BT-197(BT-161) | Reason Code (warum zurueckgehalten) |
+| BT-196(BT-161) | Reason Description (Freitext-Begruendung) |
+| BT-198(BT-161) | Geplantes Veroeffentlichungsdatum |
+
+Quelle: eForms SDK (`fields.json`), Feld `BT-161-NoticeResult`, Property `privacy`.
+
+Das bedeutet: Die E-Vergabe-Plattformen koennen den Auftragswert **bewusst als
+"nicht veroeffentlicht" markieren**. Das ist kein Bug, sondern ein vorgesehener Mechanismus.
+
+### 6.3 Drei Ursachen fuer fehlende Auftragswerte
+
+| Ursache | Mechanismus | Ergebnis in Daten |
+|---------|-------------|-------------------|
+| **Gesetzliche Ausnahme** | §39 Abs. 6 VgV, BT-195 Unpublished-Flag | NULL (korrekt) |
+| **Software-Zwang** | E-Vergabe-Plattform verlangt Eingabe trotz Ausnahme | 0.01/0.00/1.00 (Platzhalter) |
+| **Nachlässigkeit** | Sachbearbeiter laesst Feld leer oder tippt Dummy | NULL oder Platzhalter |
+
+Die **Platzhalter** (0.01/0.00/1.00) entstehen spezifisch dann, wenn die Software eine
+Werteingabe erzwingt, die Vergabestelle aber keinen echten Wert eintragen will oder darf.
+In diesen Faellen waere NULL die korrekte Angabe — die Software verhindert das jedoch.
+
+### 6.4 Implikation: Strukturelle Unvollstaendigkeit by design
+
+Die Datengrundlage fuer Transparenz-Analysen ist **strukturell unvollstaendig** — nicht
+wegen technischer Maengel, sondern weil das Vergaberecht selbst Ausnahmen vorsieht.
+
+**Quantifizierung:**
+- DÖE CAN CPV-45: 71.2% der Vergabeergebnisse haben keinen veroeffentlichten Auftragswert
+- TED CAN CPV-45: 16.1% NULL + 16.5% Platzhalter = ca. 32.6% ohne verwertbaren Wert
+- In beiden Quellen fehlt der Auftragswert bei einem erheblichen Teil der Records
+
+**Fuer das Paper ist das eine empirische Feststellung, keine normative Bewertung:**
+Wir quantifizieren die Luecke und zeigen ihre Auswirkungen auf nachgelagerte Analysen
+(Kaskadenwirkung). Die Frage, ob die Ausnahmen des §39 VgV in der Praxis zu breit
+genutzt werden, ist eine vergaberechtliche und -politische Debatte, die ueber unsere
+Datenanalyse hinausgeht.
+
+---
+
+## 7. Conclusion
 
 ### Kern-Befund
 
@@ -127,8 +229,8 @@ DÖE liefert 19 CSV-Dateien pro Monat (eForms-DE-Struktur):
    TED fuegt sie nicht hinzu, sie kommen BEREITS aus den E-Vergabe-Systemen.
 
 2. **Deutsches Meldepraxis-Problem:** DÖE ist eine rein deutsche Quelle (nur eForms-DE).
-   Die Platzhalter-Rate (10.7%) bestätigt, dass deutsche Vergabestellen systematisch
-   Platzhalter einsetzen.
+   Die Platzhalter-Rate (10.5% bei CAN-Standard) bestätigt, dass deutsche Vergabestellen
+   systematisch Platzhalter einsetzen.
 
 3. **Kaskadenwirkung bestaetigt:** Platzhalter fliessen von E-Vergabe-Plattform → DÖE → TED.
    Das Problem pflanzt sich durch die gesamte Datenkette fort.
@@ -138,19 +240,28 @@ DÖE liefert 19 CSV-Dateien pro Monat (eForms-DE-Struktur):
 - **0.00 EUR als neuer Platzhalter:** eForms-DE ermoeglicht 0.00 (40.7% der PH).
    Der TED-Datensatz (pre-eForms) hatte nur 0.01/1.00.
 - **Ramp-Up-Effekt:** PH-Rate steigt von 1.7% auf 14.4% über 13 Monate — je breiter
-   DÖE genutzt wird, desto mehr Platzhalter tauchen auf.
-- **Feldabdeckung schlechter in DÖE:** noticeValue nur 38.9% vs TED 83.8%.
-   DÖE enthaelt mehr Notice-Typen, TED-CSV-Export war stärker auf CANs fokussiert.
+   DÖE genutzt wird, desto mehr kleinere Vergabestellen mit Platzhalter-Praxis.
+- **Feldabdeckung schlechter in DÖE:** noticeValue nur 28.8% bei CAN-Standard vs TED 83.8%.
+- **Gesetzliche Grundlage:** §39 Abs. 6 VgV erlaubt Zurueckhalten des Auftragswerts
+   zum Schutz geschaeftlicher Interessen. Die hohe NULL-Rate ist daher teilweise rechtlich
+   begruendet, nicht nur technisch bedingt.
 
 ### Paper-Relevanz
 
 Dies ist eine **unabhängige Triangulation**: Zwei verschiedene Datenquellen (TED-CSV + DÖE-API)
-bestätigen dasselbe Platzhalter-Problem. Die DÖE-Validierung stärkt die externe Validität
-des Papers erheblich.
+bestätigen dasselbe Platzhalter-Problem. Darueber hinaus klaert die Analyse den **Mechanismus**:
+
+1. Das Vergaberecht erlaubt Ausnahmen bei der Wertveroeffentlichung (§39 VgV)
+2. E-Vergabe-Plattformen erzwingen teilweise trotzdem eine Werteingabe
+3. Vergabestellen tragen als Workaround Platzhalter ein (0.01/0.00/1.00)
+4. Diese Platzhalter propagieren durch die gesamte Datenkette (DÖE → TED → Analysen)
+
+Die DÖE-Validierung stärkt die externe Validitaet des Papers erheblich und liefert eine
+kausale Erklaerung fuer die Entstehung der Platzhalter.
 
 ---
 
-## 6. Adversarial Check
+## 8. Adversarial Check
 
 **"DÖE hat andere IDs — kann man überhaupt vergleichen?"**
 
@@ -164,10 +275,10 @@ des Papers erheblich.
 - Aber: Die Platzhalter-Praxis ist offensichtlich persistent (2018-2024, über beide Quellen).
 - Der steigende Trend in DÖE zeigt, dass das Problem nicht abnimmt.
 
-**"Hohe NULL-Rate (74.2%) — vielleicht sind die Platzhalter nur ein Artefakt kleiner Stichprobe?"**
+**"Hohe NULL-Rate (71.2%) — vielleicht sind die Platzhalter nur ein Artefakt kleiner Stichprobe?"**
 
-- 4.809 Records mit Wert und 516 Platzhalter sind keine kleine Stichprobe.
-- Wilson 95%-CI für PH-Rate: [9.9%, 11.7%] — eng genug fuer robuste Aussage.
+- 4.274 Records mit Wert und 447 Platzhalter (nur CAN-Standard) sind keine kleine Stichprobe.
+- Wilson 95%-CI für PH-Rate (von validen): [9.7%, 11.4%] — eng genug fuer robuste Aussage.
 
 **"Vielleicht sind die 0.00-Werte echte Nullwerte?"**
 
@@ -175,9 +286,28 @@ des Papers erheblich.
 - CPV 45 = Bauarbeiten — die guenstigsten realen Aufträge liegen bei tausenden EUR.
 - 0.00 folgt exakt dem gleichen Muster wie 0.01: Technischer Platzhalter.
 
+**"Die 71.2% NULL sind vielleicht nur ein Ramp-Up-Artefakt?"**
+
+- Moeglich, dass fruehe DÖE-Monate unvollstaendig sind. Aber auch im reifsten Monat
+  (Dez 2024) haben 57.5% der CAN-Standard-Notices keinen Wert.
+- Die gesetzliche Grundlage (§39 VgV) erklaert einen Teil: Vergabestellen DUERFEN den
+  Wert zurueckhalten. Die Frage ist, wie viele der 71.2% auf die Ausnahme und wie viele
+  auf technische/organisatorische Gruende zurueckgehen. Das koennen wir mit den
+  verfuegbaren Daten nicht trennen.
+
+**"Die E-Vergabe-Plattformen haben doch die vollstaendigen Daten?"**
+
+- Die E-Vergabe-Plattformen sind der Ursprung der Daten. Mehr Daten als dort
+  existieren nirgends in der Kette.
+- Aber: Was die Vergabestelle nicht eintraegt (oder als "unpublished" markiert),
+  ist auch auf der Plattform nicht vorhanden.
+- Die Platzhalter zeigen gerade, dass die Plattformen manchmal eine Eingabe
+  ERZWINGEN, wo die Vergabestelle keinen echten Wert hat — das Ergebnis ist
+  schlechter als ein ehrliches NULL.
+
 ---
 
-## 7. Dateien
+## 9. Dateien
 
 | Datei | Beschreibung |
 |-------|-------------|
