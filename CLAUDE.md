@@ -162,7 +162,7 @@ logs/               — Pipeline-Logs (JSON Lines, NICHT in Git)
      - H1 (Zentraleinkauf): **NICHT SIGNIFIKANT** (p=0.508)
      - H2 (Vergabekriterium): **HAELT** — Medium effect (0.124)
      - H3 (Losvergabe): Signifikant, negligible effect
-     - H4 (Bietergemeinschaften): **HAELT** — Large effect (1.766)
+     - H4 (Bietergemeinschaften): **CONFOUNDER** — Naiv 1.766, CEM-ATE -0.446 (74.8% Reduktion), ohne Platzhalter -0.260 (Kaskadenwirkung)
      - H5 (EU-Fonds): Differenziert — ind_1, 2, 6 signifikant
      - H6 (Rahmenvereinbarung): Signifikant, negligible effect (0.018)
      - H9 (Geographie): Signifikant, negligible effect (0.003)
