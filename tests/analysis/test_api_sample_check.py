@@ -85,53 +85,57 @@ class TestParseNoticeValue:
 
 
 class TestClassifyArtefact:
-    """Klassifikation: Export-Artefakt vs Eingabefehler."""
+    """Klassifikation: Export-Artefakt vs Input-Artefakt."""
 
-    def test_api_null_csv_001_is_export_artefact(self):
-        result = classify_artefact(csv_value=0.01, api_value=None)
+    def test_xml_null_csv_001_is_export_artefact(self):
+        """XML hat kein VAL_TOTAL, CSV zeigt 0.01 -> CSV-Export-Artefakt."""
+        result = classify_artefact(csv_value=0.01, xml_value=None)
         assert result == "export_artefact"
 
-    def test_api_001_csv_001_is_input_error(self):
-        result = classify_artefact(csv_value=0.01, api_value=0.01)
-        assert result == "input_error"
+    def test_xml_001_csv_001_is_input_artefact(self):
+        """XML hat auch 0.01 -> Input-Artefakt (vor XML-Export gesetzt)."""
+        result = classify_artefact(csv_value=0.01, xml_value=0.01)
+        assert result == "input_artefact"
 
-    def test_api_different_is_discrepancy(self):
-        result = classify_artefact(csv_value=0.01, api_value=5_000_000)
+    def test_xml_different_is_discrepancy(self):
+        """XML hat anderen Wert -> Diskrepanz."""
+        result = classify_artefact(csv_value=0.01, xml_value=5_000_000)
         assert result == "discrepancy"
 
-    def test_api_unavailable(self):
-        result = classify_artefact(csv_value=0.01, api_value="API_ERROR")
-        assert result == "api_error"
+    def test_xml_unavailable(self):
+        """XML-Abruf fehlgeschlagen -> xml_error."""
+        result = classify_artefact(csv_value=0.01, xml_value="XML_ERROR")
+        assert result == "xml_error"
 
 
 class TestSummarizeApiCheck:
-    """Zusammenfassung der API-Stichprobe."""
+    """Zusammenfassung der XML-Stichprobe."""
 
     def test_returns_dict(self):
         records = [
-            {"notice_id": "1", "csv_value": 0.01, "api_value": None, "classification": "export_artefact"},
-            {"notice_id": "2", "csv_value": 0.01, "api_value": 0.01, "classification": "input_error"},
+            {"notice_id": "1", "csv_value": 0.01, "xml_value": None, "classification": "export_artefact"},
+            {"notice_id": "2", "csv_value": 0.01, "xml_value": 0.01, "classification": "input_artefact"},
         ]
         result = summarize_api_check(records)
         assert isinstance(result, dict)
         assert "n_export_artefact" in result
-        assert "n_input_error" in result
+        assert "n_input_artefact" in result
         assert "conclusion" in result
 
     def test_majority_export_artefact(self):
         records = [
             {"classification": "export_artefact"} for _ in range(15)
         ] + [
-            {"classification": "input_error"} for _ in range(5)
+            {"classification": "input_artefact"} for _ in range(5)
         ]
         result = summarize_api_check(records)
         assert result["conclusion"] == "likely_export_artefact"
 
-    def test_majority_input_error(self):
+    def test_majority_input_artefact(self):
         records = [
-            {"classification": "input_error"} for _ in range(15)
+            {"classification": "input_artefact"} for _ in range(15)
         ] + [
             {"classification": "export_artefact"} for _ in range(5)
         ]
         result = summarize_api_check(records)
-        assert result["conclusion"] == "likely_input_error"
+        assert result["conclusion"] == "likely_input_artefact"
