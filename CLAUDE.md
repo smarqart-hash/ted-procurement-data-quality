@@ -158,7 +158,16 @@ logs/               — Pipeline-Logs (JSON Lines, NICHT in Git)
      - Lead 5 (Temporal-Shifts): Duenne Datenbasis
      - Lead 6 (OPE-Anomalien): 125/200 plausible, 20 Stichprobe mit TED-Links bereit
      - Regional: 9/19 NUTS2-Regionen signifikant nach Bonferroni (alpha=0.05)
-   - Phase 4a (Full Sweep): GEPLANT — 9 Hypothesen (H1–H9), Cross-Indikator-Interaktionen, Isolation Forest, Lead-Vertiefung
+   - Phase 4a (Full Sweep): ABGESCHLOSSEN — 9 Hypothesen, 5/6 Bonferroni-signifikant, aber nur H2+H4 praktisch relevant
+     - H1 (Zentraleinkauf): **NICHT SIGNIFIKANT** (p=0.508)
+     - H2 (Vergabekriterium): **HAELT** — Medium effect (0.124)
+     - H3 (Losvergabe): Signifikant, negligible effect
+     - H4 (Bietergemeinschaften): **HAELT** — Large effect (1.766)
+     - H5 (EU-Fonds): Differenziert — ind_1, 2, 6 signifikant
+     - H6 (Rahmenvereinbarung): Signifikant, negligible effect (0.018)
+     - H9 (Geographie): Signifikant, negligible effect (0.003)
+     - ML: 4.929 IF-Anomalien, Discrepancy-Analyse zeigt komplementaeren Wert
+     - Lead 3: 189/214 Paare halten nach Confounder-Bereinigung (88.3%)
 
 ## Referenz-Dokumente
 
@@ -177,3 +186,5 @@ logs/               — Pipeline-Logs (JSON Lines, NICHT in Git)
 - [Stufe 2a Implementation](docs/plans/2026-02-26-lead-investigation-stufe2a.md)
 - [Haertungs-Ergebnisse](docs/review/2026-02-26-hardening-results.md)
 - [Full Sweep Plan](docs/plans/2026-02-27-full-sweep-plan.md)
+- [Full Sweep Ergebnisse](docs/review/2026-02-27-full-sweep-results.md)
+- [Domain-Recherche Baubranche](docs/research/2026-02-27-baubranche-vergabetricks.md)
