@@ -12,6 +12,7 @@ from scripts.analysis.full_sweep import (
     analyze_framework_impact,
     analyze_geographic_proximity,
     analyze_lot_award_splitting,
+    analyze_placeholder_indicator_correlation,
     analyze_single_bidder_by_procedure,
     clean_pairs_from_confounders,
     compute_lowball_amendment_interaction,
@@ -459,3 +460,86 @@ class TestHardenAllFindings:
         result = harden_all_findings(findings, n_tests=9)
         weak = result[result["hypothesis"] == "H_weak"]
         assert not weak["significant_after_correction"].iloc[0]
+
+
+class TestPlaceholderIndicatorCorrelation:
+    """Tests fuer analyze_placeholder_indicator_correlation()."""
+
+    def _make_test_data(self, n=200):
+        """Erstellt Test-DataFrames mit bekanntem PH-Status."""
+        scores = pd.DataFrame({
+            "ID_NOTICE_CAN": range(n),
+            "ind_1_single_bidder": np.random.default_rng(42).uniform(0, 1, n),
+            "ind_2_short_deadline": np.random.default_rng(43).uniform(0, 1, n),
+            "ind_3_procedure_transparency": np.random.default_rng(44).uniform(0, 1, n),
+            "ind_4_repeat_winner": np.random.default_rng(45).uniform(0, 1, n),
+            "ind_5_price_anomaly": [np.nan] * (n // 2) + list(np.random.default_rng(46).uniform(0, 1, n // 2)),
+            "ind_6_contract_splitting": np.random.default_rng(47).uniform(0, 1, n),
+            "ind_8_contract_amendments": np.random.default_rng(48).uniform(0, 1, n),
+        })
+        meta = pd.DataFrame({
+            "ID_NOTICE_CAN": range(n),
+            # Erste 50 = Platzhalter (VALUE < 100), Rest = echte Werte
+            "VALUE_EURO": [0.01] * 50 + [50000.0 + i * 1000 for i in range(n - 50)],
+        })
+        return scores, meta
+
+    def test_returns_all_indicators(self):
+        """Ergebnis enthaelt Zeile fuer jeden Indikator."""
+        scores, meta = self._make_test_data()
+        result = analyze_placeholder_indicator_correlation(scores, meta)
+        assert len(result) == 7
+        expected_cols = {"indicator", "mean_ph", "mean_non_ph", "diff",
+                         "mannwhitney_p", "cohens_d", "n_ph", "n_non_ph"}
+        assert expected_cols.issubset(set(result.columns))
+
+    def test_placeholder_flag_correct(self):
+        """PH-Gruppe basiert auf VALUE_EURO < threshold."""
+        scores, meta = self._make_test_data(n=100)
+        result = analyze_placeholder_indicator_correlation(scores, meta, threshold=100.0)
+        # 50 PH-Auftraege (VALUE=0.01), 50 Nicht-PH
+        row = result[result["indicator"] == "ind_1_single_bidder"].iloc[0]
+        assert row["n_ph"] == 50
+        assert row["n_non_ph"] == 50
+
+    def test_empty_group_handled(self):
+        """Wenn eine Gruppe leer → kein Crash, leeres Ergebnis."""
+        scores = pd.DataFrame({
+            "ID_NOTICE_CAN": range(10),
+            "ind_1_single_bidder": [0.5] * 10,
+        })
+        # Alle VALUE_EURO > 100 → keine PH-Gruppe
+        meta = pd.DataFrame({
+            "ID_NOTICE_CAN": range(10),
+            "VALUE_EURO": [50000.0] * 10,
+        })
+        result = analyze_placeholder_indicator_correlation(scores, meta)
+        assert len(result) == 0 or all(pd.isna(result["mannwhitney_p"]))
+
+    def test_bonferroni_applied(self):
+        """p_bonferroni = p * n_testbare_indikatoren."""
+        scores, meta = self._make_test_data()
+        result = analyze_placeholder_indicator_correlation(scores, meta)
+        assert "p_bonferroni" in result.columns
+        n_tests = result["mannwhitney_p"].notna().sum()
+        for _, row in result.iterrows():
+            if pd.notna(row["mannwhitney_p"]):
+                assert row["p_bonferroni"] == pytest.approx(
+                    min(row["mannwhitney_p"] * n_tests, 1.0), abs=1e-10
+                )
+
+    def test_cohens_d_sign(self):
+        """Bei systematisch hoeheren PH-Scores ist Cohen's d positiv."""
+        n = 200
+        scores = pd.DataFrame({
+            "ID_NOTICE_CAN": range(n),
+            "ind_1_single_bidder": [0.9] * 50 + [0.1] * 150,
+        })
+        meta = pd.DataFrame({
+            "ID_NOTICE_CAN": range(n),
+            "VALUE_EURO": [0.01] * 50 + [50000.0] * 150,
+        })
+        result = analyze_placeholder_indicator_correlation(scores, meta)
+        row = result[result["indicator"] == "ind_1_single_bidder"].iloc[0]
+        assert row["cohens_d"] > 0  # PH hat hoehere Scores
+        assert row["diff"] > 0

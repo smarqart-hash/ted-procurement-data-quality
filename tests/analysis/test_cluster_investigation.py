@@ -4,6 +4,7 @@ import pandas as pd
 import pytest
 
 from scripts.analysis.cluster_investigation import (
+    check_pairs_placeholder_exposure,
     compute_regional_scores,
     find_ope_anomalies,
     find_splitting_clusters,
@@ -292,3 +293,83 @@ class TestComputeRegionalScores:
         })
         result = compute_regional_scores(scores, meta, level="nuts2", min_count=2)
         assert result.iloc[0]["mean_score"] >= result.iloc[1]["mean_score"]
+
+
+class TestPairsPlaceholderExposure:
+    """Tests fuer check_pairs_placeholder_exposure()."""
+
+    def test_returns_exposure_stats(self):
+        """Ergebnis enthaelt erwartete Schluessel."""
+        pairs = pd.DataFrame({
+            "CAE_NAME": ["BuyerA", "BuyerB"],
+            "WIN_NAME": ["SupA", "SupB"],
+            "count": [5, 3],
+            "mean_score": [0.5, 0.4],
+        })
+        meta = pd.DataFrame({
+            "ID_NOTICE_CAN": range(20),
+            "CAE_NAME": ["BuyerA"] * 5 + ["BuyerB"] * 3 + ["BuyerC"] * 12,
+            "WIN_NAME": ["SupA"] * 5 + ["SupB"] * 3 + ["SupC"] * 12,
+            "VALUE_EURO": [0.01] * 3 + [50000.0] * 2  # BuyerA: 3 PH
+                + [50000.0] * 3  # BuyerB: 0 PH
+                + [0.01] * 4 + [50000.0] * 8,  # BuyerC: Baseline
+        })
+        result = check_pairs_placeholder_exposure(pairs, meta)
+        expected_keys = {
+            "total_pairs", "pairs_with_any_ph", "pairs_ph_rate",
+            "notices_in_pairs", "ph_notices_in_pairs", "ph_rate_in_pairs",
+            "ph_rate_baseline", "fishers_p",
+        }
+        assert expected_keys.issubset(set(result.keys()))
+
+    def test_pair_level_detection(self):
+        """Paar mit PH-Notices wird korrekt erkannt."""
+        pairs = pd.DataFrame({
+            "CAE_NAME": ["BuyerA", "BuyerB"],
+            "WIN_NAME": ["SupA", "SupB"],
+            "count": [4, 4],
+            "mean_score": [0.5, 0.4],
+        })
+        meta = pd.DataFrame({
+            "ID_NOTICE_CAN": range(8),
+            "CAE_NAME": ["BuyerA"] * 4 + ["BuyerB"] * 4,
+            "WIN_NAME": ["SupA"] * 4 + ["SupB"] * 4,
+            "VALUE_EURO": [0.01, 0.01, 50000.0, 50000.0,  # BuyerA: 2 PH
+                           50000.0, 50000.0, 50000.0, 50000.0],  # BuyerB: 0 PH
+        })
+        result = check_pairs_placeholder_exposure(pairs, meta)
+        assert result["total_pairs"] == 2
+        assert result["pairs_with_any_ph"] == 1  # Nur BuyerA
+        assert result["pairs_ph_rate"] == pytest.approx(0.5)
+
+    def test_empty_pairs(self):
+        """Leere Paare → leeres Ergebnis."""
+        pairs = pd.DataFrame(columns=["CAE_NAME", "WIN_NAME", "count", "mean_score"])
+        meta = pd.DataFrame({
+            "ID_NOTICE_CAN": [1],
+            "CAE_NAME": ["X"],
+            "WIN_NAME": ["Y"],
+            "VALUE_EURO": [50000.0],
+        })
+        result = check_pairs_placeholder_exposure(pairs, meta)
+        assert result["total_pairs"] == 0
+
+    def test_overrepresentation_detected(self):
+        """PH-ueberrepraesentierte Paare → Fisher p < 0.05."""
+        # Alle Paar-Notices sind PH, Baseline nur 10%
+        pairs = pd.DataFrame({
+            "CAE_NAME": ["BuyerA"],
+            "WIN_NAME": ["SupA"],
+            "count": [20],
+            "mean_score": [0.6],
+        })
+        meta = pd.DataFrame({
+            "ID_NOTICE_CAN": range(200),
+            "CAE_NAME": ["BuyerA"] * 20 + ["Other"] * 180,
+            "WIN_NAME": ["SupA"] * 20 + ["OtherS"] * 180,
+            # Paar: 20/20 PH. Baseline: 0/180 PH
+            "VALUE_EURO": [0.01] * 20 + [50000.0] * 180,
+        })
+        result = check_pairs_placeholder_exposure(pairs, meta)
+        assert result["fishers_p"] < 0.05
+        assert result["ph_rate_in_pairs"] > result["ph_rate_baseline"]

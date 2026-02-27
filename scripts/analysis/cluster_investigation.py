@@ -289,3 +289,99 @@ def compute_regional_scores(
     filtered = grouped[grouped["count"] >= min_count]
 
     return filtered.sort_values("mean_score", ascending=False).reset_index(drop=True)
+
+
+# --- Flanke 5: PH-Exposure fuer Buyer-Supplier-Paare ---
+
+
+def check_pairs_placeholder_exposure(
+    pairs: pd.DataFrame,
+    meta: pd.DataFrame,
+    threshold: float = 100.0,
+) -> dict:
+    """Prueft ob Buyer-Supplier-Paare ueberproportional Platzhalter-Auftraege enthalten.
+
+    Args:
+        pairs: DataFrame mit CAE_NAME, WIN_NAME (aus find_suspicious_pairs)
+        meta: DataFrame mit CAE_NAME, WIN_NAME, VALUE_EURO
+        threshold: Platzhalter-Schwelle
+
+    Returns:
+        Dict mit Exposure-Statistiken und Fisher's exact test
+    """
+    from scipy.stats import fisher_exact
+
+    if len(pairs) == 0:
+        return {
+            "total_pairs": 0,
+            "pairs_with_any_ph": 0,
+            "pairs_ph_rate": 0.0,
+            "notices_in_pairs": 0,
+            "ph_notices_in_pairs": 0,
+            "ph_rate_in_pairs": 0.0,
+            "ph_rate_baseline": 0.0,
+            "fishers_p": 1.0,
+        }
+
+    # Baseline: PH-Rate im Gesamtdatensatz
+    meta_with_value = meta[meta["VALUE_EURO"].notna()]
+    total_ph = (meta_with_value["VALUE_EURO"] < threshold).sum()
+    total_non_ph = len(meta_with_value) - total_ph
+    ph_rate_baseline = total_ph / len(meta_with_value) if len(meta_with_value) > 0 else 0.0
+
+    # Pro Paar: Notices finden und PH-Status pruefen
+    pairs_with_ph = 0
+    all_pair_notices_ph = 0
+    all_pair_notices_total = 0
+
+    for _, pair_row in pairs.iterrows():
+        mask = (
+            (meta["CAE_NAME"] == pair_row["CAE_NAME"])
+            & (meta["WIN_NAME"] == pair_row["WIN_NAME"])
+            & meta["VALUE_EURO"].notna()
+        )
+        pair_notices = meta.loc[mask, "VALUE_EURO"]
+        n_ph = (pair_notices < threshold).sum()
+
+        all_pair_notices_total += len(pair_notices)
+        all_pair_notices_ph += n_ph
+
+        if n_ph > 0:
+            pairs_with_ph += 1
+
+    # Fisher's exact test: PH-Rate in Paaren vs. Baseline
+    # Contingency: [[PH_in_pairs, nonPH_in_pairs], [PH_rest, nonPH_rest]]
+    ph_rest = total_ph - all_pair_notices_ph
+    non_ph_in_pairs = all_pair_notices_total - all_pair_notices_ph
+    non_ph_rest = total_non_ph - non_ph_in_pairs
+
+    # Sicherstellen dass keine negativen Werte entstehen
+    ph_rest = max(0, ph_rest)
+    non_ph_rest = max(0, non_ph_rest)
+
+    table = np.array([
+        [all_pair_notices_ph, non_ph_in_pairs],
+        [ph_rest, non_ph_rest],
+    ])
+
+    if table.sum() > 0 and all_pair_notices_total > 0:
+        _, p_val = fisher_exact(table, alternative="two-sided")
+    else:
+        p_val = 1.0
+
+    ph_rate_pairs = (
+        all_pair_notices_ph / all_pair_notices_total
+        if all_pair_notices_total > 0
+        else 0.0
+    )
+
+    return {
+        "total_pairs": len(pairs),
+        "pairs_with_any_ph": pairs_with_ph,
+        "pairs_ph_rate": pairs_with_ph / len(pairs) if len(pairs) > 0 else 0.0,
+        "notices_in_pairs": all_pair_notices_total,
+        "ph_notices_in_pairs": all_pair_notices_ph,
+        "ph_rate_in_pairs": ph_rate_pairs,
+        "ph_rate_baseline": ph_rate_baseline,
+        "fishers_p": float(p_val),
+    }

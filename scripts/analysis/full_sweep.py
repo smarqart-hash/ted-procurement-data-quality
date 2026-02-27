@@ -591,3 +591,101 @@ def harden_all_findings(
         })
 
     return pd.DataFrame(rows).sort_values("bonferroni_p")
+
+
+# --- Flanke 1: PH-Indikator-Korrelation ---
+
+
+def analyze_placeholder_indicator_correlation(
+    scores: pd.DataFrame,
+    meta: pd.DataFrame,
+    threshold: float = 100.0,
+) -> pd.DataFrame:
+    """Vergleicht Indikator-Scores zwischen PH und Nicht-PH Auftraegen.
+
+    Berechnet Mann-Whitney U und Cohen's d pro Indikator.
+    Bonferroni-Korrektur fuer die Anzahl getesteter Indikatoren.
+
+    Args:
+        scores: DataFrame mit ID_NOTICE_CAN + ind_*-Spalten
+        meta: DataFrame mit ID_NOTICE_CAN + VALUE_EURO
+        threshold: Platzhalter-Schwelle (VALUE_EURO < threshold = PH)
+
+    Returns:
+        DataFrame mit Spalten: indicator, mean_ph, mean_non_ph, diff,
+        mannwhitney_p, p_bonferroni, cohens_d, n_ph, n_non_ph
+    """
+    merged = scores.merge(
+        meta[["ID_NOTICE_CAN", "VALUE_EURO"]], on="ID_NOTICE_CAN"
+    )
+    # Nur Notices mit bekanntem VALUE_EURO
+    merged = merged[merged["VALUE_EURO"].notna()].copy()
+    merged["is_ph"] = merged["VALUE_EURO"] < threshold
+
+    ph_group = merged[merged["is_ph"]]
+    non_ph_group = merged[~merged["is_ph"]]
+
+    if len(ph_group) == 0 or len(non_ph_group) == 0:
+        return pd.DataFrame(columns=[
+            "indicator", "mean_ph", "mean_non_ph", "diff",
+            "mannwhitney_p", "p_bonferroni", "cohens_d", "n_ph", "n_non_ph",
+        ])
+
+    ind_cols = [c for c in IND_COLS if c in scores.columns]
+    rows = []
+
+    for col in ind_cols:
+        ph_vals = ph_group[col].dropna()
+        non_ph_vals = non_ph_group[col].dropna()
+
+        if len(ph_vals) < 2 or len(non_ph_vals) < 2:
+            rows.append({
+                "indicator": col,
+                "mean_ph": ph_vals.mean() if len(ph_vals) > 0 else np.nan,
+                "mean_non_ph": non_ph_vals.mean() if len(non_ph_vals) > 0 else np.nan,
+                "diff": np.nan,
+                "mannwhitney_p": np.nan,
+                "p_bonferroni": np.nan,
+                "cohens_d": np.nan,
+                "n_ph": len(ph_vals),
+                "n_non_ph": len(non_ph_vals),
+            })
+            continue
+
+        mean_ph = ph_vals.mean()
+        mean_non = non_ph_vals.mean()
+
+        _, p_val = stats.mannwhitneyu(
+            ph_vals, non_ph_vals, alternative="two-sided"
+        )
+
+        # Cohen's d: positiv wenn PH hoeher
+        pooled_std = np.sqrt(
+            (ph_vals.var(ddof=1) * (len(ph_vals) - 1)
+             + non_ph_vals.var(ddof=1) * (len(non_ph_vals) - 1))
+            / (len(ph_vals) + len(non_ph_vals) - 2)
+        )
+        d = (mean_ph - mean_non) / pooled_std if pooled_std > 0 else 0.0
+
+        rows.append({
+            "indicator": col,
+            "mean_ph": mean_ph,
+            "mean_non_ph": mean_non,
+            "diff": mean_ph - mean_non,
+            "mannwhitney_p": p_val,
+            "p_bonferroni": np.nan,  # Wird unten gesetzt
+            "cohens_d": d,
+            "n_ph": len(ph_vals),
+            "n_non_ph": len(non_ph_vals),
+        })
+
+    result = pd.DataFrame(rows)
+
+    # Bonferroni-Korrektur
+    n_tests = result["mannwhitney_p"].notna().sum()
+    if n_tests > 0:
+        result["p_bonferroni"] = result["mannwhitney_p"].apply(
+            lambda p: min(p * n_tests, 1.0) if pd.notna(p) else np.nan
+        )
+
+    return result
