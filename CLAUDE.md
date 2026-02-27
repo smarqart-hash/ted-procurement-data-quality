@@ -25,6 +25,8 @@ Fokus: Deutsche Bauauftraege (CPV 45), Zeitraum 2018–2023.
 notebooks/          — Jupyter Notebooks (Exploration, Analyse)
 scripts/etl/        — ETL-Pipeline (CSV → Supabase)
 scripts/scoring/    — Integritaets-Indikatoren + Index
+scripts/analysis/   — Cluster, Deepdive, Lead-Investigation, Haertung
+scripts/enrichment/ — TED-API-Client, Text-Similarity
 scripts/utils/      — Integrity-Checks, Audit, Anonymisierung
 config/             — Scoring-Config (YAML), Changelog
 dashboard/          — Next.js Frontend (Phase 4)
@@ -56,6 +58,14 @@ logs/               — Pipeline-Logs (JSON Lines, NICHT in Git)
 - Code: Linting (Black + Ruff), Tests, Review vor Commit
 - Daten: Validierung, Checksums, Coverage-Pruefung
 
+### Statistische Haertung (aus Adversarial Findings Review 2026-02-26)
+
+- **Null-Hypothese PFLICHT:** Kein Finding ohne Gegenhypothese kommunizieren. Vor jeder Aussage "X ist auffaellig": Wie viele Treffer erwarten wir bei Zufall? (Permutationstest, Monte-Carlo, Bootstrap)
+- **Multiple-Comparisons-Korrektur:** Bei regionalen/kategorialen Vergleichen (Bundeslaender, Staedte, CPV-Gruppen) immer Bonferroni oder Benjamini-Hochberg anwenden. "Das hoechste von 16" ist kein Befund.
+- **Zirkularitaets-Check:** Wenn eine Analyse Merkmale sucht, die der Score bereits misst (z.B. Buyer-Supplier-Paare + ind_4_repeat_winner), Score OHNE den zirkulaeren Indikator neu berechnen.
+- **Adversarial Review NACH JEDEM Analyse-Schritt**, nicht erst am Ende. Jedes Finding sofort gegen Base-Rate, Confounding und Ecological Fallacy pruefen.
+- **Explorative Analyse ≠ konfirmatorische Aussage:** Cluster, Anomalien und Leads aus explorativer Analyse sind Hypothesen, die statistisch gehaertet werden muessen, bevor sie als Findings kommuniziert werden.
+
 ## Code-Konventionen
 
 - Kommentare: Deutsch
@@ -76,6 +86,7 @@ logs/               — Pipeline-Logs (JSON Lines, NICHT in Git)
 4. Repeat Winner — MIT Marktnormalisierung, Temporal-Baseline, Entity Resolution
 5. Preisanomalien — nur wenn estimated_value vorhanden + plausibel, Temporal-Baseline, Platzhalter-Filter (min_value_eur)
 6. Auftragssplitting — Zeitfenster + Naehe zum Schwellenwert, Entity Resolution, Platzhalter-Filter (min_value_eur)
+   - **ANALYSE-BLOCKER:** TED = nur Oberschwelle. Echtes Splitting drueckt Auftraege UNTER den Schwellenwert → in TED unsichtbar. Splitting-Nachweis mit TED allein nicht moeglich, Unterschwellen-Daten (Datenservice Oeffentl. Einkauf) erforderlich.
 8. Vertragsnachtraege — Decarolis 2022, OCP 2024, Entity Resolution
 
 ### Aktive Erweiterungen (v1.2.0)
@@ -137,6 +148,17 @@ logs/               — Pipeline-Logs (JSON Lines, NICHT in Git)
    - Phase 4a (Scoring-Iteration): ABGESCHLOSSEN — Ind 3/7 Merge, Entity Resolution, Temporal-Baseline
    - Phase 4a (Cluster-Analyse): ABGESCHLOSSEN — OPE-Anomalien, Buyer-Supplier-Netzwerke, Splitting-Vertiefung, Regionale Haefung
    - Phase 4a (Deepdive): ABGESCHLOSSEN — Netzwerk-Graph, Regionale Dekomposition, OPE-Validierung, Temporal-Shifts, HHI
+   - Phase 4a (Findings Review): ABGESCHLOSSEN — 2/7 Findings FALLEN (OPE-Paradox, Frankfurt), 3 WACKELN, 1 HAELT (Datenartefakt), 1 WACKELT schwach
+   - Phase 4a (Stufe 2a — Lead-Investigation): ABGESCHLOSSEN — 7 Analyse-Funktionen, TED-Client, Text-Similarity, 264 Tests gruen
+   - Phase 4a (Statistische Haertung): ABGESCHLOSSEN — Monte-Carlo, Bonferroni, Zirkularitaets-Check
+     - Lead 1 (Splitting): **FAELLT** — 30 beobachtet vs 48.1 erwartet (p=1.0, Base-Rate-Artefakt)
+     - Lead 2 (Bremen): **FAELLT** — Stadtstaaten-Benchmark zeigt Normalbereich (0.233 vs 0.235)
+     - Lead 3 (Buyer-Supplier-Paare): 157/214 Paare halten ohne Zirkularitaet (29% dropped)
+     - Lead 4 (Frankfurt): **FAELLT** — Bundesbank-Confounding bestaetigt
+     - Lead 5 (Temporal-Shifts): Duenne Datenbasis
+     - Lead 6 (OPE-Anomalien): 125/200 plausible, 20 Stichprobe mit TED-Links bereit
+     - Regional: 9/19 NUTS2-Regionen signifikant nach Bonferroni (alpha=0.05)
+   - Phase 4a (Full Sweep): GEPLANT — 9 Hypothesen (H1–H9), Cross-Indikator-Interaktionen, Isolation Forest, Lead-Vertiefung
 
 ## Referenz-Dokumente
 
@@ -150,3 +172,8 @@ logs/               — Pipeline-Logs (JSON Lines, NICHT in Git)
 - [Stufe 1 Desk Research](docs/plans/2026-02-26-stufe1-desk-research.md)
 - [Phase 4a Deepdive-Report](docs/plans/2026-02-26-phase4a-deepdive-report.md)
 - [Scoring v1.2 VALUE-Filter Plan](docs/plans/2026-02-26-scoring-v1.2-value-filter.md)
+- [Adversarial Findings Review](docs/review/2026-02-26-adversarial-findings-review.md)
+- [Lead-Investigation-Plan Stufe 2](docs/plans/2026-02-26-lead-investigation-plan.md)
+- [Stufe 2a Implementation](docs/plans/2026-02-26-lead-investigation-stufe2a.md)
+- [Haertungs-Ergebnisse](docs/review/2026-02-26-hardening-results.md)
+- [Full Sweep Plan](docs/plans/2026-02-27-full-sweep-plan.md)
