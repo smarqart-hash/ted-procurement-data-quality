@@ -465,6 +465,10 @@ def clean_pairs_from_confounders(
     """
     result = pairs.copy()
 
+    # Spalten-Mapping: find_suspicious_pairs liefert CAE_NAME/WIN_NAME
+    pair_buyer_col = "buyer" if "buyer" in result.columns else "CAE_NAME"
+    pair_supplier_col = "supplier" if "supplier" in result.columns else "WIN_NAME"
+
     # Nutze resolved Names wenn vorhanden
     buyer_col = (
         "CAE_NAME_RESOLVED" if "CAE_NAME_RESOLVED" in meta.columns else "CAE_NAME"
@@ -477,8 +481,8 @@ def clean_pairs_from_confounders(
     pct_central_list = []
 
     for _, row in result.iterrows():
-        pair_mask = (meta[buyer_col] == row["buyer"]) & (
-            meta[supplier_col] == row["supplier"]
+        pair_mask = (meta[buyer_col] == row[pair_buyer_col]) & (
+            meta[supplier_col] == row[pair_supplier_col]
         )
         pair_records = meta.loc[pair_mask]
 
