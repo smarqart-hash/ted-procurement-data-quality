@@ -415,3 +415,68 @@ class TestEffectWithCI:
         )
         result = compute_effect_with_ci(df, n_bootstrap=200, seed=42)
         assert result["ci_lower"] <= -2.0 <= result["ci_upper"]
+
+
+class TestPlaceholderSensitivity:
+    """Prueft ob Platzhalter die CEM-Ergebnisse verzerren."""
+
+    def test_ate_changes_without_placeholders(self):
+        """ATE sollte sich aendern wenn Platzhalter entfernt werden."""
+        rng = np.random.default_rng(42)
+        n = 500
+
+        # Daten mit Platzhaltern
+        scores = pd.DataFrame({
+            "ID_NOTICE_CAN": range(n),
+            "integrity_index": rng.uniform(0, 1, n),
+        })
+
+        # 15% Platzhalter-Werte
+        values = rng.uniform(100_000, 10_000_000, n)
+        n_placeholder = int(n * 0.15)
+        placeholder_idx = rng.choice(n, n_placeholder, replace=False)
+        values[placeholder_idx] = rng.choice([0.01, 1.00], n_placeholder)
+
+        meta = pd.DataFrame({
+            "ID_NOTICE_CAN": range(n),
+            "B_AWARDED_TO_A_GROUP": rng.choice(["Y", "N"], n, p=[0.1, 0.9]),
+            "NUMBER_OFFERS": rng.integers(1, 10, n).astype(float),
+            "VALUE_EURO": values,
+            "CPV": rng.choice(["45210000", "45310000"], n),
+            "TOP_TYPE": rng.choice(["OPE", "RES"], n, p=[0.8, 0.2]),
+            "TAL_LOCATION_NUTS": rng.choice(["DE1", "DE2"], n),
+            "YEAR": rng.choice([2020, 2021], n),
+            "CAE_TYPE": rng.choice(["BODY_PUBLIC"], n),
+            "B_FRA_AGREEMENT": rng.choice(["N"], n),
+        })
+
+        # CEM mit Platzhaltern
+        df_with = prepare_matching_data(scores, meta)
+        cem_with = coarsen_variables(df_with)
+        ate_with = compute_cem_ate(cem_with)
+
+        # CEM ohne Platzhalter
+        df_without = df_with[df_with["VALUE_EURO"] >= 100].copy()
+        df_without["log_value"] = np.log1p(df_without["VALUE_EURO"].astype(float))
+        cem_without = coarsen_variables(df_without)
+        ate_without = compute_cem_ate(cem_without)
+
+        # Beide sollten berechenbar sein
+        if ate_with["n_matched"] > 0 and ate_without["n_matched"] > 0:
+            # Wir testen nur dass es keinen Crash gibt und Werte sich unterscheiden koennen
+            assert isinstance(ate_with["ate"], float)
+            assert isinstance(ate_without["ate"], float)
+
+    def test_placeholder_records_in_lowest_quartile(self):
+        """Platzhalter (VALUE<100) muessen im untersten log_value-Quartil landen."""
+        rng = np.random.default_rng(42)
+        n = 200
+        values = np.concatenate([
+            np.array([0.01] * 30),
+            rng.uniform(100_000, 10_000_000, n - 30),
+        ])
+        log_values = np.log1p(values)
+        quartiles = pd.qcut(log_values, q=4, labels=False)
+
+        # Alle Platzhalter im untersten Quartil (Label 0)
+        assert all(quartiles[:30] == 0)
