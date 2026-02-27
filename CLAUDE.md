@@ -16,6 +16,7 @@ Fokus: Deutsche Bauauftraege (CPV 45), Zeitraum 2018–2023.
 - **Zeitraum:** 2018–2023 (Pre-COVID Baseline + COVID + Normalisierung)
 - **Geografie:** Deutschland bundesweit
 - **Primaere Datenquelle:** TED API (CC BY 4.0) — keine NC-Beschraenkung
+- **Upstream-Validierung:** DÖE OpenData API (oeffentlichevergabe.de) — eForms-DE ab Okt 2023
 - **Sekundaer:** OpenTender.eu (CC BY-NC-SA 4.0) — nur fuer EDA/Validierung
 - **data_source Feld PFLICHT** pro Record (Lizenz-Tracking)
 
@@ -205,3 +206,4 @@ logs/               — Pipeline-Logs (JSON Lines, NICHT in Git)
 - [API-Stichprobe Review](docs/review/2026-02-27-api-stichprobe.md)
 - [ER-Validierung Review](docs/review/2026-02-27-entity-resolution-validation.md)
 - [Paper Gate Review](docs/review/2026-02-27-paper-gate-review.md)
+- [DÖE Cross-Check (Upstream-Triangulation + §39 VgV)](docs/review/2026-02-27-doe-crosscheck.md)
