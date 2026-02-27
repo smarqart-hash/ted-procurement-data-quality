@@ -8,14 +8,18 @@ from pathlib import Path
 import pytest
 
 from scripts.analysis.doe_crosscheck import (
+    CPV_DIVISION_LABELS,
     PLACEHOLDER_THRESHOLD,
+    CpvSectorStats,
     DoeMonthData,
     FieldCoverageStats,
     PlaceholderStats,
+    compute_cpv_sector_comparison,
     compute_doe_field_coverage,
     compute_doe_placeholder_stats,
     filter_cpv45_notices,
     parse_doe_zip,
+    compute_sector_independence,
 )
 
 
@@ -348,3 +352,272 @@ class TestParseDoeZip:
         assert len(data.notices) == 1
         assert len(data.notice_results) == 0
         assert len(data.classifications) == 0
+
+
+# --- Hilfsfunktion für Multi-CPV-Testdaten ---
+
+
+def _make_multi_cpv_data(
+    month: str,
+    cpv_configs: dict[str, dict],
+) -> DoeMonthData:
+    """Erstellt DÖE-Testdaten mit mehreren CPV-Divisionen.
+
+    cpv_configs: {"45": {"n": 100, "with_value": 80, "placeholders": 10}, ...}
+    """
+    notices = []
+    classifications = []
+    notice_results = []
+    idx = 0
+
+    for cpv_div, cfg in cpv_configs.items():
+        n = cfg["n"]
+        n_val = cfg.get("with_value", n)
+        n_ph = cfg.get("placeholders", 0)
+
+        for i in range(n):
+            nid = f"notice-{month}-{idx}"
+            notices.append({"noticeIdentifier": nid, "noticeVersion": "01"})
+            classifications.append(
+                {
+                    "noticeIdentifier": nid,
+                    "mainClassificationCode": f"{cpv_div}000000",
+                }
+            )
+
+            val_idx_in_cpv = i
+            if val_idx_in_cpv < n_val:
+                if val_idx_in_cpv < n_ph:
+                    value = "0.01"
+                else:
+                    value = str(50000.0 + i * 1000)
+                notice_results.append(
+                    {
+                        "noticeIdentifier": nid,
+                        "noticeVersion": "01",
+                        "noticeValue": value,
+                        "noticeValueCurrency": "EUR",
+                        "noticeFrameworkValue": "",
+                        "noticeFrameworkValueCurrency": "",
+                    }
+                )
+            else:
+                notice_results.append(
+                    {
+                        "noticeIdentifier": nid,
+                        "noticeVersion": "01",
+                        "noticeValue": "",
+                        "noticeValueCurrency": "",
+                        "noticeFrameworkValue": "",
+                        "noticeFrameworkValueCurrency": "",
+                    }
+                )
+            idx += 1
+
+    return DoeMonthData(
+        month=month,
+        notices=notices,
+        classifications=classifications,
+        notice_results=notice_results,
+    )
+
+
+# --- Tests für CPV-Branchenvergleich ---
+
+
+class TestCpvSectorComparison:
+    """Tests für compute_cpv_sector_comparison()."""
+
+    def test_single_division_basic(self):
+        """1 Monat, 1 CPV → korrekte Counts."""
+        data = _make_multi_cpv_data(
+            "2024-06",
+            {"45": {"n": 100, "with_value": 80, "placeholders": 10}},
+        )
+        results = compute_cpv_sector_comparison([data], min_notices=10)
+        assert len(results) == 1
+        s = results[0]
+        assert s.cpv_division == "45"
+        assert s.total_notices == 100
+        assert s.with_value == 80
+        assert s.null_count == 20
+        assert s.placeholders == 10
+        assert s.ph_rate_valid == pytest.approx(10 / 80)
+        assert s.ph_rate_total == pytest.approx(10 / 100)
+        assert s.null_rate == pytest.approx(20 / 100)
+
+    def test_multi_month_aggregation(self):
+        """3 Monate gleicher CPV → Summen stimmen."""
+        datasets = [
+            _make_multi_cpv_data(
+                f"2024-0{i}",
+                {"45": {"n": 50, "with_value": 40, "placeholders": 5}},
+            )
+            for i in range(1, 4)
+        ]
+        results = compute_cpv_sector_comparison(datasets, min_notices=10)
+        assert len(results) == 1
+        s = results[0]
+        assert s.months_analyzed == 3
+        assert s.total_notices == 150
+        assert s.with_value == 120
+        assert s.placeholders == 15
+        assert s.null_count == 30
+
+    def test_min_notices_filter(self):
+        """Division mit N < min_notices wird rausgefiltert."""
+        data = _make_multi_cpv_data(
+            "2024-06",
+            {
+                "45": {"n": 100, "with_value": 80, "placeholders": 10},
+                "31": {"n": 5, "with_value": 3, "placeholders": 1},
+            },
+        )
+        results = compute_cpv_sector_comparison([data], min_notices=50)
+        assert len(results) == 1
+        assert results[0].cpv_division == "45"
+
+    def test_wilson_ci_contains_point(self):
+        """CI enthält Punktschätzer."""
+        data = _make_multi_cpv_data(
+            "2024-06",
+            {"45": {"n": 200, "with_value": 150, "placeholders": 20}},
+        )
+        results = compute_cpv_sector_comparison([data], min_notices=10)
+        s = results[0]
+        assert s.ph_ci_lower <= s.ph_rate_valid <= s.ph_ci_upper
+
+    def test_wilson_ci_wider_small_n(self):
+        """Kleines N → breiteres CI als grosses N."""
+        data = _make_multi_cpv_data(
+            "2024-06",
+            {
+                "45": {"n": 500, "with_value": 400, "placeholders": 40},
+                "71": {"n": 60, "with_value": 50, "placeholders": 5},
+            },
+        )
+        results = compute_cpv_sector_comparison([data], min_notices=10)
+        big = next(s for s in results if s.cpv_division == "45")
+        small = next(s for s in results if s.cpv_division == "71")
+        big_width = big.ph_ci_upper - big.ph_ci_lower
+        small_width = small.ph_ci_upper - small.ph_ci_lower
+        assert small_width > big_width
+
+    def test_both_ph_metrics(self):
+        """ph_rate_valid UND ph_rate_total werden berechnet."""
+        data = _make_multi_cpv_data(
+            "2024-06",
+            {"45": {"n": 100, "with_value": 50, "placeholders": 10}},
+        )
+        results = compute_cpv_sector_comparison([data], min_notices=10)
+        s = results[0]
+        # PH / valide = 10/50 = 0.2
+        assert s.ph_rate_valid == pytest.approx(0.2)
+        # PH / gesamt = 10/100 = 0.1
+        assert s.ph_rate_total == pytest.approx(0.1)
+
+    def test_empty_input(self):
+        """Leere Liste → leere Liste."""
+        results = compute_cpv_sector_comparison([], min_notices=10)
+        assert results == []
+
+    def test_cpv_label_mapping(self):
+        """CPV '45' → 'Bauarbeiten' aus Label-Dict."""
+        assert "45" in CPV_DIVISION_LABELS
+        assert CPV_DIVISION_LABELS["45"] == "Bauarbeiten"
+        assert "71" in CPV_DIVISION_LABELS
+
+    def test_bonferroni_ci_wider(self):
+        """Bonferroni-korrigiertes CI (2 Gruppen) ist breiter als unkorrigiertes."""
+        data = _make_multi_cpv_data(
+            "2024-06",
+            {
+                "45": {"n": 200, "with_value": 150, "placeholders": 20},
+                "71": {"n": 200, "with_value": 150, "placeholders": 30},
+            },
+        )
+        # Mit Bonferroni: alpha=0.05 / 2 Divisionen = 0.025
+        results_bonf = compute_cpv_sector_comparison(
+            [data], min_notices=10, alpha=0.05
+        )
+        # Ohne Bonferroni: Trick — 1 Division, kein Bonferroni noetig
+        data_single = _make_multi_cpv_data(
+            "2024-06",
+            {"45": {"n": 200, "with_value": 150, "placeholders": 20}},
+        )
+        results_single = compute_cpv_sector_comparison(
+            [data_single], min_notices=10, alpha=0.05
+        )
+        bonf_width = (
+            results_bonf[0].ph_ci_upper - results_bonf[0].ph_ci_lower
+        )
+        single_width = (
+            results_single[0].ph_ci_upper - results_single[0].ph_ci_lower
+        )
+        # Bonferroni mit 2 Gruppen hat breiteres CI als mit 1 Gruppe
+        assert bonf_width > single_width
+
+
+class TestSectorIndependence:
+    """Tests für test_sector_independence()."""
+
+    def test_chi2_heterogeneous(self):
+        """Stark unterschiedliche PH-Raten → p < 0.05."""
+        stats = [
+            CpvSectorStats(
+                cpv_division="45", cpv_label="Bau", months_analyzed=1,
+                total_notices=200, with_value=200, null_count=0,
+                placeholders=10, ph_rate_valid=0.05, ph_rate_total=0.05,
+                ph_ci_lower=0.0, ph_ci_upper=0.1, null_rate=0.0,
+            ),
+            CpvSectorStats(
+                cpv_division="72", cpv_label="IT", months_analyzed=1,
+                total_notices=200, with_value=200, null_count=0,
+                placeholders=100, ph_rate_valid=0.5, ph_rate_total=0.5,
+                ph_ci_lower=0.4, ph_ci_upper=0.6, null_rate=0.0,
+            ),
+        ]
+        result = compute_sector_independence(stats)
+        assert result["p_value"] < 0.05
+        assert result["cramers_v"] > 0.0
+        assert "chi2" in result
+        assert "df" in result
+
+    def test_chi2_homogeneous(self):
+        """Gleiche PH-Raten → p > 0.05."""
+        stats = [
+            CpvSectorStats(
+                cpv_division="45", cpv_label="Bau", months_analyzed=1,
+                total_notices=100, with_value=100, null_count=0,
+                placeholders=10, ph_rate_valid=0.1, ph_rate_total=0.1,
+                ph_ci_lower=0.0, ph_ci_upper=0.2, null_rate=0.0,
+            ),
+            CpvSectorStats(
+                cpv_division="72", cpv_label="IT", months_analyzed=1,
+                total_notices=100, with_value=100, null_count=0,
+                placeholders=11, ph_rate_valid=0.11, ph_rate_total=0.11,
+                ph_ci_lower=0.0, ph_ci_upper=0.2, null_rate=0.0,
+            ),
+        ]
+        result = compute_sector_independence(stats)
+        assert result["p_value"] > 0.05
+
+    def test_cramers_v_returned(self):
+        """Return enthält Cramér's V."""
+        stats = [
+            CpvSectorStats(
+                cpv_division="45", cpv_label="Bau", months_analyzed=1,
+                total_notices=100, with_value=100, null_count=0,
+                placeholders=5, ph_rate_valid=0.05, ph_rate_total=0.05,
+                ph_ci_lower=0.0, ph_ci_upper=0.1, null_rate=0.0,
+            ),
+            CpvSectorStats(
+                cpv_division="72", cpv_label="IT", months_analyzed=1,
+                total_notices=100, with_value=100, null_count=0,
+                placeholders=50, ph_rate_valid=0.5, ph_rate_total=0.5,
+                ph_ci_lower=0.4, ph_ci_upper=0.6, null_rate=0.0,
+            ),
+        ]
+        result = compute_sector_independence(stats)
+        assert "cramers_v" in result
+        assert 0.0 <= result["cramers_v"] <= 1.0

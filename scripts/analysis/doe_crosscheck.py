@@ -15,12 +15,14 @@ from __future__ import annotations
 import csv
 import io
 import logging
+import math
 import zipfile
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Optional
 
 import requests
+from scipy.stats import chi2_contingency, norm
 
 logger = logging.getLogger(__name__)
 
@@ -351,3 +353,249 @@ def run_doe_crosscheck(
         )
 
     return results
+
+
+# --- CPV-Branchenvergleich ---
+
+# Labels fuer gaengige CPV-Divisionen (2-Steller)
+CPV_DIVISION_LABELS = {
+    "09": "Erdoel/Gas/Kohle",
+    "14": "Bergbauerzeugnisse",
+    "15": "Nahrungsmittel",
+    "18": "Bekleidung",
+    "22": "Druckerzeugnisse",
+    "24": "Chemische Erzeugnisse",
+    "30": "Bueromaschinen/IT",
+    "31": "Elektro",
+    "32": "Rundfunk/Telekommunikation",
+    "33": "Medizinprodukte",
+    "34": "Transport/Fahrzeuge",
+    "35": "Sicherheitsausruestung",
+    "37": "Musikinstrumente/Sport",
+    "38": "Labor/Optik",
+    "39": "Moebel",
+    "42": "Industriemaschinen",
+    "43": "Bergbaumaschinen",
+    "44": "Baustoffe",
+    "45": "Bauarbeiten",
+    "48": "Software",
+    "50": "Reparatur/Wartung",
+    "51": "Installation",
+    "55": "Hotel/Restaurant",
+    "60": "Transportdienstleistungen",
+    "63": "Hilfs-/Nebentaetigkeiten",
+    "64": "Post/Telekommunikations-DL",
+    "65": "Versorgung",
+    "66": "Finanzdienstleistungen",
+    "70": "Immobilien-DL",
+    "71": "Architektur/Ingenieur",
+    "72": "IT-Dienstleistungen",
+    "73": "Forschung/Entwicklung",
+    "75": "Verwaltung/Verteidigung",
+    "76": "Erdoel/Gas-DL",
+    "77": "Land-/Forstwirtschaft",
+    "79": "Unternehmens-DL",
+    "80": "Bildung",
+    "85": "Gesundheit/Soziales",
+    "90": "Abwasser/Abfall",
+    "92": "Freizeit/Kultur/Sport",
+    "98": "Sonstige DL",
+}
+
+
+def _wilson_ci(
+    successes: int, total: int, alpha: float = 0.05
+) -> tuple[float, float]:
+    """Berechnet Wilson-Konfidenzintervall fuer eine Proportion.
+
+    Args:
+        successes: Anzahl Erfolge (Platzhalter)
+        total: Stichprobengroesse (Records mit Wert)
+        alpha: Signifikanzniveau (bereits Bonferroni-korrigiert uebergeben)
+
+    Returns:
+        (lower, upper) Konfidenzintervall
+    """
+    if total == 0:
+        return 0.0, 0.0
+    z = norm.ppf(1 - alpha / 2)
+    p_hat = successes / total
+    denom = 1 + z**2 / total
+    center = (p_hat + z**2 / (2 * total)) / denom
+    margin = (
+        z
+        * math.sqrt((p_hat * (1 - p_hat) + z**2 / (4 * total)) / total)
+        / denom
+    )
+    return max(0.0, center - margin), min(1.0, center + margin)
+
+
+@dataclass
+class CpvSectorStats:
+    """Aggregierte Platzhalter-Statistiken pro CPV-Division."""
+
+    cpv_division: str
+    cpv_label: str
+    months_analyzed: int
+    total_notices: int
+    with_value: int
+    null_count: int
+    placeholders: int
+    # Zwei Metriken (Adversarial-Punkt: valide vs. gesamt)
+    ph_rate_valid: float  # PH / with_value
+    ph_rate_total: float  # PH / total_notices
+    # Wilson 95%-CI auf ph_rate_valid (Bonferroni-korrigiert)
+    ph_ci_lower: float
+    ph_ci_upper: float
+    null_rate: float
+
+
+def compute_cpv_sector_comparison(
+    datasets: list[DoeMonthData],
+    min_notices: int = 50,
+    alpha: float = 0.05,
+) -> list[CpvSectorStats]:
+    """Berechnet Platzhalter-Statistiken pro CPV-Division ueber mehrere Monate.
+
+    Aggregiert alle Monate, berechnet Wilson-CI mit Bonferroni-Korrektur
+    fuer die Anzahl der resultierenden Divisionen.
+
+    Args:
+        datasets: Liste von geparsten DÖE-Monatsdaten
+        min_notices: Minimum-Notices pro Division (Filter)
+        alpha: Signifikanzniveau (wird Bonferroni-korrigiert)
+
+    Returns:
+        Liste von CpvSectorStats, sortiert nach ph_rate_valid absteigend
+    """
+    if not datasets:
+        return []
+
+    # Schritt 1: Pro CPV-Division und Monat aggregieren
+    # {cpv_div: {"notices": set, "with_value": int, "null": int, "ph": int, "months": set}}
+    agg: dict[str, dict] = {}
+
+    for data in datasets:
+        # CPV-Division (2-Steller) pro Notice extrahieren
+        notice_cpv: dict[str, str] = {}
+        for row in data.classifications:
+            code = row.get("mainClassificationCode", "")
+            if len(code) >= 2:
+                notice_cpv[row["noticeIdentifier"]] = code[:2]
+
+        # Divisionen initialisieren
+        for nid, cpv_div in notice_cpv.items():
+            if cpv_div not in agg:
+                agg[cpv_div] = {
+                    "notices": set(),
+                    "with_value": 0,
+                    "null": 0,
+                    "ph": 0,
+                    "months": set(),
+                }
+            agg[cpv_div]["notices"].add(nid)
+            agg[cpv_div]["months"].add(data.month)
+
+        # noticeResult auswerten
+        for row in data.notice_results:
+            nid = row["noticeIdentifier"]
+            if nid not in notice_cpv:
+                continue
+            cpv_div = notice_cpv[nid]
+
+            val_str = row.get("noticeValue", "").strip()
+            if not val_str:
+                agg[cpv_div]["null"] += 1
+                continue
+
+            try:
+                val = float(val_str)
+            except (ValueError, TypeError):
+                agg[cpv_div]["null"] += 1
+                continue
+
+            agg[cpv_div]["with_value"] += 1
+            if val < PLACEHOLDER_THRESHOLD:
+                agg[cpv_div]["ph"] += 1
+
+    # Schritt 2: Filtern nach min_notices
+    filtered_divs = {
+        div: vals for div, vals in agg.items() if len(vals["notices"]) >= min_notices
+    }
+
+    if not filtered_divs:
+        return []
+
+    # Schritt 3: Bonferroni-Korrektur
+    n_divisions = len(filtered_divs)
+    alpha_adj = alpha / n_divisions
+
+    # Schritt 4: CpvSectorStats erstellen
+    results = []
+    for cpv_div, vals in filtered_divs.items():
+        total = len(vals["notices"])
+        with_val = vals["with_value"]
+        null_ct = vals["null"]
+        ph = vals["ph"]
+
+        ph_rate_v = ph / with_val if with_val > 0 else 0.0
+        ph_rate_t = ph / total if total > 0 else 0.0
+        null_r = null_ct / total if total > 0 else 0.0
+
+        ci_lo, ci_hi = _wilson_ci(ph, with_val, alpha=alpha_adj)
+
+        results.append(
+            CpvSectorStats(
+                cpv_division=cpv_div,
+                cpv_label=CPV_DIVISION_LABELS.get(cpv_div, f"CPV {cpv_div}"),
+                months_analyzed=len(vals["months"]),
+                total_notices=total,
+                with_value=with_val,
+                null_count=null_ct,
+                placeholders=ph,
+                ph_rate_valid=ph_rate_v,
+                ph_rate_total=ph_rate_t,
+                ph_ci_lower=ci_lo,
+                ph_ci_upper=ci_hi,
+                null_rate=null_r,
+            )
+        )
+
+    # Sortieren nach ph_rate_valid absteigend
+    results.sort(key=lambda s: s.ph_rate_valid, reverse=True)
+    return results
+
+
+def compute_sector_independence(
+    sector_stats: list[CpvSectorStats],
+) -> dict:
+    """Testet ob Platzhalter-Raten zwischen CPV-Divisionen unabhaengig sind.
+
+    Berechnet Chi²-Test und Cramer's V als Effektgroesse.
+
+    Args:
+        sector_stats: Liste von CpvSectorStats (mind. 2)
+
+    Returns:
+        Dict mit chi2, p_value, df, cramers_v
+    """
+    import numpy as np
+
+    # Contingency-Table: Zeilen=Branchen, Spalten=[PH, Nicht-PH]
+    table = np.array(
+        [[s.placeholders, s.with_value - s.placeholders] for s in sector_stats]
+    )
+
+    chi2, p_value, df, _ = chi2_contingency(table)
+
+    # Cramer's V = sqrt(chi2 / (N * min(r-1, c-1)))
+    n_total = table.sum()
+    min_dim = min(table.shape[0] - 1, table.shape[1] - 1)
+    cramers_v = math.sqrt(chi2 / (n_total * min_dim)) if n_total > 0 and min_dim > 0 else 0.0
+
+    return {
+        "chi2": float(chi2),
+        "p_value": float(p_value),
+        "df": int(df),
+        "cramers_v": float(cramers_v),
+    }
