@@ -375,3 +375,215 @@ def analyze_geographic_proximity(
         result["p_value"] = np.nan
 
     return result
+
+
+# --- Phase 3: Cross-Indikator-Interaktionen ---
+
+
+def compute_lowball_amendment_interaction(
+    scores: pd.DataFrame,
+    top_n: int | None = None,
+) -> pd.DataFrame:
+    """Interaktionsterm: Ind 5 (Preis) x Ind 8 (Nachtraege).
+
+    Low-Ball + hohe Nachtraege = klassischer Korruptionsmechanismus.
+    interaction_score = ind_5 * ind_8.
+    """
+    df = scores[
+        [
+            "ID_NOTICE_CAN",
+            "ind_5_price_anomaly",
+            "ind_8_contract_amendments",
+            "integrity_index",
+        ]
+    ].copy()
+    df = df.dropna(subset=["ind_5_price_anomaly", "ind_8_contract_amendments"])
+    df["interaction_score"] = (
+        df["ind_5_price_anomaly"] * df["ind_8_contract_amendments"]
+    )
+    df = df.sort_values("interaction_score", ascending=False)
+
+    if top_n is not None:
+        df = df.head(top_n)
+
+    return df.reset_index(drop=True)
+
+
+def analyze_single_bidder_by_procedure(
+    scores: pd.DataFrame,
+    meta: pd.DataFrame,
+) -> pd.DataFrame:
+    """Interaktion Ind 1 x Ind 3: Single Bidder nach Verfahrenstyp.
+
+    Single Bidder bei OPE = auffaellig.
+    Single Bidder bei AWP/NOC = erwartet (legal).
+    """
+    merged = scores.merge(
+        meta[["ID_NOTICE_CAN", "TOP_TYPE", "NUMBER_OFFERS"]],
+        on="ID_NOTICE_CAN",
+    )
+    merged = merged.dropna(subset=["TOP_TYPE", "NUMBER_OFFERS"])
+    merged["is_single"] = merged["NUMBER_OFFERS"] == 1
+
+    groups = []
+    for proc, grp in merged.groupby("TOP_TYPE"):
+        groups.append({
+            "procedure": proc,
+            "count": len(grp),
+            "single_bidder_rate": grp["is_single"].mean(),
+            "mean_ind1": grp["ind_1_single_bidder"].mean(),
+            "mean_integrity": grp["integrity_index"].mean(),
+        })
+
+    result = pd.DataFrame(groups).sort_values(
+        "single_bidder_rate", ascending=False
+    )
+
+    # Chi-Quadrat: Ist Single-Bidder-Rate abhaengig vom Verfahren?
+    contingency = pd.crosstab(merged["TOP_TYPE"], merged["is_single"])
+    if contingency.shape[0] >= 2 and contingency.shape[1] == 2:
+        chi2, p, _, _ = stats.chi2_contingency(contingency)
+        result["chi2"] = chi2
+        result["p_value_chi2"] = p
+
+    return result.reset_index(drop=True)
+
+
+# --- Phase 5: Lead-Vertiefung ---
+
+
+def clean_pairs_from_confounders(
+    pairs: pd.DataFrame,
+    meta: pd.DataFrame,
+    framework_threshold: float = 0.5,
+    central_threshold: float = 0.5,
+) -> pd.DataFrame:
+    """Lead 3: Annotiert Buyer-Supplier-Paare mit Confounder-Anteilen.
+
+    Fuer jedes Paar: Welcher Anteil der Vergaben ist Rahmenvereinbarung?
+    Welcher Anteil ist Zentraleinkauf? Flags fuer Filterung.
+    """
+    result = pairs.copy()
+
+    # Nutze resolved Names wenn vorhanden
+    buyer_col = (
+        "CAE_NAME_RESOLVED" if "CAE_NAME_RESOLVED" in meta.columns else "CAE_NAME"
+    )
+    supplier_col = (
+        "WIN_NAME_RESOLVED" if "WIN_NAME_RESOLVED" in meta.columns else "WIN_NAME"
+    )
+
+    pct_framework_list = []
+    pct_central_list = []
+
+    for _, row in result.iterrows():
+        pair_mask = (meta[buyer_col] == row["buyer"]) & (
+            meta[supplier_col] == row["supplier"]
+        )
+        pair_records = meta.loc[pair_mask]
+
+        if len(pair_records) == 0:
+            pct_framework_list.append(np.nan)
+            pct_central_list.append(np.nan)
+            continue
+
+        # Framework-Anteil
+        if "B_FRA_AGREEMENT" in pair_records.columns:
+            pct_fw = (pair_records["B_FRA_AGREEMENT"].str.upper() == "Y").mean()
+        else:
+            pct_fw = 0.0
+        pct_framework_list.append(pct_fw)
+
+        # Zentraleinkauf-Anteil
+        is_central = pd.Series(False, index=pair_records.index)
+        if "B_ON_BEHALF" in pair_records.columns:
+            is_central = is_central | (
+                pair_records["B_ON_BEHALF"].str.upper() == "Y"
+            )
+        if "B_AWARDED_BY_CENTRAL_BODY" in pair_records.columns:
+            is_central = is_central | (
+                pair_records["B_AWARDED_BY_CENTRAL_BODY"].str.upper() == "Y"
+            )
+        pct_central_list.append(is_central.mean())
+
+    result["pct_framework"] = pct_framework_list
+    result["pct_central"] = pct_central_list
+    result["is_framework_driven"] = result["pct_framework"] >= framework_threshold
+    result["is_central_driven"] = result["pct_central"] >= central_threshold
+    result["is_clean"] = ~result["is_framework_driven"] & ~result["is_central_driven"]
+
+    return result
+
+
+def enrich_ope_sample(
+    sample: pd.DataFrame,
+    fetch_texts: bool = True,
+) -> pd.DataFrame:
+    """Lead 6: Bereitet OPE-Stichprobe fuer manuelle Klassifikation vor.
+
+    Fuegt Spalten hinzu: classification (unreviewed/plausible/artifact/unclear),
+    notes (Freitext), has_framework, title_text.
+    """
+    result = sample.copy()
+    result["classification"] = "unreviewed"
+    result["notes"] = ""
+    result["has_framework"] = False
+    result["title_text"] = ""
+
+    if fetch_texts:
+        from scripts.enrichment.ted_fulltext import (
+            check_framework_agreement,
+            extract_notice_text,
+            fetch_notice_detail,
+        )
+
+        for idx, row in result.iterrows():
+            notice_id = str(row["ID_NOTICE_CAN"])
+            detail = fetch_notice_detail(notice_id)
+            if detail is not None:
+                result.at[idx, "has_framework"] = check_framework_agreement(detail)
+                result.at[idx, "title_text"] = extract_notice_text(detail)[:500]
+
+    return result
+
+
+# --- Phase 6: Haertung ---
+
+
+def harden_all_findings(
+    findings: dict[str, dict],
+    n_tests: int = 9,
+    alpha: float = 0.05,
+) -> pd.DataFrame:
+    """Haertet alle Findings: Bonferroni-Korrektur + Effektgroessen-Bewertung.
+
+    findings: {"H1_name": {"p_value": float, "effect_size": float}, ...}
+    """
+    rows = []
+    for name, vals in findings.items():
+        p = vals.get("p_value", np.nan)
+        d = vals.get("effect_size", np.nan)
+        bonf_p = min(p * n_tests, 1.0) if not pd.isna(p) else np.nan
+
+        rows.append({
+            "hypothesis": name,
+            "raw_p": p,
+            "bonferroni_p": bonf_p,
+            "effect_size": d,
+            "significant_after_correction": (
+                bonf_p < alpha if not pd.isna(bonf_p) else False
+            ),
+            "effect_magnitude": (
+                "large"
+                if d >= 0.2
+                else "medium"
+                if d >= 0.1
+                else "small"
+                if d >= 0.05
+                else "negligible"
+            )
+            if not pd.isna(d)
+            else "unknown",
+        })
+
+    return pd.DataFrame(rows).sort_values("bonferroni_p")

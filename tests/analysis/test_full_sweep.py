@@ -12,6 +12,11 @@ from scripts.analysis.full_sweep import (
     analyze_framework_impact,
     analyze_geographic_proximity,
     analyze_lot_award_splitting,
+    analyze_single_bidder_by_procedure,
+    clean_pairs_from_confounders,
+    compute_lowball_amendment_interaction,
+    enrich_ope_sample,
+    harden_all_findings,
 )
 
 
@@ -322,3 +327,135 @@ class TestAnalyzeGeographicProximity:
         local = result.loc[result["same_plz_prefix"], "mean_integrity"].iloc[0]
         remote = result.loc[~result["same_plz_prefix"], "mean_integrity"].iloc[0]
         assert local < remote
+
+
+class TestLowBallAmendment:
+    def test_returns_interaction_score(self):
+        scores = pd.DataFrame({
+            "ID_NOTICE_CAN": range(4),
+            "ind_5_price_anomaly": [0.9, 0.1, 0.9, 0.1],
+            "ind_8_contract_amendments": [0.9, 0.9, 0.1, 0.1],
+            "integrity_index": [0.5] * 4,
+        })
+        result = compute_lowball_amendment_interaction(scores)
+        assert "interaction_score" in result.columns
+        top = result.sort_values("interaction_score", ascending=False).iloc[0]
+        assert top["ind_5_price_anomaly"] > 0.5
+        assert top["ind_8_contract_amendments"] > 0.5
+
+    def test_quantifies_top_n(self):
+        n = 100
+        rng = np.random.RandomState(42)
+        scores = pd.DataFrame({
+            "ID_NOTICE_CAN": range(n),
+            "ind_5_price_anomaly": rng.rand(n),
+            "ind_8_contract_amendments": rng.rand(n),
+            "integrity_index": rng.rand(n),
+        })
+        result = compute_lowball_amendment_interaction(scores, top_n=10)
+        assert len(result) == 10
+
+
+class TestSingleBidderProcedure:
+    def test_crosstab_by_procedure(self):
+        scores = pd.DataFrame({
+            "ID_NOTICE_CAN": range(6),
+            "ind_1_single_bidder": [1.0, 0.0, 1.0, 0.0, 1.0, 0.0],
+            "integrity_index": [0.5] * 6,
+        })
+        meta = pd.DataFrame({
+            "ID_NOTICE_CAN": range(6),
+            "TOP_TYPE": ["OPE", "OPE", "NOC", "NOC", "AWP", "AWP"],
+            "NUMBER_OFFERS": [1, 5, 1, 3, 1, 1],
+        })
+        result = analyze_single_bidder_by_procedure(scores, meta)
+        assert "procedure" in result.columns
+        assert "single_bidder_rate" in result.columns
+        ope_rate = result.loc[
+            result["procedure"] == "OPE", "single_bidder_rate"
+        ].iloc[0]
+        awp_rate = result.loc[
+            result["procedure"] == "AWP", "single_bidder_rate"
+        ].iloc[0]
+        assert ope_rate <= awp_rate
+
+
+class TestCleanPairsFromConfounders:
+    def test_removes_framework_pairs(self):
+        pairs = pd.DataFrame({
+            "buyer": ["A", "B", "C"],
+            "supplier": ["X", "Y", "Z"],
+            "pair_count": [10, 8, 5],
+            "mean_score": [0.7, 0.6, 0.5],
+        })
+        meta = pd.DataFrame({
+            "ID_NOTICE_CAN": range(6),
+            "CAE_NAME": ["A", "A", "B", "B", "C", "C"],
+            "WIN_NAME": ["X", "X", "Y", "Y", "Z", "Z"],
+            "B_FRA_AGREEMENT": ["Y", "Y", "N", "N", "N", "N"],
+            "B_ON_BEHALF": ["N", "N", "N", "N", "N", "N"],
+        })
+        result = clean_pairs_from_confounders(pairs, meta)
+        assert "pct_framework" in result.columns
+        ax = result[(result["buyer"] == "A") & (result["supplier"] == "X")]
+        assert ax["pct_framework"].iloc[0] == 1.0
+
+    def test_flags_central_purchasing(self):
+        pairs = pd.DataFrame({
+            "buyer": ["A", "B"],
+            "supplier": ["X", "Y"],
+            "pair_count": [10, 8],
+            "mean_score": [0.7, 0.6],
+        })
+        meta = pd.DataFrame({
+            "ID_NOTICE_CAN": range(4),
+            "CAE_NAME": ["A", "A", "B", "B"],
+            "WIN_NAME": ["X", "X", "Y", "Y"],
+            "B_FRA_AGREEMENT": ["N", "N", "N", "N"],
+            "B_ON_BEHALF": ["Y", "Y", "N", "N"],
+        })
+        result = clean_pairs_from_confounders(pairs, meta)
+        assert "pct_central" in result.columns
+        ax = result[(result["buyer"] == "A") & (result["supplier"] == "X")]
+        assert ax["pct_central"].iloc[0] == 1.0
+
+
+class TestEnrichOpeSample:
+    def test_returns_enriched_columns(self):
+        sample = pd.DataFrame({
+            "ID_NOTICE_CAN": [1, 2],
+            "integrity_index": [0.7, 0.6],
+            "ted_url": ["http://ted.europa.eu/1", "http://ted.europa.eu/2"],
+        })
+        result = enrich_ope_sample(sample, fetch_texts=False)
+        assert "classification" in result.columns
+        assert "notes" in result.columns
+
+    def test_classification_defaults_to_unreviewed(self):
+        sample = pd.DataFrame({
+            "ID_NOTICE_CAN": [1],
+            "integrity_index": [0.7],
+            "ted_url": ["http://ted.europa.eu/1"],
+        })
+        result = enrich_ope_sample(sample, fetch_texts=False)
+        assert result["classification"].iloc[0] == "unreviewed"
+
+
+class TestHardenAllFindings:
+    def test_returns_summary_table(self):
+        findings = {
+            "H1_central": {"p_value": 0.001, "effect_size": 0.15},
+            "H2_crit_code": {"p_value": 0.03, "effect_size": 0.08},
+            "H6_framework": {"p_value": 0.0001, "effect_size": 0.25},
+        }
+        result = harden_all_findings(findings, n_tests=9)
+        assert "bonferroni_p" in result.columns
+        assert "significant_after_correction" in result.columns
+
+    def test_bonferroni_rejects_weak_findings(self):
+        findings = {
+            "H_weak": {"p_value": 0.04, "effect_size": 0.02},
+        }
+        result = harden_all_findings(findings, n_tests=9)
+        weak = result[result["hypothesis"] == "H_weak"]
+        assert not weak["significant_after_correction"].iloc[0]
