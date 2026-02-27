@@ -6,8 +6,11 @@ import pytest
 
 from scripts.analysis.h4_causal import (
     coarsen_variables,
+    compare_matching_methods,
     compute_cem_ate,
     compute_effect_with_ci,
+    compute_psm_ate,
+    compute_subgroup_effects,
     prepare_matching_data,
     run_stratified_analysis,
     check_confounder_balance,
@@ -480,3 +483,161 @@ class TestPlaceholderSensitivity:
 
         # Alle Platzhalter im untersten Quartil (Label 0)
         assert all(quartiles[:30] == 0)
+
+
+# --- TestComputePsmAte ---
+
+
+class TestComputePsmAte:
+    """Propensity Score Matching."""
+
+    def _get_df(self, n=300, seed=42):
+        scores = _make_scores(n, seed=seed)
+        meta = _make_meta(n, seed=seed)
+        return prepare_matching_data(scores, meta)
+
+    def test_returns_expected_keys(self):
+        df = self._get_df()
+        result = compute_psm_ate(df)
+        for key in ["ate", "n_matched", "match_rate", "cohens_d"]:
+            assert key in result, f"Key {key} fehlt"
+
+    def test_ps_scores_between_0_and_1(self):
+        df = self._get_df()
+        result = compute_psm_ate(df)
+        assert 0.0 <= result["ps_treated_mean"] <= 1.0
+        assert 0.0 <= result["ps_control_mean"] <= 1.0
+
+    def test_synthetic_known_effect(self):
+        """Treatment senkt Outcome um 2 → ATE ca. -2."""
+        rng = np.random.default_rng(99)
+        n = 500
+        treatment = rng.choice([True, False], n, p=[0.3, 0.7])
+        # Confounder: log_value korreliert mit treatment
+        log_value = np.where(treatment, rng.normal(14, 1, n), rng.normal(15, 1, n))
+        outcome = np.where(treatment, 3.0, 5.0) + rng.normal(0, 0.5, n)
+        df = pd.DataFrame({
+            "is_group": treatment,
+            "NUMBER_OFFERS": outcome,
+            "log_value": log_value,
+            "YEAR": rng.choice([2020, 2021], n),
+            "cpv_div": rng.choice(["45210", "45310"], n),
+            "TOP_TYPE": rng.choice(["OPE", "RES"], n, p=[0.8, 0.2]),
+            "nuts2": rng.choice(["DE1", "DE2"], n),
+            "CAE_TYPE": "BODY_PUBLIC",
+            "B_FRA_AGREEMENT": "N",
+        })
+        result = compute_psm_ate(df, caliper=0.5)
+        assert -3.0 < result["ate"] < -1.0
+
+    def test_caliper_reduces_matches(self):
+        """Engerer Caliper → weniger Matches."""
+        df = self._get_df(400)
+        wide = compute_psm_ate(df, caliper=0.5)
+        narrow = compute_psm_ate(df, caliper=0.05)
+        assert narrow["n_matched"] <= wide["n_matched"]
+
+    def test_deterministic_with_seed(self):
+        df = self._get_df()
+        r1 = compute_psm_ate(df, seed=42)
+        r2 = compute_psm_ate(df, seed=42)
+        assert r1["ate"] == r2["ate"]
+        assert r1["n_matched"] == r2["n_matched"]
+
+    def test_match_rate_higher_than_cem(self):
+        """PSM sollte mehr Records matchen als CEM auf gleichen Daten."""
+        df = self._get_df(400)
+        cem_df = coarsen_variables(df)
+        cem_result = compute_cem_ate(cem_df)
+        psm_result = compute_psm_ate(df, caliper=0.5)
+        # PSM Match-Rate >= CEM Match-Rate (oder zumindest > 0)
+        assert psm_result["n_matched"] > 0
+        # CEM ist restriktiver — PSM sollte mehr matchen
+        if cem_result["n_matched"] > 0:
+            assert psm_result["match_rate"] >= cem_result["n_matched"] / len(cem_df) - 0.1
+
+
+# --- TestComputeSubgroupEffects ---
+
+
+class TestComputeSubgroupEffects:
+    """Subgroup-Analyse nach Projektgroesse."""
+
+    def _get_df(self, n=400, seed=42):
+        scores = _make_scores(n, seed=seed)
+        meta = _make_meta(n, seed=seed)
+        return prepare_matching_data(scores, meta)
+
+    def test_returns_dataframe_with_quartiles(self):
+        df = self._get_df()
+        result = compute_subgroup_effects(df)
+        assert isinstance(result, pd.DataFrame)
+        assert len(result) <= 4
+        for col in ["quartile", "n_treated", "n_control", "mean_diff", "cohens_d"]:
+            assert col in result.columns, f"Spalte {col} fehlt"
+
+    def test_bonferroni_applied(self):
+        df = self._get_df()
+        result = compute_subgroup_effects(df)
+        valid = result.dropna(subset=["p_value", "p_corrected"])
+        if len(valid) > 0:
+            n_tests = len(valid)
+            for _, row in valid.iterrows():
+                expected = min(row["p_value"] * n_tests, 1.0)
+                assert row["p_corrected"] == pytest.approx(expected, abs=1e-10)
+
+    def test_known_effect_per_quartile(self):
+        """Synthetischer Effekt pro Quartil."""
+        rng = np.random.default_rng(42)
+        n = 600
+        treatment = rng.choice([True, False], n, p=[0.3, 0.7])
+        values = rng.uniform(1000, 10_000_000, n)
+        outcome = np.where(treatment, 3.0, 6.0) + rng.normal(0, 0.5, n)
+        df = pd.DataFrame({
+            "is_group": treatment,
+            "NUMBER_OFFERS": outcome,
+            "VALUE_EURO": values,
+        })
+        result = compute_subgroup_effects(df, min_n=3)
+        assert len(result) > 0
+        # Alle mean_diff sollten negativ sein (Treatment senkt Outcome)
+        valid = result.dropna(subset=["mean_diff"])
+        assert (valid["mean_diff"] < 0).all()
+
+    def test_small_group_returns_nan(self):
+        """Quartil mit <min_n Treatment → NaN."""
+        rng = np.random.default_rng(42)
+        n = 40
+        # Nur 2 Treated → splittet auf 4 Quartile → <1 pro Quartil
+        treatment = [True, True] + [False] * (n - 2)
+        df = pd.DataFrame({
+            "is_group": treatment,
+            "NUMBER_OFFERS": rng.uniform(1, 10, n),
+            "VALUE_EURO": rng.uniform(1000, 10_000_000, n),
+        })
+        result = compute_subgroup_effects(df, min_n=5)
+        # Mindestens einige Quartile sollten NaN haben
+        assert result["p_value"].isna().any() or len(result) < 4
+
+
+# --- TestCompareMatchingMethods ---
+
+
+class TestCompareMatchingMethods:
+    """Vergleich Naive/CEM/PSM."""
+
+    def test_returns_three_methods(self):
+        scores = _make_scores(300)
+        meta = _make_meta(300)
+        df = prepare_matching_data(scores, meta)
+        result = compare_matching_methods(df)
+        assert isinstance(result, pd.DataFrame)
+        assert len(result) == 3
+        assert set(result["method"]) == {"naive", "cem", "psm"}
+
+    def test_all_ates_numeric(self):
+        scores = _make_scores(300)
+        meta = _make_meta(300)
+        df = prepare_matching_data(scores, meta)
+        result = compare_matching_methods(df)
+        assert result["ate"].notna().all()

@@ -8,6 +8,9 @@ from scripts.analysis.full_sweep import (
     analyze_bidder_groups,
     analyze_central_purchasing,
     analyze_context_flags,
+    analyze_criteria_matched,
+    analyze_criteria_procedure_interaction,
+    analyze_criteria_temporal,
     analyze_eu_funds,
     analyze_framework_impact,
     analyze_geographic_proximity,
@@ -543,3 +546,159 @@ class TestPlaceholderIndicatorCorrelation:
         row = result[result["indicator"] == "ind_1_single_bidder"].iloc[0]
         assert row["cohens_d"] > 0  # PH hat hoehere Scores
         assert row["diff"] > 0
+
+
+# --- Tests fuer H2 Vertiefung ---
+
+
+class TestAnalyzeCriteriaProcedureInteraction:
+    """CRIT_CODE x TOP_TYPE Interaktion."""
+
+    def _make_data(self, n=400, seed=42):
+        rng = np.random.default_rng(seed)
+        scores = pd.DataFrame({
+            "ID_NOTICE_CAN": range(n),
+            "integrity_index": rng.uniform(0, 1, n),
+            "ind_1_single_bidder": rng.uniform(0, 1, n),
+        })
+        meta = pd.DataFrame({
+            "ID_NOTICE_CAN": range(n),
+            "CRIT_CODE": rng.choice(["L", "M"], n, p=[0.6, 0.4]),
+            "TOP_TYPE": rng.choice(["OPE", "NIC"], n, p=[0.8, 0.2]),
+            "NUMBER_OFFERS": rng.integers(1, 10, n).astype(float),
+        })
+        return scores, meta
+
+    def test_returns_groups(self):
+        scores, meta = self._make_data()
+        result = analyze_criteria_procedure_interaction(scores, meta)
+        assert "groups" in result
+        assert isinstance(result["groups"], pd.DataFrame)
+        assert len(result["groups"]) >= 2  # Mindestens 2 Gruppen
+
+    def test_kruskal_p_value(self):
+        scores, meta = self._make_data()
+        result = analyze_criteria_procedure_interaction(scores, meta)
+        assert "kruskal_p" in result
+        assert 0.0 <= result["kruskal_p"] <= 1.0
+
+    def test_pairwise_bonferroni(self):
+        scores, meta = self._make_data()
+        result = analyze_criteria_procedure_interaction(scores, meta)
+        assert "pairwise" in result
+        for pw in result["pairwise"]:
+            assert "p_corrected" in pw
+            assert pw["p_corrected"] >= pw["p_value"] - 1e-10
+
+    def test_edge_case_missing_group(self):
+        """Nur OPE+L → kein Crash, weniger Gruppen."""
+        scores = pd.DataFrame({
+            "ID_NOTICE_CAN": range(50),
+            "integrity_index": [0.5] * 50,
+        })
+        meta = pd.DataFrame({
+            "ID_NOTICE_CAN": range(50),
+            "CRIT_CODE": ["L"] * 50,
+            "TOP_TYPE": ["OPE"] * 50,
+            "NUMBER_OFFERS": [5.0] * 50,
+        })
+        result = analyze_criteria_procedure_interaction(scores, meta)
+        assert "groups" in result
+        assert len(result["groups"]) == 1
+
+
+class TestAnalyzeCriteriaTemporalTrend:
+    """CRIT_CODE Verteilung ueber Zeit."""
+
+    def _make_meta(self, n=600, seed=42):
+        rng = np.random.default_rng(seed)
+        years = rng.choice([2018, 2019, 2020, 2021, 2022, 2023], n)
+        # Trend: spaetere Jahre mehr "M"
+        crit = []
+        for y in years:
+            p_m = 0.2 + (y - 2018) * 0.05
+            crit.append(rng.choice(["L", "M"], p=[1 - p_m, p_m]))
+        return pd.DataFrame({
+            "ID_NOTICE_CAN": range(n),
+            "CRIT_CODE": crit,
+            "YEAR": years,
+            "NUMBER_OFFERS": rng.integers(1, 10, n).astype(float),
+        })
+
+    def test_returns_all_years(self):
+        meta = self._make_meta()
+        result = analyze_criteria_temporal(meta)
+        assert isinstance(result, pd.DataFrame)
+        assert set(result["year"]) == {2018, 2019, 2020, 2021, 2022, 2023}
+
+    def test_pct_sum_approximately_one(self):
+        meta = self._make_meta()
+        result = analyze_criteria_temporal(meta)
+        for _, row in result.iterrows():
+            assert row["pct_L"] + row["pct_M"] == pytest.approx(1.0, abs=0.01)
+
+    def test_trend_p_numeric(self):
+        meta = self._make_meta()
+        result = analyze_criteria_temporal(meta)
+        assert hasattr(result, "attrs")
+        assert "trend_rho" in result.attrs
+        assert "trend_p" in result.attrs
+        assert isinstance(result.attrs["trend_p"], float)
+
+
+class TestAnalyzeCriteriaMatched:
+    """PSM fuer CRIT_CODE Effekt."""
+
+    def _make_data(self, n=400, seed=42):
+        rng = np.random.default_rng(seed)
+        scores = pd.DataFrame({
+            "ID_NOTICE_CAN": range(n),
+            "integrity_index": rng.uniform(0, 1, n),
+        })
+        meta = pd.DataFrame({
+            "ID_NOTICE_CAN": range(n),
+            "CRIT_CODE": rng.choice(["L", "M"], n, p=[0.6, 0.4]),
+            "NUMBER_OFFERS": rng.integers(1, 10, n).astype(float),
+            "VALUE_EURO": rng.uniform(100_000, 10_000_000, n),
+            "CPV": rng.choice(["45210000", "45310000"], n),
+            "TOP_TYPE": rng.choice(["OPE", "RES"], n, p=[0.8, 0.2]),
+            "TAL_LOCATION_NUTS": rng.choice(["DE1", "DE2", "DE3"], n),
+            "YEAR": rng.choice([2019, 2020, 2021, 2022], n),
+        })
+        return scores, meta
+
+    def test_returns_ate(self):
+        scores, meta = self._make_data()
+        result = analyze_criteria_matched(scores, meta)
+        assert "ate" in result
+        assert isinstance(result["ate"], float)
+
+    def test_known_effect(self):
+        """Synthetisch: L hat 2 weniger Angebote als M."""
+        rng = np.random.default_rng(42)
+        n = 600
+        crit = rng.choice(["L", "M"], n, p=[0.5, 0.5])
+        offers = np.where(np.array(crit) == "L", 3.0, 5.0) + rng.normal(0, 0.5, n)
+        scores = pd.DataFrame({
+            "ID_NOTICE_CAN": range(n),
+            "integrity_index": rng.uniform(0, 1, n),
+        })
+        meta = pd.DataFrame({
+            "ID_NOTICE_CAN": range(n),
+            "CRIT_CODE": crit,
+            "NUMBER_OFFERS": offers,
+            "VALUE_EURO": rng.uniform(100_000, 10_000_000, n),
+            "CPV": rng.choice(["45210000", "45310000"], n),
+            "TOP_TYPE": rng.choice(["OPE", "RES"], n, p=[0.8, 0.2]),
+            "TAL_LOCATION_NUTS": rng.choice(["DE1", "DE2"], n),
+            "YEAR": rng.choice([2020, 2021], n),
+        })
+        result = analyze_criteria_matched(scores, meta, caliper=0.5)
+        # L hat weniger Angebote → ATE negativ
+        assert result["ate"] < 0
+
+    def test_balance_check(self):
+        scores, meta = self._make_data()
+        result = analyze_criteria_matched(scores, meta)
+        assert "balance" in result
+        assert isinstance(result["balance"], pd.DataFrame)

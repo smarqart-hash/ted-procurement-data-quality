@@ -17,9 +17,11 @@ from scripts.analysis.doe_crosscheck import (
     compute_cpv_sector_comparison,
     compute_doe_field_coverage,
     compute_doe_placeholder_stats,
+    compute_doe_temporal_trend,
     filter_cpv45_notices,
     parse_doe_zip,
     compute_sector_independence,
+    replicate_h4_in_doe,
 )
 
 
@@ -621,3 +623,129 @@ class TestSectorIndependence:
         result = compute_sector_independence(stats)
         assert "cramers_v" in result
         assert 0.0 <= result["cramers_v"] <= 1.0
+
+
+# --- Tests fuer Temporal-Trend ---
+
+
+class TestComputeDoeTemporal:
+    """PH-Rate-Trend ueber Monate."""
+
+    def test_returns_trend_stats(self):
+        monthly = [
+            {"month": "2024-01", "ph_rate": 0.10, "n": 100},
+            {"month": "2024-03", "ph_rate": 0.12, "n": 120},
+            {"month": "2024-06", "ph_rate": 0.11, "n": 110},
+        ]
+        result = compute_doe_temporal_trend(monthly)
+        for key in ["slope", "spearman_rho", "spearman_p", "months", "ph_rates"]:
+            assert key in result, f"Key {key} fehlt"
+
+    def test_increasing_trend(self):
+        """Steigende PH-Raten → positiver Slope."""
+        monthly = [
+            {"month": f"2024-{i:02d}", "ph_rate": 0.05 + i * 0.02, "n": 100}
+            for i in range(1, 7)
+        ]
+        result = compute_doe_temporal_trend(monthly)
+        assert result["slope"] > 0
+        assert result["spearman_rho"] > 0
+
+    def test_single_month(self):
+        """1 Monat → slope=0, kein Crash."""
+        monthly = [{"month": "2024-06", "ph_rate": 0.10, "n": 100}]
+        result = compute_doe_temporal_trend(monthly)
+        assert result["slope"] == 0.0
+
+
+# --- Tests fuer H4-Replikation in DOeE ---
+
+
+class TestReplicateH4InDoe:
+    """H4 in DOeE-Daten."""
+
+    def _make_doe_with_groups(self, n_notices=20, n_group=5):
+        """Erstellt DÖE-Daten mit Bietergemeinschaften (>1 Winner)."""
+        notices = [
+            {"noticeIdentifier": f"n-{i}", "noticeVersion": "01"}
+            for i in range(n_notices)
+        ]
+        classifications = [
+            {
+                "noticeIdentifier": f"n-{i}",
+                "mainClassificationCode": "45210000",
+            }
+            for i in range(n_notices)
+        ]
+        # receivedSubmissions: Gruppen haben weniger Angebote
+        submissions = []
+        for i in range(n_notices):
+            count = "3" if i < n_group else "7"
+            submissions.append({
+                "noticeIdentifier": f"n-{i}",
+                "noticeVersion": "01",
+                "procedureLotResultNumber": "1",
+                "receivedSubmissionsCount": count,
+                "receivedSubmissionsType": "tenders",
+            })
+        # organisations: Gruppen haben >1 Winner
+        orgs = []
+        for i in range(n_notices):
+            orgs.append({
+                "noticeIdentifier": f"n-{i}",
+                "noticeVersion": "01",
+                "organisationName": f"Buyer-{i}",
+                "organisationRole": "buyer",
+            })
+            # Winner 1
+            orgs.append({
+                "noticeIdentifier": f"n-{i}",
+                "noticeVersion": "01",
+                "organisationName": f"Winner-{i}-A",
+                "organisationRole": "winner",
+            })
+            # Gruppen bekommen Winner 2
+            if i < n_group:
+                orgs.append({
+                    "noticeIdentifier": f"n-{i}",
+                    "noticeVersion": "01",
+                    "organisationName": f"Winner-{i}-B",
+                    "organisationRole": "winner",
+                })
+        return DoeMonthData(
+            month="2024-06",
+            notices=notices,
+            classifications=classifications,
+            organisations=orgs,
+            notice_results=[],
+            purposes=[],
+            tenders=[],
+            received_submissions=submissions,
+        )
+
+    def test_returns_comparison(self):
+        data = self._make_doe_with_groups()
+        result = replicate_h4_in_doe([data])
+        for key in ["n_group", "n_single", "mean_offers_group", "mean_offers_single",
+                     "cohens_d", "data_available"]:
+            assert key in result, f"Key {key} fehlt"
+        assert result["data_available"] is True
+
+    def test_known_effect(self):
+        """Gruppen haben 3 Angebote, Einzel 7 → weniger Angebote bei Gruppen."""
+        data = self._make_doe_with_groups(n_notices=40, n_group=15)
+        result = replicate_h4_in_doe([data])
+        assert result["mean_offers_group"] < result["mean_offers_single"]
+        # Cohen's d kann 0 sein wenn alle gleichen Wert haben (std=0)
+        assert result["cohens_d"] <= 0
+
+    def test_no_winners_graceful(self):
+        """Keine Winner → data_available=False."""
+        data = DoeMonthData(
+            month="2024-06",
+            notices=[{"noticeIdentifier": "a", "noticeVersion": "01"}],
+            classifications=[{"noticeIdentifier": "a", "mainClassificationCode": "45210000"}],
+            organisations=[{"noticeIdentifier": "a", "organisationRole": "buyer", "organisationName": "X"}],
+        )
+        result = replicate_h4_in_doe([data])
+        assert result["data_available"] is False

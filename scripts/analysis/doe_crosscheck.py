@@ -43,6 +43,7 @@ class DoeMonthData:
     purposes: list[dict] = field(default_factory=list)
     tenders: list[dict] = field(default_factory=list)
     organisations: list[dict] = field(default_factory=list)
+    received_submissions: list[dict] = field(default_factory=list)
 
 
 def download_doe_month(
@@ -97,6 +98,7 @@ def parse_doe_zip(zip_path: Path, month: str) -> DoeMonthData:
         "purpose.csv": "purposes",
         "tender.csv": "tenders",
         "organisation.csv": "organisations",
+        "receivedSubmissions.csv": "received_submissions",
     }
 
     with zipfile.ZipFile(zip_path) as zf:
@@ -598,4 +600,137 @@ def compute_sector_independence(
         "p_value": float(p_value),
         "df": int(df),
         "cramers_v": float(cramers_v),
+    }
+
+
+# --- Temporal-Trend + H4-Replikation ---
+
+
+def compute_doe_temporal_trend(
+    monthly_stats: list[dict],
+) -> dict:
+    """PH-Rate-Trend ueber DOeE-Monate.
+
+    Input: Liste von dicts mit month (str), ph_rate (float), n (int).
+    Spearman-Korrelation + lineare Regression.
+
+    Returns: slope, intercept, spearman_rho, spearman_p, months, ph_rates, n_per_month
+    """
+    from scipy.stats import linregress, spearmanr
+
+    if len(monthly_stats) <= 1:
+        return {
+            "slope": 0.0,
+            "intercept": monthly_stats[0]["ph_rate"] if monthly_stats else 0.0,
+            "spearman_rho": 0.0,
+            "spearman_p": 1.0,
+            "months": [s["month"] for s in monthly_stats],
+            "ph_rates": [s["ph_rate"] for s in monthly_stats],
+            "n_per_month": [s["n"] for s in monthly_stats],
+        }
+
+    # Ordinale Kodierung der Monate
+    months = [s["month"] for s in monthly_stats]
+    ph_rates = [s["ph_rate"] for s in monthly_stats]
+    x = list(range(len(months)))
+
+    # Lineare Regression
+    reg = linregress(x, ph_rates)
+
+    # Spearman
+    rho, p = spearmanr(x, ph_rates)
+
+    return {
+        "slope": float(reg.slope),
+        "intercept": float(reg.intercept),
+        "spearman_rho": float(rho),
+        "spearman_p": float(p),
+        "months": months,
+        "ph_rates": ph_rates,
+        "n_per_month": [s["n"] for s in monthly_stats],
+    }
+
+
+def replicate_h4_in_doe(
+    datasets: list[DoeMonthData],
+    cpv_filter: str = "45",
+) -> dict:
+    """H4 in DOeE: >1 Winner pro Notice = Bietergemeinschaft.
+
+    Verknuepft organisation.csv (winner-Rolle, >1 pro Notice) mit
+    receivedSubmissions.csv (receivedSubmissionsCount, type='tenders').
+
+    Returns: n_group, n_single, mean_offers_group, mean_offers_single,
+             mannwhitney_p, cohens_d, data_available
+    """
+    from collections import Counter
+
+    import numpy as np
+    from scipy.stats import mannwhitneyu
+
+    # CPV-45 Notices sammeln
+    cpv45_ids = set()
+    for data in datasets:
+        for row in data.classifications:
+            code = row.get("mainClassificationCode", "")
+            if code.startswith(cpv_filter):
+                cpv45_ids.add(row["noticeIdentifier"])
+
+    if not cpv45_ids:
+        return {"data_available": False, "reason": "keine CPV-45 Notices"}
+
+    # Winner pro Notice zaehlen
+    winner_count: Counter = Counter()
+    for data in datasets:
+        for row in data.organisations:
+            if row.get("organisationRole") == "winner":
+                nid = row["noticeIdentifier"]
+                if nid in cpv45_ids:
+                    winner_count[nid] += 1
+
+    if not winner_count:
+        return {"data_available": False, "reason": "keine Winner gefunden"}
+
+    # Bietergemeinschaft = >1 Winner pro Notice
+    group_notices = {nid for nid, cnt in winner_count.items() if cnt > 1}
+    single_notices = {nid for nid, cnt in winner_count.items() if cnt == 1}
+
+    # Angebotszahl aus receivedSubmissions
+    offers = {}
+    for data in datasets:
+        for row in data.received_submissions:
+            nid = row.get("noticeIdentifier", "")
+            sub_type = row.get("receivedSubmissionsType", "")
+            if nid in cpv45_ids and sub_type == "tenders":
+                try:
+                    offers[nid] = float(row["receivedSubmissionsCount"])
+                except (ValueError, TypeError):
+                    pass
+
+    # Matching: nur Notices mit Angebotszahl UND Winner-Info
+    group_offers = [offers[nid] for nid in group_notices if nid in offers]
+    single_offers = [offers[nid] for nid in single_notices if nid in offers]
+
+    if len(group_offers) < 2 or len(single_offers) < 2:
+        return {
+            "data_available": False,
+            "reason": f"zu wenig Daten (group={len(group_offers)}, single={len(single_offers)})",
+        }
+
+    group_arr = np.array(group_offers)
+    single_arr = np.array(single_offers)
+
+    _, p_val = mannwhitneyu(group_arr, single_arr, alternative="two-sided")
+
+    pooled_std = np.sqrt((group_arr.std() ** 2 + single_arr.std() ** 2) / 2)
+    d = (group_arr.mean() - single_arr.mean()) / pooled_std if pooled_std > 0 else 0.0
+
+    return {
+        "n_group": len(group_offers),
+        "n_single": len(single_offers),
+        "mean_offers_group": float(group_arr.mean()),
+        "mean_offers_single": float(single_arr.mean()),
+        "mannwhitney_p": float(p_val),
+        "cohens_d": float(d),
+        "data_available": True,
     }

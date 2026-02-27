@@ -3,7 +3,10 @@
 Phase 1: Confounder (H1, H3, H6)
 Phase 2: Neue Hypothesen (H2, H4, H5, H7, H8, H9)
 Phase 3: Cross-Indikator-Interaktionen
+Phase 4: H2 Vertiefung (Interaktion, Temporal, Matched)
 """
+import itertools
+
 import numpy as np
 import pandas as pd
 from scipy import stats
@@ -689,3 +692,162 @@ def analyze_placeholder_indicator_correlation(
         )
 
     return result
+
+
+def analyze_criteria_procedure_interaction(
+    scores: pd.DataFrame,
+    meta: pd.DataFrame,
+) -> dict:
+    """CRIT_CODE x TOP_TYPE Interaktion auf NUMBER_OFFERS.
+
+    Gruppen: Kombination aus CRIT_CODE (L/M) und TOP_TYPE (OPE/NIC).
+    Kruskal-Wallis + paarweise Mann-Whitney (Bonferroni).
+
+    Returns: dict mit groups (DataFrame), kruskal_p, pairwise (list of dicts)
+    """
+    df = scores.merge(meta, on="ID_NOTICE_CAN", how="inner")
+    df = df[df["CRIT_CODE"].isin(["L", "M"]) & df["TOP_TYPE"].isin(["OPE", "NIC"])].copy()
+    df = df.dropna(subset=["NUMBER_OFFERS"])
+
+    df["group"] = df["CRIT_CODE"] + "_" + df["TOP_TYPE"]
+
+    # Gruppen-Statistiken
+    group_stats = []
+    for name, grp in df.groupby("group"):
+        group_stats.append({
+            "group": name,
+            "n": len(grp),
+            "mean_offers": float(grp["NUMBER_OFFERS"].mean()),
+            "median_offers": float(grp["NUMBER_OFFERS"].median()),
+            "single_bidder_rate": float((grp["NUMBER_OFFERS"] == 1).mean()),
+        })
+    groups_df = pd.DataFrame(group_stats)
+
+    # Kruskal-Wallis ueber alle Gruppen
+    group_samples = [grp["NUMBER_OFFERS"].values for _, grp in df.groupby("group")]
+    if len(group_samples) >= 2:
+        _, kruskal_p = stats.kruskal(*group_samples)
+    else:
+        kruskal_p = np.nan
+
+    # Paarweise Mann-Whitney mit Bonferroni
+    group_names = sorted(df["group"].unique())
+    pairs = list(itertools.combinations(group_names, 2))
+    n_pairs = len(pairs)
+
+    pairwise = []
+    for g1, g2 in pairs:
+        s1 = df[df["group"] == g1]["NUMBER_OFFERS"]
+        s2 = df[df["group"] == g2]["NUMBER_OFFERS"]
+        if len(s1) < 2 or len(s2) < 2:
+            continue
+        _, p_val = stats.mannwhitneyu(s1, s2, alternative="two-sided")
+        pairwise.append({
+            "group_1": g1, "group_2": g2,
+            "mean_diff": float(s1.mean() - s2.mean()),
+            "p_value": float(p_val),
+            "p_corrected": min(float(p_val) * n_pairs, 1.0),
+        })
+
+    return {"groups": groups_df, "kruskal_p": float(kruskal_p), "pairwise": pairwise}
+
+
+def analyze_criteria_temporal(
+    meta: pd.DataFrame,
+) -> pd.DataFrame:
+    """CRIT_CODE Verteilung ueber Zeit.
+
+    Pro YEAR: Anteil L, Anteil M, N, mean NUMBER_OFFERS pro Code.
+    Spearman-Korrelation YEAR x pct_L als Trend-Test.
+
+    Returns: DataFrame + trend_rho, trend_p als attrs
+    """
+    df = meta[meta["CRIT_CODE"].isin(["L", "M"])].copy()
+    df = df.dropna(subset=["YEAR", "NUMBER_OFFERS"])
+
+    rows = []
+    for year, grp in df.groupby("YEAR"):
+        n_total = len(grp)
+        n_l = (grp["CRIT_CODE"] == "L").sum()
+        n_m = (grp["CRIT_CODE"] == "M").sum()
+        rows.append({
+            "year": int(year),
+            "n": n_total,
+            "pct_L": n_l / n_total if n_total > 0 else 0.0,
+            "pct_M": n_m / n_total if n_total > 0 else 0.0,
+            "mean_offers_L": float(grp[grp["CRIT_CODE"] == "L"]["NUMBER_OFFERS"].mean())
+            if n_l > 0 else np.nan,
+            "mean_offers_M": float(grp[grp["CRIT_CODE"] == "M"]["NUMBER_OFFERS"].mean())
+            if n_m > 0 else np.nan,
+        })
+
+    result = pd.DataFrame(rows)
+
+    # Trend-Test: Spearman-Korrelation YEAR x pct_L
+    if len(result) >= 3:
+        rho, p = stats.spearmanr(result["year"], result["pct_L"])
+        result.attrs["trend_rho"] = float(rho)
+        result.attrs["trend_p"] = float(p)
+    else:
+        result.attrs["trend_rho"] = 0.0
+        result.attrs["trend_p"] = 1.0
+
+    return result
+
+
+def analyze_criteria_matched(
+    scores: pd.DataFrame,
+    meta: pd.DataFrame,
+    caliper: float = 0.2,
+    seed: int = 42,
+) -> dict:
+    """PSM fuer CRIT_CODE Effekt auf NUMBER_OFFERS.
+
+    Treatment: CRIT_CODE == "L". Control: CRIT_CODE == "M".
+    Importiert compute_psm_ate() aus h4_causal.
+
+    Returns: ate, n_matched, match_rate, cohens_d, balance (DataFrame)
+    """
+    from scripts.analysis.h4_causal import (
+        _compute_smd,
+        compute_psm_ate,
+    )
+
+    df = scores.merge(meta, on="ID_NOTICE_CAN", how="inner")
+    df = df[df["CRIT_CODE"].isin(["L", "M"])].copy()
+    df = df.dropna(subset=["NUMBER_OFFERS"])
+
+    # Treatment-Variable: L = Treatment
+    df["is_L"] = df["CRIT_CODE"] == "L"
+
+    # Kontrollvariablen vorbereiten
+    if "VALUE_EURO" in df.columns:
+        df["log_value"] = np.log1p(df["VALUE_EURO"].fillna(0).astype(float))
+    if "CPV" in df.columns:
+        df["cpv_div"] = df["CPV"].astype(str).str[:5]
+    if "TAL_LOCATION_NUTS" in df.columns:
+        df["nuts2"] = df["TAL_LOCATION_NUTS"].astype(str).str[:3]
+
+    psm = compute_psm_ate(
+        df,
+        outcome_col="NUMBER_OFFERS",
+        treatment_col="is_L",
+        caliper=caliper,
+        seed=seed,
+    )
+
+    # Balance-Check
+    balance_covs = [c for c in ["log_value", "YEAR"] if c in df.columns]
+    balance_rows = []
+    for cov in balance_covs:
+        vals = pd.to_numeric(df[cov], errors="coerce")
+        smd = _compute_smd(vals[df["is_L"]].dropna(), vals[~df["is_L"]].dropna())
+        balance_rows.append({"covariate": cov, "smd_before": smd})
+
+    return {
+        "ate": psm["ate"],
+        "n_matched": psm["n_matched"],
+        "match_rate": psm["match_rate"],
+        "cohens_d": psm["cohens_d"],
+        "balance": pd.DataFrame(balance_rows),
+    }
