@@ -7,8 +7,8 @@
 ## 1. Monte-Carlo Splitting-Cluster
 
 - **Beobachtet:** 30 Cluster mit <= 1.3% Schwellenwert-Naehe
-- **Erwartet (Zufall):** 48.1 (Std: 5.4)
-- **Ratio:** 0.62x
+- **Erwartet (Zufall):** 51.7 (Std: 5.9)
+- **Ratio:** 0.58x
 - **p-Wert:** 1.0
 - **Signifikant (alpha=0.05):** False
 - **Signifikant (alpha=0.01):** False

@@ -2,20 +2,20 @@
   "splitting": {
     "observed_total": 355,
     "observed_close": 30,
-    "null_mean": 48.09,
-    "null_std": 5.430644528967073,
+    "null_mean": 51.745,
+    "null_std": 5.856105787978901,
     "null_percentiles": {
-      "p50": 48.0,
-      "p90": 55.0,
-      "p95": 57.04999999999998,
-      "p99": 61.0
+      "p50": 52.0,
+      "p90": 60.0,
+      "p95": 61.0,
+      "p99": 67.0
     },
     "n_groups": 14581,
     "p_value": 1.0,
-    "ratio": 0.62,
+    "ratio": 0.58,
     "significant_005": false,
     "significant_001": false,
-    "duration_s": 283.5
+    "duration_s": 3018.4
   },
   "regional": {
     "national_mean": 0.2267,

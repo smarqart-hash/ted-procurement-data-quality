@@ -58,3 +58,54 @@ def analyze_framework_impact(
         result["p_value_integrity"] = np.nan
 
     return result
+
+
+def analyze_central_purchasing(
+    scores: pd.DataFrame,
+    meta: pd.DataFrame,
+) -> pd.DataFrame:
+    """H1: Vergleicht Scores zwischen Zentraleinkauf und Einzelvergabestellen.
+
+    is_central = B_ON_BEHALF=Y ODER B_AWARDED_BY_CENTRAL_BODY=Y.
+    Mann-Whitney-U-Test fuer ind_4 und ind_6.
+    """
+    cols = ["ID_NOTICE_CAN", "B_ON_BEHALF", "B_AWARDED_BY_CENTRAL_BODY"]
+    merged = scores.merge(meta[cols], on="ID_NOTICE_CAN")
+    merged["is_central"] = (
+        (merged["B_ON_BEHALF"].str.upper() == "Y")
+        | (merged["B_AWARDED_BY_CENTRAL_BODY"].str.upper() == "Y")
+    )
+
+    groups = []
+    for is_c, grp in merged.groupby("is_central"):
+        row = {
+            "is_central": is_c,
+            "group": "Zentraleinkauf" if is_c else "Einzelvergabestelle",
+            "count": len(grp),
+            "mean_ind4": grp["ind_4_repeat_winner"].mean(),
+            "mean_ind6": grp["ind_6_contract_splitting"].mean(),
+            "mean_integrity": grp["integrity_index"].mean(),
+        }
+        groups.append(row)
+
+    result = pd.DataFrame(groups)
+
+    # Mann-Whitney fuer ind_4
+    c_ind4 = merged.loc[merged["is_central"], "ind_4_repeat_winner"].dropna()
+    nc_ind4 = merged.loc[~merged["is_central"], "ind_4_repeat_winner"].dropna()
+    if len(c_ind4) > 0 and len(nc_ind4) > 0:
+        _, p = stats.mannwhitneyu(c_ind4, nc_ind4, alternative="two-sided")
+        result["p_value_ind4"] = p
+    else:
+        result["p_value_ind4"] = np.nan
+
+    # Mann-Whitney fuer ind_6
+    c_ind6 = merged.loc[merged["is_central"], "ind_6_contract_splitting"].dropna()
+    nc_ind6 = merged.loc[~merged["is_central"], "ind_6_contract_splitting"].dropna()
+    if len(c_ind6) > 0 and len(nc_ind6) > 0:
+        _, p = stats.mannwhitneyu(c_ind6, nc_ind6, alternative="two-sided")
+        result["p_value_ind6"] = p
+    else:
+        result["p_value_ind6"] = np.nan
+
+    return result
