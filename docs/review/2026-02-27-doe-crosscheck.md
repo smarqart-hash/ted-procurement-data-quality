@@ -219,11 +219,66 @@ Datenanalyse hinausgeht.
 
 ---
 
-## 7. Conclusion
+## 7. CPV-Branchenvergleich: Platzhalter-Problem ist branchenuebergreifend
+
+### 7.1 Motivation
+
+Unser Datensatz beschraenkt sich auf CPV 45 (Bauarbeiten). Die Frage ist: Sind Platzhalter
+ein bauspezifisches Problem oder betrifft es alle Branchen?
+
+Die DÖE-Daten enthalten ALLE CPV-Divisionen — damit koennen wir den Vergleich direkt machen.
+
+### 7.2 Ergebnis (DÖE Dez 2024, nur CAN-Standard, Branchen mit N >= 100)
+
+| CPV | Branche | N (CAN) | Mit Wert | PH | PH% (valide) | NULL% |
+|-----|---------|---------|----------|-----|--------------|-------|
+| 45 | Bauarbeiten | 2.641 | 1.123 | 162 | **14.4%** | 57.5% |
+| 71 | Architektur/Ingenieur | 1.053 | 506 | 164 | 32.4% | 51.9% |
+| 50 | Reparatur/Wartung | 455 | 27 | 11 | 40.7% | 94.1% |
+| 34 | Transport/Fahrzeuge | 363 | 154 | 56 | 36.4% | 57.6% |
+| 72 | IT-Dienstleistungen | 363 | 96 | 41 | 42.7% | 73.6% |
+| 48 | Software | 349 | 109 | 53 | 48.6% | 68.8% |
+| 90 | Abwasser/Abfall | 323 | 132 | 62 | 47.0% | 59.1% |
+| 79 | Unternehmens-DL | 289 | 101 | 49 | 48.5% | 65.1% |
+| 38 | Labor/Optik | 254 | 69 | 27 | 39.1% | 72.8% |
+| 30 | Bueromaschinen/IT | 151 | 44 | 14 | 31.8% | 70.9% |
+| 33 | Medizinprodukte | 147 | 47 | 19 | 40.4% | 68.0% |
+| 42 | Industriemaschinen | 117 | 36 | 20 | **55.6%** | 69.2% |
+| 31 | Elektro | 112 | 27 | 9 | 33.3% | 75.9% |
+
+### 7.3 Interpretation
+
+1. **Platzhalter sind branchenuebergreifend.** Jede einzelne der 13 Branchen mit N >= 100
+   hat Platzhalter. Das Problem ist nicht bauspezifisch.
+
+2. **CPV 45 hat die NIEDRIGSTE PH-Rate (14.4%).** Alle anderen Branchen liegen hoeher —
+   teilweise deutlich: IT-DL (42.7%), Software (48.6%), Industriemaschinen (55.6%).
+
+3. **Aggregiert:** Alle Branchen ausser CPV 45 haben zusammen 38.7% Platzhalter-Rate
+   (535/1.384). CPV 45 mit 14.4% ist ein positiver Ausreisser.
+
+4. **Moegliche Erklaerung:** Bauauftraege (CPV 45) sind typischerweise grosse Auftraege
+   mit hohem EU-Schwellenwert (>= 5,35 Mio EUR). Der Auftragswert ist hier oft oeffentlich
+   bekannt (Kostenvoranschlaege, Haushaltsbeschluesse). Bei Dienstleistungen (CPV 72, 79)
+   und Lieferungen (CPV 48, 42) ist der Wert eher geschaeftlich sensibel.
+
+### 7.4 Paper-Relevanz
+
+Dieser Befund **staerkt die Paper-These erheblich**:
+
+- Unser CPV-45-Datensatz mit 16.5% Platzhaltern ist kein Ausreisser — er ist die
+  **konservativste** Branche. Andere Branchen sind staerker betroffen.
+- Die Kaskadenwirkung gilt umso staerker fuer Analysen in anderen Sektoren.
+- Empfehlung fuer das Paper: Eine Tabelle "PH-Rate nach CPV-Division" als
+  Generalisierbarkeits-Nachweis einfuegen.
+
+---
+
+## 8. Conclusion
 
 ### Kern-Befund
 
-**Die DÖE als Upstream-Quelle bestätigt alle drei Kern-Thesen des Papers:**
+**Die DÖE als Upstream-Quelle bestätigt alle Kern-Thesen des Papers und liefert zwei neue Befunde:**
 
 1. **Platzhalter sind Input-Artefakte:** 516 Platzhalter in DÖE (Upstream von TED) —
    TED fuegt sie nicht hinzu, sie kommen BEREITS aus den E-Vergabe-Systemen.
@@ -245,6 +300,9 @@ Datenanalyse hinausgeht.
 - **Gesetzliche Grundlage:** §39 Abs. 6 VgV erlaubt Zurueckhalten des Auftragswerts
    zum Schutz geschaeftlicher Interessen. Die hohe NULL-Rate ist daher teilweise rechtlich
    begruendet, nicht nur technisch bedingt.
+- **Branchenuebergreifend:** CPV 45 (14.4% PH) ist die konservativste Branche. Alle anderen
+   grossen Branchen haben hoehere Raten (bis 55.6% bei Industriemaschinen). Das Problem
+   betrifft alle Sektoren der oeffentlichen Vergabe.
 
 ### Paper-Relevanz
 
