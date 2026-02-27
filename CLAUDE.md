@@ -168,6 +168,12 @@ logs/               — Pipeline-Logs (JSON Lines, NICHT in Git)
      - H9 (Geographie): Signifikant, negligible effect (0.003)
      - ML: 4.929 IF-Anomalien, Discrepancy-Analyse zeigt komplementaeren Wert
      - Lead 3: 189/214 Paare halten nach Confounder-Bereinigung (88.3%)
+   - Phase 4a (Paper-Preparation): ABGESCHLOSSEN — 4 Streams, alle Gates GO
+     - Stream 1 (Laendervergleich): FR/IT/ES 0/150 Platzhalter vs DE 16.5% — deutsches Meldepraxis-Problem
+     - Stream 2 (API-Stichprobe): 20/20 Input-Artefakt, Wilson CI [83.2%, 100%]
+     - Stream 3 (ER-Validierung): Auto-Precision 93%, 1 FP in 100, manuelle Validierung OFFEN
+     - Stream 4 (H4 Sensitivitaet): ATE -0.446 (mit PH) vs -0.260 (ohne), Conclusion STABIL
+     - Gate-Review: 6/6 GO, 371 Tests gruen
 
 ## Referenz-Dokumente
 
@@ -195,3 +201,7 @@ logs/               — Pipeline-Logs (JSON Lines, NICHT in Git)
 - [H4 Kausalanalyse Plan](docs/plans/2026-02-27-h4-causal-analysis.md)
 - [Handover Datenqualitaet-Paper](docs/plans/2026-02-27-handover-datenqualitaet-paper.md)
 - [Paper-Preparation Plan (4 Streams)](docs/plans/2026-02-27-paper-preparation-plan.md)
+- [Laendervergleich Review](docs/review/2026-02-27-laendervergleich.md)
+- [API-Stichprobe Review](docs/review/2026-02-27-api-stichprobe.md)
+- [ER-Validierung Review](docs/review/2026-02-27-entity-resolution-validation.md)
+- [Paper Gate Review](docs/review/2026-02-27-paper-gate-review.md)
