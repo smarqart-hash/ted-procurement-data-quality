@@ -44,4 +44,30 @@ logs/*.jsonl
 
 # NICHT ignorieren (explizit versioniert):
 # data/checksums.sha256
-# config/scoring_*.yaml
+# config/scoring_v1.2.yaml
+
+# === Public Repo Filter ===
+# Nichts wird geloescht — .gitignore blendet fuer Public Repo aus
+
+# Interne Projektsteuerung
+.claude/
+CLAUDE.md
+
+# Interne Dokumentation (Plans, Research, Reviews, Deliverables)
+docs/
+
+# Infrastruktur (nicht Teil der Studie)
+supabase/
+
+# Superseded Configs
+config/scoring_v1.yaml
+config/scoring_v1.1.yaml
+
+# Nicht benoetigte Root-Files
+requirements-phase2.in
+.env.local.example
+
+# Bloat / redundante Figuren
+notebooks/fig_06_network_interactive.html
+notebooks/fig_05_network.png
+notebooks/fig_06_network_static.png
