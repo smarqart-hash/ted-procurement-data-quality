@@ -389,7 +389,7 @@ def compute_lowball_amendment_interaction(
 ) -> pd.DataFrame:
     """Interaktionsterm: Ind 5 (Preis) x Ind 8 (Nachtraege).
 
-    Low-Ball + hohe Nachtraege = klassischer Korruptionsmechanismus.
+    Low-Ball + hohe Nachtraege = klassischer Risiko-Indikator in der Vergabeforschung.
     interaction_score = ind_5 * ind_8.
     """
     df = scores[
