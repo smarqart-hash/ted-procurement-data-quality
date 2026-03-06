@@ -2,10 +2,14 @@
 
 Berechnet und vergleicht VALUE_EURO-Platzhalter-Raten fuer verschiedene
 EU-Laender (CPV 45, 2018-2023) zur Einordnung des deutschen 16,5%-Befunds.
+Erweitert um Power-Analyse (MDE) und Wilson-CI fuer Paper-Revision.
 """
+
+import math
 
 import numpy as np
 import pandas as pd
+from scipy import stats
 
 
 def compute_placeholder_rate(
@@ -140,3 +144,83 @@ def compare_countries(
     if len(result) > 0:
         result = result.sort_values("placeholder_rate", ascending=False).reset_index(drop=True)
     return result
+
+
+def compute_mde_proportion(
+    n: int,
+    alpha: float = 0.05,
+    power: float = 0.8,
+    p0: float = 0.0,
+) -> float:
+    """Berechnet Minimal Detectable Effect fuer Proportionstest.
+
+    Einseitiger Test: H0: p = p0, H1: p > p0.
+    Verwendet exakte Binomial-Power via scipy fuer Zuverlaessigkeit.
+
+    Args:
+        n: Stichprobengroesse
+        alpha: Signifikanzniveau (Standard: 0.05)
+        power: Statistische Power (Standard: 0.80)
+        p0: Null-Hypothesen-Proportion (Standard: 0.0)
+
+    Returns:
+        MDE als Proportion (z.B. 0.12 = 12%)
+    """
+    # Kritischer Wert: kleinste k mit P(X >= k | p0) <= alpha
+    # Fuer p0=0: k_crit = 1 (1 oder mehr Treffer)
+    if p0 == 0:
+        k_crit = 1
+    else:
+        k_crit = stats.binom.isf(alpha, n, p0)
+
+    # MDE finden: kleinstes p1 sodass P(X >= k_crit | p1) >= power
+    # Binary search
+    lo, hi = p0, 1.0
+    for _ in range(100):
+        mid = (lo + hi) / 2
+        actual_power = 1 - stats.binom.cdf(k_crit - 1, n, mid)
+        if actual_power < power:
+            lo = mid
+        else:
+            hi = mid
+        if hi - lo < 1e-8:
+            break
+
+    return hi - p0
+
+
+def compute_wilson_ci(
+    k: int,
+    n: int,
+    confidence: float = 0.95,
+) -> tuple[float, float]:
+    """Berechnet Wilson-Konfidenzintervall fuer Proportion.
+
+    Args:
+        k: Anzahl Treffer (Successes)
+        n: Stichprobengroesse
+        confidence: Konfidenzniveau (Standard: 0.95)
+
+    Returns:
+        Tuple (lower, upper) als Proportionen
+    """
+    if n == 0:
+        return (0.0, 1.0)
+
+    z = stats.norm.ppf(1 - (1 - confidence) / 2)
+    p_hat = k / n
+
+    denom = 1 + z**2 / n
+    center = (p_hat + z**2 / (2 * n)) / denom
+    margin = z * math.sqrt(p_hat * (1 - p_hat) / n + z**2 / (4 * n**2)) / denom
+
+    lower = max(0.0, center - margin)
+    upper = min(1.0, center + margin)
+
+    # Floating-Point-Bereinigung: bei 0 Treffern exakt 0.0 zurueckgeben
+    if k == 0:
+        lower = 0.0
+    if k == n:
+        upper = 1.0
+
+    return (lower, upper)

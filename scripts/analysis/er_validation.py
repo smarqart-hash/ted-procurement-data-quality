@@ -79,6 +79,34 @@ def compute_precision_ci(
     }
 
 
+def compute_precision_with_labels(
+    classified_path: str,
+) -> dict:
+    """Berechnet Precision aus manuell klassifizierter CSV.
+
+    Erwartet CSV mit Spalte 'manual_label' (TP/FP/UNCLEAR).
+    UNCLEAR wird konservativ als FP gezaehlt.
+
+    Args:
+        classified_path: Pfad zur klassifizierten CSV
+
+    Returns:
+        dict mit precision, ci_lower, ci_upper, n, n_tp, n_fp, n_unclear
+    """
+    df = pd.read_csv(classified_path)
+
+    if "manual_label" not in df.columns:
+        raise ValueError("Spalte 'manual_label' fehlt in CSV")
+
+    # UNCLEAR konservativ als FP zaehlen
+    labels = [row == "TP" for row in df["manual_label"]]
+    n_unclear = int((df["manual_label"] == "UNCLEAR").sum())
+
+    result = compute_precision_ci(labels)
+    result["n_unclear"] = n_unclear
+    return result
+
+
 def run_threshold_sensitivity(
     names: list[str],
     thresholds: list[int] | None = None,

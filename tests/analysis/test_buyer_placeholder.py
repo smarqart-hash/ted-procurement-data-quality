@@ -220,3 +220,42 @@ class TestBuyerNuts2Clustering:
         # Bei gleichmaessiger Verteilung: kein signifikanter Unterschied
         if not np.isnan(result["p_value"]):
             assert result["p_value"] > 0.05, f"Faelschlich signifikant: p={result['p_value']}"
+
+
+class TestHHINormalizeByRate:
+    """Adversarial Fix: HHI normalize_by='rate' misst Raten-Konzentration."""
+
+    def test_normalize_by_rate_returns_hhi(self):
+        """normalize_by='rate' gibt hhi zurueck."""
+        df = _make_buyer_data(n=500, n_buyers=10, ph_concentrated=True)
+        rates = compute_buyer_placeholder_rates(df, min_contracts=1)
+        result = compute_placeholder_concentration(rates, normalize_by="rate")
+        assert "hhi" in result
+        assert result["hhi"] > 0
+
+    def test_normalize_by_both_returns_two_hhis(self):
+        """normalize_by='both' gibt hhi_absolute und hhi_rate zurueck."""
+        df = _make_buyer_data(n=500, n_buyers=10, ph_concentrated=True)
+        rates = compute_buyer_placeholder_rates(df, min_contracts=1)
+        result = compute_placeholder_concentration(rates, normalize_by="both")
+        assert "hhi_absolute" in result
+        assert "hhi_rate" in result
+        assert result["hhi_absolute"] > 0
+        assert result["hhi_rate"] > 0
+
+    def test_rate_hhi_differs_from_absolute(self):
+        """HHI nach Rate und nach absoluten Zahlen sind unterschiedlich."""
+        df = _make_buyer_data(n=500, n_buyers=10, ph_concentrated=True)
+        rates = compute_buyer_placeholder_rates(df, min_contracts=1)
+        result = compute_placeholder_concentration(rates, normalize_by="both")
+        # Bei konzentrierten Daten sollten die Werte sich unterscheiden
+        # (grosse Buyer haben mehr absolute PH, aber Rate kann aehnlich sein)
+        assert result["hhi_absolute"] != pytest.approx(result["hhi_rate"], abs=1e-6)
+
+    def test_backward_compatible_default(self):
+        """Default normalize_by='absolute' aendert nichts am bisherigen Verhalten."""
+        df = _make_buyer_data(n=500, n_buyers=10)
+        rates = compute_buyer_placeholder_rates(df, min_contracts=1)
+        result_default = compute_placeholder_concentration(rates)
+        result_explicit = compute_placeholder_concentration(rates, normalize_by="absolute")
+        assert result_default["hhi"] == pytest.approx(result_explicit["hhi"])

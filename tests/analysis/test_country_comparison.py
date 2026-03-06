@@ -8,6 +8,8 @@ from scripts.analysis.country_comparison import (
     compute_placeholder_rate,
     compute_placeholder_patterns,
     compare_countries,
+    compute_mde_proportion,
+    compute_wilson_ci,
 )
 
 
@@ -118,3 +120,82 @@ class TestCompareCountries:
         result = compare_countries(dfs, threshold=100)
         rates = result["placeholder_rate"].tolist()
         assert rates == sorted(rates, reverse=True)
+
+    def test_large_dataset(self):
+        """Vergleich mit grossen Datensaetzen (Vollpopulation-Simulation)."""
+        dfs = {
+            "DE": _make_country_data(10000, "DE", 0.165, seed=1),
+            "FR": _make_country_data(5000, "FR", 0.0, seed=2),
+            "IT": _make_country_data(5000, "IT", 0.0, seed=3),
+            "ES": _make_country_data(5000, "ES", 0.0, seed=4),
+        }
+        result = compare_countries(dfs, threshold=100)
+        assert len(result) == 4
+        # DE sollte hoechste Rate haben
+        assert result.iloc[0]["country"] == "DE"
+        # FR/IT/ES sollten 0% haben
+        non_de = result[result["country"] != "DE"]
+        assert (non_de["placeholder_rate"] == 0.0).all()
+
+
+class TestComputeMdeProportion:
+    """Minimal Detectable Effect fuer Proportions-Vergleich."""
+
+    def test_returns_float(self):
+        result = compute_mde_proportion(n=50)
+        assert isinstance(result, float)
+
+    def test_mde_positive(self):
+        result = compute_mde_proportion(n=50)
+        assert result > 0
+
+    def test_mde_decreases_with_n(self):
+        """Groesseres n -> kleineres MDE."""
+        mde_50 = compute_mde_proportion(n=50)
+        mde_500 = compute_mde_proportion(n=500)
+        mde_5000 = compute_mde_proportion(n=5000)
+        assert mde_50 > mde_500 > mde_5000
+
+    def test_mde_at_n50_plausible(self):
+        """Bei n=50, alpha=0.05, power=0.8, p0=0: MDE ~3% (1+ Treffer noetig)."""
+        mde = compute_mde_proportion(n=50, alpha=0.05, power=0.8)
+        # Bei p0=0: k_crit=1, 80% Power bei p1~3.2%
+        assert 0.01 < mde < 0.10
+
+    def test_mde_at_n5000_small(self):
+        """Bei n=5000: MDE sollte <3% sein."""
+        mde = compute_mde_proportion(n=5000, alpha=0.05, power=0.8)
+        assert mde < 0.03
+
+
+class TestComputeWilsonCi:
+    """Wilson-Konfidenzintervall fuer Proportionen."""
+
+    def test_returns_tuple(self):
+        lower, upper = compute_wilson_ci(k=0, n=50)
+        assert isinstance(lower, float)
+        assert isinstance(upper, float)
+
+    def test_zero_successes(self):
+        """0 Treffer bei n=50: CI beginnt bei 0."""
+        lower, upper = compute_wilson_ci(k=0, n=50)
+        assert lower == 0.0
+        assert 0.0 < upper < 0.10
+
+    def test_all_successes(self):
+        """Alle Treffer: CI endet bei 1."""
+        lower, upper = compute_wilson_ci(k=50, n=50)
+        assert upper == 1.0
+        assert lower > 0.90
+
+    def test_known_value(self):
+        """0 von 150 -> CI obere Grenze ~2.5% (wie im Paper)."""
+        lower, upper = compute_wilson_ci(k=0, n=150)
+        assert lower == 0.0
+        assert abs(upper - 0.025) < 0.005  # ~2.5% wie im Paper
+
+    def test_ci_contains_point_estimate(self):
+        """CI muss den Punktschaetzer enthalten."""
+        lower, upper = compute_wilson_ci(k=10, n=100)
+        point = 10 / 100
+        assert lower <= point <= upper

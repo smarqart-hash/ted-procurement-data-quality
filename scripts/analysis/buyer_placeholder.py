@@ -76,23 +76,32 @@ def compute_buyer_placeholder_rates(
     return result
 
 
-def compute_placeholder_concentration(buyer_rates: pd.DataFrame) -> dict:
+def compute_placeholder_concentration(
+    buyer_rates: pd.DataFrame,
+    normalize_by: str = "absolute",
+) -> dict:
     """Berechnet HHI der Platzhalter-Last und Top-20-Anteil.
 
     Misst, wie konzentriert die Platzhalter-Last auf wenige Buyer ist.
-    HHI = sum(Anteil_i^2), wobei Anteil_i = n_placeholder_i / sum(n_placeholder).
+
+    Zwei Modi (Adversarial Fix: "absolute" misst Buyer-Groesse, "rate" misst PH-Rate):
+    - "absolute": Anteil_i = n_placeholder_i / sum(n_placeholder)
+    - "rate": Anteil_i = ph_rate_i / sum(ph_rate)
+    - "both": Gibt beide HHI-Werte zurueck (hhi_absolute + hhi_rate)
 
     Args:
         buyer_rates: DataFrame aus compute_buyer_placeholder_rates()
+        normalize_by: "absolute", "rate" oder "both"
 
     Returns:
-        dict(hhi, top_20_share, n_buyers_total, n_buyers_with_ph)
+        dict(hhi, top_20_share, n_buyers_total, n_buyers_with_ph,
+             [hhi_absolute, hhi_rate bei normalize_by="both"])
     """
     total_ph = int(buyer_rates["n_placeholder"].sum())
     n_buyers_total = len(buyer_rates)
     n_buyers_with_ph = int((buyer_rates["n_placeholder"] > 0).sum())
 
-    if total_ph == 0:
+    if total_ph == 0 and normalize_by != "rate":
         return {
             "hhi": 0.0,
             "top_20_share": 0.0,
@@ -100,15 +109,48 @@ def compute_placeholder_concentration(buyer_rates: pd.DataFrame) -> dict:
             "n_buyers_with_ph": n_buyers_with_ph,
         }
 
-    # Anteile pro Buyer
-    shares = buyer_rates["n_placeholder"] / total_ph
+    # HHI nach Modus berechnen
+    if normalize_by == "absolute":
+        shares = buyer_rates["n_placeholder"] / total_ph
+        hhi = float((shares ** 2).sum())
+    elif normalize_by == "rate":
+        total_rate = buyer_rates["ph_rate"].sum()
+        if total_rate == 0:
+            hhi = 0.0
+        else:
+            shares = buyer_rates["ph_rate"] / total_rate
+            hhi = float((shares ** 2).sum())
+    elif normalize_by == "both":
+        # Absolute HHI
+        shares_abs = buyer_rates["n_placeholder"] / total_ph if total_ph > 0 else buyer_rates["n_placeholder"] * 0
+        hhi_absolute = float((shares_abs ** 2).sum())
 
-    # HHI
-    hhi = float((shares ** 2).sum())
+        # Rate HHI
+        total_rate = buyer_rates["ph_rate"].sum()
+        if total_rate == 0:
+            hhi_rate = 0.0
+        else:
+            shares_rate = buyer_rates["ph_rate"] / total_rate
+            hhi_rate = float((shares_rate ** 2).sum())
+
+        # Top-20 nach n_placeholder
+        top20 = buyer_rates.nlargest(20, "n_placeholder")
+        top_20_share = float(top20["n_placeholder"].sum() / total_ph) if total_ph > 0 else 0.0
+
+        return {
+            "hhi": hhi_absolute,  # Abwaertskompatibel
+            "hhi_absolute": hhi_absolute,
+            "hhi_rate": hhi_rate,
+            "top_20_share": top_20_share,
+            "n_buyers_total": n_buyers_total,
+            "n_buyers_with_ph": n_buyers_with_ph,
+        }
+    else:
+        raise ValueError(f"normalize_by muss 'absolute', 'rate' oder 'both' sein, nicht '{normalize_by}'")
 
     # Top-20 nach n_placeholder
     top20 = buyer_rates.nlargest(20, "n_placeholder")
-    top_20_share = float(top20["n_placeholder"].sum() / total_ph)
+    top_20_share = float(top20["n_placeholder"].sum() / total_ph) if total_ph > 0 else 0.0
 
     return {
         "hhi": hhi,

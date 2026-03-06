@@ -95,83 +95,114 @@ def extract_csv_from_zip(zip_path: Path) -> Path:
     return extract_path
 
 
-def process_zip(
+def extract_country_data(
     zip_path: Path,
+    country_codes: list[str],
+    cpv_prefix: str = "45",
     cpv_col: str = "CPV",
     country_col: str = "ISO_COUNTRY_CODE",
-) -> None:
-    """Entpackt CSV, filtert chunkweise und speichert als Parquet."""
-    # Schritt 1: CSV entpacken (ZIP-Stream ist zu gross fuer chunkweises Lesen)
+) -> dict[str, pd.DataFrame]:
+    """Extrahiert Daten fuer mehrere Laender aus TED-Bulk-CSV.
+
+    Args:
+        zip_path: Pfad zur TED-ZIP-Datei
+        country_codes: Liste von ISO-Laendercodes (z.B. ["FR", "IT", "ES"])
+        cpv_prefix: CPV-Praefix-Filter (Standard: "45")
+        cpv_col: Name der CPV-Spalte
+        country_col: Name der Laender-Spalte
+
+    Returns:
+        dict country_code -> DataFrame
+    """
     csv_path = extract_csv_from_zip(zip_path)
 
-    print(f"Filtere {csv_path.name} (CPV 45, DE, 2018-2023)...")
-    all_filtered: list[pd.DataFrame] = []
+    # Laendercodes normalisieren
+    codes_upper = [c.upper() for c in country_codes]
+    result: dict[str, list[pd.DataFrame]] = {c: [] for c in codes_upper}
     total_raw = 0
 
-    # Chunkweise von Disk lesen — YEAR-Spalte statt Datum-Parsing (schneller)
     for chunk in tqdm(
         pd.read_csv(csv_path, chunksize=50000, low_memory=False, encoding="utf-8"),
-        desc="Chunks",
+        desc=f"Extrahiere {', '.join(codes_upper)}",
     ):
         total_raw += len(chunk)
 
-        # CPV 45 filtern
-        if cpv_col not in chunk.columns:
-            print(f"  WARNUNG: Spalte '{cpv_col}' nicht gefunden!")
+        if cpv_col not in chunk.columns or country_col not in chunk.columns:
             continue
-        mask_cpv = chunk[cpv_col].astype(str).str.startswith("45")
 
-        # Land DE filtern
-        if country_col not in chunk.columns:
-            print(f"  WARNUNG: Spalte '{country_col}' nicht gefunden!")
-            continue
-        mask_country = (
-            chunk[country_col].astype(str).str.upper().isin(["DE", "DEU"])
-        )
+        mask_cpv = chunk[cpv_col].astype(str).str.startswith(cpv_prefix)
 
-        # Zeitraum 2018-2023 filtern (YEAR-Spalte ist schneller als Datum-Parsing)
         if "YEAR" in chunk.columns:
             mask_date = chunk["YEAR"].between(2018, 2023)
         else:
             mask_date = pd.Series(True, index=chunk.index)
 
-        filtered = chunk[mask_cpv & mask_country & mask_date]
-        if len(filtered) > 0:
-            all_filtered.append(filtered)
+        for code in codes_upper:
+            mask_country = chunk[country_col].astype(str).str.upper() == code
+            filtered = chunk[mask_cpv & mask_country & mask_date]
+            if len(filtered) > 0:
+                result[code].append(filtered)
 
-    if not all_filtered:
-        print("FEHLER: Keine Records nach Filterung gefunden!")
-        print("Pruefen Sie die Spaltennamen mit --explore")
-        sys.exit(1)
+    country_dfs = {}
+    for code in codes_upper:
+        if result[code]:
+            df = pd.concat(result[code], ignore_index=True)
+            country_dfs[code] = df
+            print(f"  {code}: {len(df):,} Records")
+        else:
+            country_dfs[code] = pd.DataFrame()
+            print(f"  {code}: 0 Records")
 
-    df = pd.concat(all_filtered, ignore_index=True)
-    print("\n=== Ergebnis ===")
     print(f"Rohdaten gesamt: {total_raw:,}")
-    print(f"Nach Filterung (CPV 45, DE, 2018-2023): {len(df):,}")
-    print(f"Filterrate: {len(df) / total_raw * 100:.2f}%")
+    return country_dfs
 
-    # Speichern
-    OUTPUT_FILE.parent.mkdir(parents=True, exist_ok=True)
-    df.to_parquet(OUTPUT_FILE, index=False)
-    print(f"\nGespeichert: {OUTPUT_FILE}")
 
-    # Checksums berechnen und speichern
+def process_zip(
+    zip_path: Path,
+    cpv_col: str = "CPV",
+    country_col: str = "ISO_COUNTRY_CODE",
+    country_codes: list[str] | None = None,
+) -> None:
+    """Entpackt CSV, filtert chunkweise und speichert als Parquet.
+
+    Args:
+        zip_path: Pfad zur ZIP-Datei
+        cpv_col: CPV-Spaltenname
+        country_col: Laender-Spaltenname
+        country_codes: Laendercodes (Standard: ["DE"])
+    """
+    if country_codes is None:
+        country_codes = ["DE"]
+
+    # Mehrere Laender extrahieren
+    country_dfs = extract_country_data(
+        zip_path, country_codes, cpv_prefix="45",
+        cpv_col=cpv_col, country_col=country_col,
+    )
+
+    for code, df in country_dfs.items():
+        if len(df) == 0:
+            print(f"WARNUNG: Keine Records fuer {code} gefunden!")
+            continue
+
+        # Output-Pfad: DE bleibt kompatibel zum bestehenden Pfad
+        if code == "DE":
+            output = OUTPUT_FILE
+        else:
+            output = RAW_DIR / f"ted_cpv45_{code.lower()}_2018_2023.parquet"
+
+        output.parent.mkdir(parents=True, exist_ok=True)
+        df.to_parquet(output, index=False)
+        print(f"\nGespeichert: {output} ({len(df):,} Records)")
+
+        # Checksums
+        parquet_hash = compute_sha256(output)
+        save_checksum(output, parquet_hash)
+        print(f"SHA-256: {parquet_hash}")
+
+    # ZIP-Checksum einmalig
     zip_hash = compute_sha256(zip_path)
     save_checksum(zip_path, zip_hash)
-    parquet_hash = compute_sha256(OUTPUT_FILE)
-    save_checksum(OUTPUT_FILE, parquet_hash)
-
-    print("\nSHA-256:")
-    print(f"  ZIP:     {zip_hash}")
-    print(f"  Parquet: {parquet_hash}")
-    print(f"Checksums gespeichert in {CHECKSUMS_FILE}")
-
-    # Uebersicht der Spalten im gefilterten Datensatz
-    print(f"\n=== Spalten im gefilterten Datensatz ({len(df.columns)}) ===")
-    for col in sorted(df.columns):
-        non_null = df[col].notna().sum()
-        null_pct = (1 - non_null / len(df)) * 100
-        print(f"  {col}: {non_null:,}/{len(df):,} non-null ({null_pct:.1f}% null)")
 
 
 if __name__ == "__main__":
@@ -188,11 +219,17 @@ if __name__ == "__main__":
         default="ISO_COUNTRY_CODE",
         help="Name der Laender-Spalte",
     )
+    parser.add_argument(
+        "--countries",
+        default="DE",
+        help="Komma-getrennte Laendercodes (z.B. DE,FR,IT,ES)",
+    )
     args = parser.parse_args()
 
     if args.explore:
         explore_zip(args.explore)
     elif args.process:
-        process_zip(args.process, args.cpv_col, args.country_col)
+        codes = [c.strip() for c in args.countries.split(",")]
+        process_zip(args.process, args.cpv_col, args.country_col, codes)
     else:
         parser.print_help()
