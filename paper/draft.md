@@ -4,7 +4,7 @@
 
 **Affiliation:** Independent Researcher, Munich, Germany
 
-**Corresponding Author:** Stefan Marquart ([email])
+**Corresponding Author:** Stefan Marquart (stefan.marquart@gmx.de)
 
 **Target Journal:** ACM Journal of Data and Information Quality (JDIQ)
 
