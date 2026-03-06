@@ -6,7 +6,7 @@
 
 **Corresponding Author:** Stefan Marquart (stefan.marquart@gmx.de)
 
-**Target Journal:** ACM Journal of Data and Information Quality (JDIQ)
+**Target Journal:** Data & Policy (Cambridge University Press)
 
 **Word Count Target:** 6,000–8,000 (excl. Appendix)
 
