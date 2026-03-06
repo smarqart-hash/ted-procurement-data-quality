@@ -1,0 +1,196 @@
+/* Akademisches Paper-Stylesheet fuer WeasyPrint */
+
+@page {
+    size: A4;
+    margin: 2.5cm 2.5cm 3cm 2.5cm;
+
+    @bottom-center {
+        content: counter(page);
+        font-family: "Times New Roman", serif;
+        font-size: 10pt;
+        color: #666;
+    }
+}
+
+body {
+    font-family: "Times New Roman", "DejaVu Serif", Georgia, serif;
+    font-size: 11pt;
+    line-height: 1.5;
+    color: #111;
+    text-align: justify;
+    hyphens: auto;
+}
+
+/* Titel */
+h1 {
+    font-size: 16pt;
+    text-align: center;
+    margin-top: 1cm;
+    margin-bottom: 0.3cm;
+    line-height: 1.3;
+}
+
+/* Abstract-Block */
+h2 {
+    font-size: 12pt;
+    margin-top: 1.2em;
+    margin-bottom: 0.4em;
+    border-bottom: none;
+    page-break-after: avoid;
+}
+
+h3 {
+    font-size: 11pt;
+    margin-top: 1em;
+    margin-bottom: 0.3em;
+    page-break-after: avoid;
+}
+
+h4 {
+    font-size: 11pt;
+    font-style: italic;
+    font-weight: normal;
+    margin-top: 0.8em;
+    margin-bottom: 0.2em;
+}
+
+/* Absaetze */
+p {
+    margin-top: 0;
+    margin-bottom: 0.6em;
+    text-indent: 0;
+}
+
+/* Keywords-Zeile */
+p strong:first-child {
+    font-weight: bold;
+}
+
+/* Tabellen */
+table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 1em 0;
+    font-size: 9.5pt;
+    page-break-inside: avoid;
+}
+
+thead {
+    background-color: #f5f5f5;
+}
+
+th, td {
+    border: 1px solid #ccc;
+    padding: 4pt 6pt;
+    text-align: left;
+    vertical-align: top;
+}
+
+th {
+    font-weight: bold;
+    font-size: 9pt;
+}
+
+/* Figures */
+figure.paper-figure {
+    text-align: center;
+    margin: 1.5em auto;
+    page-break-inside: avoid;
+    max-width: 100%;
+}
+
+figure.paper-figure img {
+    max-width: 100%;
+    height: auto;
+}
+
+figcaption {
+    font-size: 9.5pt;
+    color: #333;
+    margin-top: 0.5em;
+    text-align: center;
+    font-style: italic;
+}
+
+/* Horizontale Linien */
+hr {
+    border: none;
+    border-top: 0.5pt solid #ccc;
+    margin: 1.5em 0;
+}
+
+/* Code (fuer technische Abschnitte) */
+code {
+    font-family: "Courier New", monospace;
+    font-size: 9.5pt;
+    background: #f8f8f8;
+    padding: 1pt 3pt;
+}
+
+pre {
+    font-size: 9pt;
+    background: #f8f8f8;
+    padding: 8pt;
+    border: 0.5pt solid #ddd;
+    overflow-x: auto;
+    page-break-inside: avoid;
+}
+
+/* Blockquotes */
+blockquote {
+    border-left: 3pt solid #ccc;
+    margin-left: 0;
+    padding-left: 1em;
+    color: #444;
+    font-style: italic;
+}
+
+/* Listen */
+ul, ol {
+    margin-top: 0.3em;
+    margin-bottom: 0.6em;
+    padding-left: 2em;
+}
+
+li {
+    margin-bottom: 0.2em;
+}
+
+/* References */
+h2 + p, h2 + p ~ p {
+    text-indent: 0;
+}
+
+/* Appendix-Titel */
+h2:nth-of-type(n+8) {
+    font-size: 11pt;
+    margin-top: 1em;
+}
+
+/* Seitenumbruch vor grossen Sections */
+h2 {
+    page-break-before: auto;
+}
+
+/* Erster Titel kein Seitenumbruch */
+h1 + hr + h2,
+body > h2:first-of-type {
+    page-break-before: avoid;
+}
+
+/* Autoren-Block */
+p:nth-of-type(1),
+p:nth-of-type(2) {
+    text-align: center;
+    text-indent: 0;
+}
+
+/* Starke Hervorhebung in Abstract */
+strong {
+    font-weight: bold;
+}
+
+/* Emph */
+em {
+    font-style: italic;
+}

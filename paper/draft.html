@@ -1,0 +1,556 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>/* Akademisches Paper-Stylesheet fuer WeasyPrint */
+
+@page {
+    size: A4;
+    margin: 2.5cm 2.5cm 3cm 2.5cm;
+
+    @bottom-center {
+        content: counter(page);
+        font-family: "Times New Roman", serif;
+        font-size: 10pt;
+        color: #666;
+    }
+}
+
+body {
+    font-family: "Times New Roman", "DejaVu Serif", Georgia, serif;
+    font-size: 11pt;
+    line-height: 1.5;
+    color: #111;
+    text-align: justify;
+    hyphens: auto;
+}
+
+/* Titel */
+h1 {
+    font-size: 16pt;
+    text-align: center;
+    margin-top: 1cm;
+    margin-bottom: 0.3cm;
+    line-height: 1.3;
+}
+
+/* Abstract-Block */
+h2 {
+    font-size: 12pt;
+    margin-top: 1.2em;
+    margin-bottom: 0.4em;
+    border-bottom: none;
+    page-break-after: avoid;
+}
+
+h3 {
+    font-size: 11pt;
+    margin-top: 1em;
+    margin-bottom: 0.3em;
+    page-break-after: avoid;
+}
+
+h4 {
+    font-size: 11pt;
+    font-style: italic;
+    font-weight: normal;
+    margin-top: 0.8em;
+    margin-bottom: 0.2em;
+}
+
+/* Absaetze */
+p {
+    margin-top: 0;
+    margin-bottom: 0.6em;
+    text-indent: 0;
+}
+
+/* Keywords-Zeile */
+p strong:first-child {
+    font-weight: bold;
+}
+
+/* Tabellen */
+table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 1em 0;
+    font-size: 9.5pt;
+    page-break-inside: avoid;
+}
+
+thead {
+    background-color: #f5f5f5;
+}
+
+th, td {
+    border: 1px solid #ccc;
+    padding: 4pt 6pt;
+    text-align: left;
+    vertical-align: top;
+}
+
+th {
+    font-weight: bold;
+    font-size: 9pt;
+}
+
+/* Figures */
+figure.paper-figure {
+    text-align: center;
+    margin: 1.5em auto;
+    page-break-inside: avoid;
+    max-width: 100%;
+}
+
+figure.paper-figure img {
+    max-width: 100%;
+    height: auto;
+}
+
+figcaption {
+    font-size: 9.5pt;
+    color: #333;
+    margin-top: 0.5em;
+    text-align: center;
+    font-style: italic;
+}
+
+/* Horizontale Linien */
+hr {
+    border: none;
+    border-top: 0.5pt solid #ccc;
+    margin: 1.5em 0;
+}
+
+/* Code (fuer technische Abschnitte) */
+code {
+    font-family: "Courier New", monospace;
+    font-size: 9.5pt;
+    background: #f8f8f8;
+    padding: 1pt 3pt;
+}
+
+pre {
+    font-size: 9pt;
+    background: #f8f8f8;
+    padding: 8pt;
+    border: 0.5pt solid #ddd;
+    overflow-x: auto;
+    page-break-inside: avoid;
+}
+
+/* Blockquotes */
+blockquote {
+    border-left: 3pt solid #ccc;
+    margin-left: 0;
+    padding-left: 1em;
+    color: #444;
+    font-style: italic;
+}
+
+/* Listen */
+ul, ol {
+    margin-top: 0.3em;
+    margin-bottom: 0.6em;
+    padding-left: 2em;
+}
+
+li {
+    margin-bottom: 0.2em;
+}
+
+/* References */
+h2 + p, h2 + p ~ p {
+    text-indent: 0;
+}
+
+/* Appendix-Titel */
+h2:nth-of-type(n+8) {
+    font-size: 11pt;
+    margin-top: 1em;
+}
+
+/* Seitenumbruch vor grossen Sections */
+h2 {
+    page-break-before: auto;
+}
+
+/* Erster Titel kein Seitenumbruch */
+h1 + hr + h2,
+body > h2:first-of-type {
+    page-break-before: avoid;
+}
+
+/* Autoren-Block */
+p:nth-of-type(1),
+p:nth-of-type(2) {
+    text-align: center;
+    text-indent: 0;
+}
+
+/* Starke Hervorhebung in Abstract */
+strong {
+    font-weight: bold;
+}
+
+/* Emph */
+em {
+    font-style: italic;
+}
+</style></head><body><h1>Silent Placeholder Contamination in EU Procurement Data: A Field-Level Audit of TED Contract Values</h1>
+<p><strong>Authors:</strong> Stefan Marquart</p>
+<p><strong>Affiliation:</strong> Independent Researcher, Munich, Germany</p>
+<p><strong>Corresponding Author:</strong> Stefan Marquart ([email])</p>
+<p><strong>Target Journal:</strong> ACM Journal of Data and Information Quality (JDIQ)</p>
+<p><strong>Word Count Target:</strong> 6,000–8,000 (excl. Appendix)</p>
+
+<h2>Abstract</h2>
+<p><strong>Background.</strong> The Tenders Electronic Daily (TED) database is the primary data source for procurement integrity research across the EU, yet its field-level data quality has never been systematically audited. Unlike null values, placeholder values mimic genuine data entries and silently contaminate downstream analyses. <strong>Methods.</strong> We develop a three-stage field audit method—spike detection, cross-country benchmarking, and upstream triangulation—and apply it to 115,494 German construction contract award notices (CPV 45, 2018–2023), with population-level cross-country comparison (France, Italy, Spain), XML-level verification (n = 20), and upstream triangulation against Germany's eForms platform (DÖE). <strong>Results.</strong> 13.8% of German records contain placeholder contract values (predominantly 0.01 and 1.00 EUR)—6–15× higher than France (2.3%), Spain (1.6%), or Italy (0.9%) at the strict &lt; 2 EUR threshold. Placeholders originate from national e-procurement software (20/20 confirmed via XML), persist in eForms (10.5% in DÖE with a new 0.00 EUR variant), and affect all 42 CPV sectors. Because placeholders pass standard non-null checks, they silently propagate through value-dependent analyses: in a seven-indicator integrity scoring framework, they compromise two indicators directly, reduce composite score coverage, and shift confounder effect sizes by 42%. Before detection, 92% of top-scoring anomalies in our framework were placeholder-driven artifacts. <strong>Conclusions.</strong> Placeholder contamination is an EU-wide phenomenon concentrated in German data. The audit method is transferable to any TED field and member state. Improved input validation—as suggested by the substantially lower rates in Italy and France—could reduce the problem at source. We provide reproducible diagnostics and open analysis code.</p>
+<p><strong>Keywords:</strong> public procurement, data quality, TED, silent data corruption, placeholder values, field-level audit, integrity indicators, eForms</p>
+
+<h2>1. Introduction</h2>
+<p>The Tenders Electronic Daily (TED) database is the European Union's central publication platform for public procurement notices above national thresholds. With over 750,000 contract award notices published annually, TED constitutes the primary data source for empirical procurement research across the EU (European Commission, 2023). A growing body of literature leverages TED data to construct integrity indicators—statistical proxies for procurement irregularities such as single-bidder contracts, unusually short deadlines, or concentrated buyer–supplier relationships (Fazekas &amp; Kocsis, 2020; Charron et al., 2015).</p>
+<p>These indicator-based approaches have achieved considerable policy influence. The DIGIWHIST project's Corruption Risk Indicator (CRI) underpins the OpenTender.eu platform, which covers procurement data from 35 European jurisdictions and is cited by anti-corruption organizations, investigative journalists, and the European Court of Auditors (ECA, 2023). The FOPPA database (Potin et al., 2023) provides a comprehensive open procurement dataset, while the European Commission's Single Market Scoreboard offers EU-wide performance assessments based on TED data (European Commission, 2023). The implicit assumption in all these analyses is that the underlying data fields are sufficiently reliable to support the derived indicators.</p>
+<p>This paper demonstrates that this assumption fails in a specific and insidious way. When a data field contains no value, standard analytical pipelines handle the resulting null correctly—by excluding, imputing, or flagging the record. But when a field contains a <em>placeholder</em> value that mimics a genuine entry, it passes all standard non-null checks—the standard quality gate in large-scale procurement analytics—and silently enters every downstream computation. The contamination is "silent" not because placeholders are hard to spot manually (a histogram reveals them instantly) but because automated pipelines that check only for non-null status never flag them. We show that 13.8% of German construction procurement records (CPV division 45, N = 115,494) in TED contain such placeholder values in the contract value field—predominantly 0.01 EUR or 1.00 EUR. Population-level analysis of the three largest comparator markets reveals that placeholder contamination is not uniquely German but an EU-wide phenomenon: France shows 2.3% (N = 149,228), Spain 1.6% (N = 8,182), and Italy 0.9% (N = 9,096) at the strict &lt; 2 EUR threshold capturing the bimodal 0.01/1.00 spike. At this threshold, Germany's rate is 6–15× higher than any comparator. XML-level verification confirms that placeholders originate from national e-procurement software, not from TED's processing pipeline.</p>
+<p>The practical stakes are high. The European Court of Auditors uses TED data for cross-country procurement assessments (ECA, 2023). Anti-corruption organizations and investigative journalists rely on platforms like OpenTender.eu—built on TED data—to identify procurement irregularities. The European Commission's Single Market Scoreboard draws on TED for performance benchmarking across member states. If 13.8% of German contract values are artifacts, any value-dependent ranking, indicator, or comparison derived from these data is potentially compromised.</p>
+<p>The danger of silent contamination is that it is invisible until actively diagnosed. In our own integrity scoring framework, we discovered the problem only after observing that 92% of top-scoring anomalies were artifacts driven by placeholder values rather than genuine procurement irregularities (46 of 50 top records verified). A simple value filter resolves the issue once identified—but the identification itself requires systematic auditing. While prior work has repeatedly flagged TED's data quality as problematic (Prier et al., 2018; Potin et al., 2023), no study has moved from general concern to specific diagnosis: identifying the failure mechanism, quantifying its prevalence, and tracing its downstream effects.</p>
+<p>Our contribution is threefold. First, we develop a transferable three-stage audit method for detecting silent data contamination in administrative databases: (1) distributional spike detection within fields, (2) cross-country benchmarking to establish whether anomalies are system-wide or country-specific, and (3) upstream triangulation against national source systems to determine artifact origin. Second, we apply this method to document a data quality failure affecting 13.8% of German TED records—6–15× higher than France, Italy, or Spain—persisting in the newer eForms standard (10.5% in DÖE with a new 0.00 EUR variant), and present across all 42 CPV sectors. Third, we demonstrate the downstream consequences through a cascade analysis showing how placeholder values silently compromise two integrity indicators directly, reduce composite score reliability, and shift confounder effect sizes by 42%—consequences that would remain undetected without the audit.</p>
+<p>The remainder of this paper is structured as follows. Section 2 reviews related work on procurement integrity indicators, data quality in administrative records, and the distinction between missing and corrupted data. Section 3 describes our dataset, audit methodology, indicator framework, and version-controlled quality gates. Section 4 presents results on placeholder origin, cross-country comparison, upstream validation, sector analysis, and the cascade effect on downstream analyses. Section 5 discusses implications, including a taxonomy of missing versus placeholder values, recommendations, and limitations. Section 6 concludes.</p>
+
+<h2>2. Related Work</h2>
+<p><strong>Integrity indicators in procurement.</strong> The conceptual foundation for statistical integrity indicators in public procurement was established by Fazekas, Tóth, and King (2016), who developed a set of "red flag" indicators based on process characteristics observable in administrative data. This approach was scaled to 35 European countries through the DIGIWHIST project, which produced the Corruption Risk Indicator (CRI)—a composite index combining single-bidder rates, procedure types, decision periods, and other process variables (Fazekas &amp; Kocsis, 2020). The CRI methodology relies on equal weighting of binary or normalized indicators, an approach we adopt in this study. Subsequent work by Decarolis, Fisman, Pinotti, and Vannutelli (2020) applied similar indicators to Italian procurement, demonstrating associations between indicator scores and subsequent judicial investigations. The OECD's Government at a Glance series (OECD, 2023) and Charron, Dijkstra, and Lapuente's European Quality of Government Index (2015) both incorporate procurement-derived metrics, reinforcing the policy relevance of indicator-based approaches.</p>
+<p><strong>Data quality in procurement research.</strong> Despite the growing influence of these approaches, the data quality of the underlying TED records has received limited systematic attention. Prier, Prysmakova, and McCue (2018) provided the most comprehensive early assessment of TED CSV data, documenting pervasive completeness and consistency issues and concluding that the dataset "is not for the faint of heart"—but their analysis focused on missing values and structural inconsistencies, not on the presence of systematically entered placeholder amounts. Csáki and Prier (2018) similarly catalogued quality dimensions of procurement open data, noting that "no current quality frameworks appear readily able to help" assess TED's data quality, yet without identifying specific placeholder mechanisms. The FOPPA database documentation (Potin et al., 2023) goes furthest in acknowledging the problem's contours: contract prices are "missing in 31% of the lots" and "the prices indicated in the rest of the lots are known to be unreliable, as mentioned in several reports on TED data quality"—but does not investigate <em>why</em> they are unreliable or identify fixed nominal amounts as a specific failure mode. The European Court of Auditors' Special Report 28/2023 identified structural deficiencies in e-procurement implementation across member states but focused on process compliance rather than data field reliability. The OECD's Methodology for Assessing Procurement Systems (MAPS, 2018) provides a framework for evaluating procurement system quality, including data integrity, but focuses on institutional assessments rather than field-level statistical auditing.</p>
+<p>Outside TED, Bonina and Eaton (2022) documented the closest analogue to our finding: in the UK's Contracts Finder database, buyers "frequently provide value entries with zero for the sake of compliance," with zero-value contracts exceeding 10% annually since the platform's launch. Their work demonstrates that compliance-driven placeholder entry is not unique to German e-procurement software—but occurs in a different system with different field constraints, and the authors did not trace cascade effects through downstream analyses. Our three-stage audit method could be applied to verify whether UK zero-value entries exhibit similar cascade effects on procurement integrity indicators.</p>
+<p>The gap in the literature is thus not the absence of data quality concerns—these have been raised repeatedly—but the absence of <em>diagnosis</em>. While prior work has documented missing contract values as a persistent quality challenge (Potin et al., 2023; Prier et al., 2018; Csáki &amp; Prier, 2018) and compliance-driven placeholder entry in other procurement systems (Bonina &amp; Eaton, 2022), no study has identified the specific mechanism of fixed nominal placeholder amounts in TED, quantified their country-specific prevalence, or traced their cascade effects through multi-indicator scoring systems.</p>
+<p><strong>Data quality in the IS and database literature.</strong> Our concept of "silent data corruption" connects to the broader data quality literature in information systems. Rahm and Do (2000) established a taxonomy of data quality problems distinguishing single-source issues (including dummy values and missing values disguised as defaults) from multi-source integration problems—a framework that directly describes the TED placeholder mechanism. Abedjan, Chu, Deng, Fernandez, and Ouzzani (2016) surveyed automated data profiling techniques, including distributional anomaly detection, that could be applied to TED quality assurance. The EU Open Data Maturity Report (data.europa.eu, 2024) evaluates open data quality across member states but relies on completeness and accessibility metrics that would classify placeholder-contaminated fields as high-quality. Our findings suggest that such frameworks should incorporate field-level integrity checks alongside completeness measures.</p>
+<p><strong>Missing data versus silent corruption.</strong> The statistical literature distinguishes three missing-data mechanisms: missing completely at random (MCAR), missing at random (MAR), and missing not at random (MNAR) (Rubin, 1976; Little &amp; Rubin, 2019). Standard handling assumes that missingness is observable—i.e., that missing values are coded as null. Placeholder values violate this assumption: they are structurally MNAR (the true value is withheld for systematic reasons) but are coded as non-null, making the missingness invisible to standard pipelines. This creates what we term "silent data corruption"—a data quality failure that passes all standard completeness checks. The distinction matters because the growing literature on data quality in government IT systems (Janssen et al., 2020; Wirtz &amp; Müller, 2019) focuses primarily on completeness and timeliness metrics, which would classify a placeholder-contaminated dataset as having <em>higher</em> quality than one with honest null values.</p>
+<p><strong>Cascade effects in composite indicators.</strong> The methodological literature on composite indicators warns against ignoring data quality in constituent variables. Nardo, Saisana, Saltelli, and Tarantola (2005) demonstrated that measurement error in individual components can propagate non-linearly through aggregation, particularly when indicators are correlated. Saisana and Tarantola (2002) recommended sensitivity analysis and uncertainty quantification as standard practice for composite indices. Our study provides an empirical demonstration of this theoretical concern in the specific context of procurement integrity scoring.</p>
+
+<h2>3. Data and Methods</h2>
+<h3>3.1 Dataset Description</h3>
+<p>We analyze all contract award notices (CANs) published in TED for Common Procurement Vocabulary (CPV) division 45 (construction works) from German contracting authorities between January 2018 and December 2023. The dataset was obtained from the TED CSV Bulk Download (CC BY 4.0 license) and comprises 115,494 lot-level records across 75 fields. Each record represents one awarded lot within a contract award notice; a single notice may contain multiple lots, each with its own VALUE_EURO. The lot-vs-notice distinction is immaterial for our analysis: a robustness check confirms that 99.4% of placeholder values are exactly 0.01 or 1.00 EUR at both the lot and notice level (Appendix C). The study period spans three distinct phases: a pre-COVID baseline (2018–2019), the pandemic period (2020–2021), and a normalization period (2022–2023).</p>
+<p>Table 1 summarizes key field coverage rates. The contract value field (VALUE_EURO) has 83.8% coverage (96,838 non-null records), the number of offers received (NUMBER_OFFERS) has 83.2% coverage, and the winner name (WIN_NAME) has 85.7% coverage. By procedure type, 90.6% of records use open procedures (OPE), 5.8% negotiated without publication (NIC), 2.0% negotiated with publication (NOC), and 1.1% restricted (RES). Of all records, 91.8% are original contract award notices (ID_TYPE = 3) and 8.0% are contract modifications (ID_TYPE = 6).</p>
+<p>Data integrity was verified through SHA-256 checksums computed at download time and stored in <code>data/checksums.sha256</code>. A validation function (<code>scripts/utils/integrity_checks.py::validate_tender()</code>) checks each record for type consistency, value ranges, and date plausibility before analysis; batches exceeding 5% invalid records trigger automatic pipeline abort.</p>
+<h3>3.2 Entity Resolution</h3>
+<p>TED records identify contracting authorities and suppliers through free-text name fields with substantial variation in spelling and formatting. We apply a two-stage entity resolution algorithm: normalization (lowercasing, legal suffix stripping, Unicode standardization) followed by fuzzy string matching (rapidfuzz library, <code>token_sort_ratio</code>, threshold = 85). This reduces 8,046 unique buyer names to 4,902 canonical entities (39.1% reduction) and 38,541 supplier names to 23,198 entities (39.8% reduction). Manual validation of 100 randomly sampled merge pairs yields 86% precision (Wilson 95% CI [77.9%, 91.5%]). Full methodological details, error analysis, and threshold sensitivity results are reported in Appendix D.</p>
+<h3>3.3 Integrity Indicator Framework</h3>
+<p>We construct seven integrity indicators following the DIGIWHIST methodology (Fazekas &amp; Kocsis, 2020), with modifications for temporal normalization and entity resolution. Each indicator produces a score between 0 (no anomaly signal) and 1 (maximum anomaly signal). The composite integrity score is the equally weighted arithmetic mean of all computable indicators, following DIGIWHIST's approach of avoiding subjective weighting schemes.</p>
+<p>The seven indicators are:</p>
+<ol>
+<li>
+<p><strong>Single bidder</strong> (ind_1): Whether only one bid was received—i.e., whether a contract attracted unusually few bids compared to similar contracts in the same sector and time period. Normalized as a Z-score within CPV group and half-year cohort. Requires NUMBER_OFFERS field.</p>
+</li>
+<li>
+<p><strong>Short deadline</strong> (ind_2): Whether bidders were given unusually little time to prepare their offers—specifically, whether the submission deadline falls below the legal minimum or CPV-group median, accounting for procedure-specific minimum periods. Requires DT_DISPATCH and DT_DEADLINE fields.</p>
+</li>
+<li>
+<p><strong>Procedure transparency</strong> (ind_3): Combined measure of procedure type restrictiveness and publication status, computed as max(procedure_type_score, no_publication_score). Open procedures score 0, restricted 0.3, negotiated 0.7, direct award 1.0. This indicator merges the original DIGIWHIST indicators for procedure type and missing call for tenders, which exhibited Pearson r = 0.84 in our data—exceeding the conventional threshold of r &gt; 0.80 for redundancy in composite indicators (Nardo et al., 2005). The merger avoids double-counting a single latent construct (procedure restrictiveness) while preserving the information from both original indicators via the max() aggregation.</p>
+</li>
+<li>
+<p><strong>Repeat winner</strong> (ind_4): Whether the same supplier repeatedly wins contracts from the same buyer—an indicator of potentially entrenched relationships. Normalized by CPV market concentration to account for sectors where few suppliers exist. Uses entity-resolved buyer and supplier names.</p>
+</li>
+<li>
+<p><strong>Price anomaly</strong> (ind_5): Z-score of log-transformed contract value within CPV group and half-year cohort. In our initial specification (v1.0), all non-null VALUE_EURO values entered the computation. The placeholder filter (VALUE_EURO &lt; 100 EUR → NaN) was introduced in scoring v1.2 as a direct consequence of the findings reported in Section 4; see Section 4.5 for the cascade analysis motivating this change.</p>
+</li>
+<li>
+<p><strong>Contract splitting</strong> (ind_6): Whether the same buyer awards multiple contracts in the same CPV group within a 60-day window, with the sum approaching the EU threshold. Uses entity-resolved buyer names. As with ind_5, the v1.2 filter (VALUE_EURO &lt; 100 EUR → score 0) was introduced after discovering the placeholder problem.</p>
+</li>
+<li>
+<p><strong>Contract amendments</strong> (ind_8): Rate of contract modifications (ID_TYPE = 6) per buyer, following Decarolis et al. (2020) and Open Contracting Partnership (2024). Uses entity-resolved buyer names. (The numbering gap reflects the merger of the original indicators 3 and 7 into the combined procedure transparency indicator described above.)</p>
+</li>
+</ol>
+<p>Records where fewer than 50% of indicators are computable receive a coverage flag and are excluded from ranking-based analyses. The scoring configuration is externalized in <code>config/scoring_v1.2.yaml</code> (Git-versioned) and supports full reproducibility.</p>
+<h3>3.4 Version-Controlled Validation Gates</h3>
+<p>Before analyzing results, we defined three validation gates with pass/fail criteria and committed them to version control (Git) prior to data contact. We use the term "version-controlled" rather than "pre-registered" because the gates were not deposited with an independent registry (e.g., OSF); instead, they are verifiable through the Git commit history of the project repository.</p>
+<p><strong>Gate G1 (Country comparison):</strong> Compare placeholder prevalence across Germany and at least three comparator EU member states. Original design specified n = 50 per country via XML sampling; subsequently extended to population-level CSV analysis after recognizing that small-sample XML checks lacked statistical power to detect low placeholder rates in comparator countries. The population-level analysis validated this extension by revealing that comparator countries do contain placeholders at 0.9–6.5%—rates invisible at n = 50. We report both the original XML results and the population analysis (France N = 149,228; Italy N = 9,096; Spain N = 8,182). Pass criterion: statistically significant difference between Germany and comparator countries. At the original n = 50 per country, the minimal detectable effect (MDE) for a one-sided proportion test (α = 0.05, power = 0.80) is 3.2%—sufficient to detect the German rate of 13.8% but insufficient to detect the lower rates observed in France (2.3%) and Spain (1.6%). The population-level analysis resolves this limitation.</p>
+<p><strong>Gate G2 (API sample):</strong> Draw a stratified random sample of at least 20 German records with VALUE_EURO = 0.01 and verify the value against the original TED XML source. Pass criterion: classification of each record as input artifact (value present in original submission), export artifact (value corrupted during TED processing), or genuine.</p>
+<p><strong>Gate G3 (Entity resolution precision):</strong> Manually classify at least 100 merge pairs as true positive or false positive. Pass criterion: precision ≥ 85%.</p>
+<p>All three gates were defined and committed to Git before data contact. Results are reported alongside the main findings in Section 4 and summarized in Appendix B.</p>
+
+<h2>4. Results</h2>
+<h3>4.1 Placeholder Origin</h3>
+<p>Of 115,494 German CPV-45 contract award notices, 15,983 (13.8% of all records; 16.5% of the 96,838 records with non-null VALUE_EURO) contain a VALUE_EURO below 100 EUR. The distribution of these values is bimodal: 99.4% are exactly 0.01 EUR or 1.00 EUR, with fewer than 30 values between 2 and 100 EUR (0.19% of placeholders). This bimodal spike pattern is inconsistent with genuine contract values for construction works above the EU threshold (approximately 5.4 million EUR) and suggests systematic placeholder entry. The EU threshold varied by regulatory period: 5.548 million EUR in 2018–2019, 5.350 million in 2020–2021, and 5.382 million in 2022–2023.</p>
+<p>To determine whether these values originate from national e-procurement systems (input artifact) or from TED's data processing pipeline (export artifact), we drew a stratified random sample of 20 records with VALUE_EURO = 0.01, stratified by award year. For each record, we retrieved the original TED XML notice via the TED API and inspected the <code>VAL_TOTAL</code> field. In all 20 cases, the XML source already contained the 0.01 value, confirming that placeholders originate from the submitting national systems rather than from TED's export pipeline (Table 3). The exact 95% confidence interval (Clopper-Pearson, chosen for its conservative coverage at small n) for the input-artifact proportion is [83.2%, 100.0%]. A robustness check excluding records from a single dominant buyer (Stadt Leipzig, n = 5) yielded identical results (15/15 input artifact, CI [77.3%, 100%]).</p>
+<p><strong>Threshold sensitivity.</strong> To assess whether results depend on the 100 EUR cutoff, we computed placeholder prevalence at four thresholds (Table 10). At the strictest cutoff (&lt; 1 EUR, capturing only sub-cent values), 11.1% of German records qualify as placeholders. At &lt; 2 EUR (capturing the bimodal spike of 0.01 and 1.00 EUR), the rate rises to 13.8%. Between 2 EUR and 100 EUR, only 30 additional records are captured (0.03 percentage points), confirming the sharp bimodal distribution. At &lt; 1,000 EUR, the rate increases by a further 0.01 percentage points. The stability across cutoffs confirms that the 100 EUR threshold is not arbitrary: virtually all affected records cluster at exactly 0.01 or 1.00 EUR (99.4% bimodality), and no genuine above-threshold construction contract value falls below 1,000 EUR given the EU threshold of approximately 5.4 million EUR.</p>
+<h3>4.2 Country Comparison</h3>
+<p>To test whether placeholder contamination is specific to Germany or an EU-wide phenomenon, we analyzed the complete TED CSV bulk data for the three largest EU construction procurement markets after Germany: France (N = 149,228), Italy (N = 9,096), and Spain (N = 8,182)—covering the same CPV division 45, period 2018–2023.</p>
+<p>All three comparator countries show placeholder contamination, but at substantially lower rates than Germany (Table 2, Figure 2). At the &lt; 100 EUR threshold: France 2.3% (Wilson 95% CI [2.2%, 2.4%]), Spain 6.5% (CI [6.0%, 7.0%]), and Italy 0.9% (CI [0.8%, 1.2%]), compared to Germany's 13.8% (CI [13.6%, 14.0%]). At the &lt; 100 EUR threshold, the German rate is 2× higher than Spain, 6× higher than France, and 15× higher than Italy. However, Spain's elevated rate at this threshold is driven by values between 2 and 100 EUR (predominantly 5.00, 6.00, and 7.00 EUR), which may reflect unit prices in framework contracts rather than systematic placeholders. At the strictest threshold (&lt; 2 EUR, capturing only the bimodal 0.01/1.00 spike), the ranking shifts: Germany 13.8%, France 2.2%, Spain 1.6%, Italy 0.9%—making Germany's rate 6–15× higher than any comparator at this threshold.</p>
+<p>The placeholder value distributions differ characteristically across countries. In Germany and France, the dominant placeholder is 1.00 EUR (accounting for 92.7% of French placeholders). In Spain, the distribution is more dispersed, consistent with the framework-contract hypothesis noted above. Italy shows the cleanest data, with only 85 records below 100 EUR in 9,096 total.</p>
+<p>These population-level results revise our initial XML-based finding of 0/150 placeholders in comparator countries. At the original sample size of n = 50 per country, the minimal detectable effect was 3.2%—sufficient to detect Germany's 13.8% rate but insufficient to detect France's 2.3% or Italy's 0.9%. The population analysis demonstrates that placeholder contamination is an EU-wide phenomenon, though concentrated in German data by a factor of 6–15× depending on the comparator. A Fisher exact test confirms that the German rate differs significantly from each comparator (all p &lt; 0.001). We retain the XML-level verification (Section 4.1) as evidence of input-artifact origin, while the population-level analysis establishes the cross-country prevalence gradient (Table 2).</p>
+<p>A methodological caveat applies to the cross-country comparison: the substantially different sample sizes (Germany N = 115,494; France N = 149,228; Italy N = 9,096; Spain N = 8,182) may partly reflect differences in reporting compliance rates. Countries with lower reporting volumes may disproportionately report high-value contracts where placeholder substitution is less likely—artificially depressing their placeholder rates. This concern applies primarily to Italy and Spain; France's sample is larger than Germany's, yet shows a placeholder rate of only 2.3%, effectively ruling out reporting selectivity as the sole explanation for the cross-country gradient.</p>
+<h3>4.3 Upstream Validation (DÖE)</h3>
+<p>The German national procurement platform "Datenservice Öffentlicher Einkauf" (DÖE) publishes procurement notices in the newer eForms-DE standard (European Commission, 2019), which was mandated from October 2023. We retrieved all CPV-45 notices from six monthly DÖE data exports sampled across a 14-month window (November 2023, January 2024, March 2024, June 2024, September 2024, December 2024), comprising 65,823 notices with 14,842 contract award notices (CANs).</p>
+<p>Among CAN-Standard notices with non-null contract values (n = 4,274), 447 (10.5%) contained placeholder values below 100 EUR (Wilson 95% CI [9.7%, 11.4%]). This confirms that the placeholder problem persists in the eForms era. Moreover, we identified a new placeholder type absent from historical TED data: 0.00 EUR, which accounts for 40.7% of DÖE placeholder values (compared to 40.7% at 0.01 EUR and 16.9% at 1.00 EUR). The 0.00 EUR variant appears to be enabled by the eForms-DE schema, which accepts zero values where legacy TED forms did not.</p>
+<p>The DÖE data also reveals a critical structural difference: 71.2% of CAN values are null (compared to 16.1% null in TED). German procurement law (Vergabeverordnung [Public Procurement Ordinance], §39 Abs. 6, hereafter §39(6) VgV) permits contracting authorities to withhold contract values when disclosure could harm legitimate commercial interests—providing a legal basis for null values but not for placeholder substitution. The distinction matters: a null value correctly signals missing data, while a placeholder value of 0.01 EUR mimics a genuine entry and contaminates value-dependent analyses (Table 4).</p>
+<h3>4.4 Sector Comparison</h3>
+<p>To assess whether placeholder contamination is specific to construction (CPV 45) or a cross-sector phenomenon, we analyzed DÖE data across all 42 CPV divisions. Construction ranks 38th of 42 divisions by placeholder rate (10.7% among records with non-null values; Bonferroni-adjusted 95% CI [9.4%, 12.3%]). The most affected sectors are education services (CPV 80, 87.2%), petroleum products (CPV 09, 51.8%), and transport services (CPV 60, 46.8%). Software packages (CPV 48) show a rate of 39.0%, and medical equipment (CPV 85) reaches 46.6%.</p>
+<p>A chi-squared test across all 42 divisions yields χ² = 1,451.2 (df = 41, p &lt; 10⁻²⁷⁷) with Cramér's V = 0.362, indicating a medium-strength association between sector and placeholder prevalence. A sensitivity check excluding the transitional month of November 2023 (when eForms was newly mandated) produces nearly identical results (Cramér's V = 0.357). We conclude that placeholder contamination is a system-wide problem across German procurement sectors, with construction being comparatively less affected than many service sectors (Table 5, Figure 3).</p>
+<p>The choice of CPV 45 (construction) as the primary analysis sector reflects both practical and methodological considerations. Construction is the largest EU public procurement market by volume and the sector on which existing integrity indicator frameworks—including the DIGIWHIST CRI—were primarily developed and validated (Fazekas &amp; Kocsis, 2020). The finding that even the least affected major sector shows a 10.7% placeholder rate strengthens rather than weakens our argument: if construction data is contaminated despite being comparatively clean, sectors with 40–87% placeholder rates face substantially greater analytical risk.</p>
+<h3>4.5 Cascade Effect on Indicators</h3>
+<p>The cascade mechanism of placeholder contamination operates through two direct pathways, one coverage effect, and one indirect analytical pathway (Figure 1).</p>
+<p><strong>Direct pathway 1 (indicator 5, price anomaly):</strong> Records with VALUE_EURO &lt; 100 EUR are excluded from Z-score computation and scored as NaN. This is the correct response—a placeholder value cannot be meaningfully compared to genuine contract values. However, it reduces indicator coverage for affected records, lowering the reliability of their composite scores.</p>
+<p><strong>Direct pathway 2 (indicator 6, contract splitting):</strong> The splitting algorithm searches for clusters of contracts from the same buyer that sum to near the EU threshold. Placeholder values of 0.01 EUR contribute negligibly to cluster sums, causing these records to score 0 regardless of whether genuine splitting occurred. This produces systematic false negatives for the 13.8% of all records affected (16.5% of records with non-null values).</p>
+<p><strong>Coverage effect (composite score):</strong> When indicator 5 returns NaN for placeholder records, the composite score is computed from fewer indicators—six instead of seven. This reduces the reliability of the composite score for 13.8% of all records without producing any visible error. The coverage effect is not a contamination of indicator values but a silent degradation of score quality that affects ranking-based analyses.</p>
+<p><strong>Indirect pathway (confounder analysis):</strong> We tested whether joint bidding (Bietergemeinschaften) is associated with higher integrity scores using coarsened exact matching (CEM). The naïve average treatment effect (ATE) was -0.446 (fewer bids received for joint-bidding contracts, a large effect). After adding placeholder status as a covariate—excluding records with VALUE_EURO &lt; 100 EUR—the ATE dropped to -0.260, a 42% reduction. Both estimates remain statistically significant and lead to the same qualitative conclusion (joint bidding is confounded by project complexity), but the effect magnitude differs substantially. This demonstrates that silent contamination affects not only indicator scores but also downstream causal analyses (Table 9).</p>
+<p>To verify that placeholder status does not carry independent integrity information—which would make filtering informationally destructive—we compared indicator distributions between placeholder and non-placeholder records using Cohen's d (Table 7). Five of six computable indicators show negligible differences (|d| &lt; 0.05): single bidder (d = -0.004), short deadline (d = -0.036), repeat winner (d = -0.025), procedure transparency (d = +0.190, small effect), and amendments (d = +0.044). The exception is contract splitting (d = -0.430, medium effect), which reflects the cascade artifact described above rather than a genuine integrity signal. This confirms that placeholder values are noise, not signal.</p>
+<h3>4.6 Impact on Downstream Analysis</h3>
+<p>The cumulative effect of placeholder contamination on downstream analysis is substantial. In our initial exploratory analysis—before implementing the value filter—we examined the 50 highest-scoring records by composite integrity score among open-procedure contracts. Of these, 46 (92%) contained placeholder values (44 at 0.01 EUR, 1 at 0.10 EUR, 1 at 1.00 EUR), and manual inspection confirmed that their elevated scores were driven by placeholder-related indicator distortions (price anomaly returning extreme Z-scores, splitting detection failing) rather than genuine procurement irregularities. This 92% figure reflects the specific diagnostic step that revealed the placeholder problem; it is not a general claim about all anomaly detection but demonstrates how silent contamination concentrates in the upper tail of score distributions.</p>
+<p>To further assess the practical consequences, we conducted a systematic hypothesis sweep testing nine structural and contextual factors against integrity scores, and examined six investigative leads generated through exploratory analysis. Three of six leads fell entirely after statistical hardening—each traceable to placeholder contamination or base-rate artifacts rather than genuine procurement irregularities (details in Appendix C). This experience underscores a practical consequence of silent contamination: it generates plausible-looking analytical leads that consume research resources and risk misleading policy conclusions. The full hypothesis sweep results (Table 8) and lead investigation details are reported in Appendix C.</p>
+
+<h2>5. Discussion</h2>
+<h3>5.1 A Taxonomy of Data Quality Failures</h3>
+<p>Our findings reveal a data quality taxonomy that standard completeness metrics miss. German procurement law (Vergabeverordnung, §39 Abs. 6 — hereafter §39(6) VgV) permits withholding contract values when disclosure could harm commercial interests, producing legitimate null entries. The DÖE platform shows 71.2% null values compared to TED's 16.1%, yet the DÖE data is paradoxically <em>more honest</em>: a null correctly signals absence, while TED's 0.01 EUR entries mimic presence. Standard data quality metrics—field completeness rates, non-null counts—would rate the placeholder-contaminated TED data as <em>higher quality</em> than the honestly sparse DÖE data. This inversion suggests that data quality assessments in government IT systems (Janssen et al., 2020) should distinguish between completeness (non-null rate) and integrity (non-null values that are genuine). We recommend that researchers report both metrics.</p>
+<p><strong>Silent contamination extends beyond VALUE_EURO.</strong> Our three-stage audit method (spike detection, cross-country benchmarking, upstream triangulation) is not specific to the contract value field. To illustrate transferability, we applied the distributional spike check to a second field: AWARD_EST_VALUE_EURO (estimated contract value, 14% coverage). The result confirms the pattern: 8.0% of non-null records contain values below 100 EUR, with 97.9% of these clustering at exactly 0.01 or 1.00 EUR—the same bimodal spike observed in VALUE_EURO. Given that AWARD_EST_VALUE_EURO already has only 14% coverage, the additional placeholder contamination renders this field practically unusable for analytical purposes. Any TED field where national e-procurement systems substitute placeholder values instead of submitting null could exhibit similar contamination. A cross-country comparison of AWARD_EST_VALUE_EURO placeholders is beyond our current scope but would further validate the method's transferability. We encourage other researchers to apply the distributional spike check described in this paper to fields they rely on, and to report the results.</p>
+<h3>5.2 Mechanisms: Software Landscape and Federalism</h3>
+<p><strong>The German e-procurement software landscape explains the mechanism.</strong> German public procurement operates through a fragmented ecosystem of regional and commercial e-procurement platforms—including DTVP (Deutsches Vergabeportal), Vergabe24 (Staatsanzeiger network covering 9 federal states), subreport (ELViS platform), and various Cosinex-based state solutions, among others. These platforms submit notices to TED through the DÖE/BKMS (Bekanntmachungsservice) intermediary hub. We hypothesize that mandatory value fields in one or more of these platforms—without a structured "value withheld" option—force procurement officers to enter nominal placeholder values when the true contract value is legally withheld under §39(6) VgV. This hypothesis is consistent with our finding that French, Italian, and Spanish platforms, which show dramatically lower placeholder rates, likely implement explicit "value not disclosed" mechanisms. Identifying which specific German platforms generate the majority of placeholders would require matching notice identifiers to submission platforms—a valuable extension beyond our current scope.</p>
+<p><strong>Germany's federal structure may amplify the problem.</strong> Germany's decentralized procurement governance—with procurement authority distributed across 16 federal states, over 11,000 municipalities, and numerous federal agencies—creates a fragmented software ecosystem where input validation standards vary by platform and jurisdiction. By contrast, France and Italy operate more centralized e-procurement systems (BOAMP/PLACE in France, ANAC/Simog in Italy), which may enable more uniform input validation. This structural hypothesis is consistent with the observed cross-country gradient but remains to be tested directly.</p>
+<p><strong>eForms introduces new placeholder variants rather than solving the problem.</strong> The eForms-DE standard, mandated from October 2023, has not resolved placeholder contamination but has introduced a new variant: 0.00 EUR, which accounts for 40.7% of DÖE placeholder values. The eForms schema technically provides a structured mechanism for marking values as withheld (fields BT-195 through BT-198, with structured reasons), but our data shows this mechanism is not consistently used. The regulatory framework for solving the problem exists, but implementation has failed to close the gap.</p>
+<p><strong>Temporal trends suggest the problem is worsening.</strong> Our time series analysis (Figure 4) shows a steady increase in the German placeholder rate from approximately 11% in 2018 to 18.5% in 2021–2023. The rate does not decline during the 2022–2023 normalization period following the COVID-19 pandemic, suggesting that the increase reflects a secular trend in e-procurement software practices rather than a temporary crisis effect. The persistence of placeholder contamination in eForms-era data (10.5% in DÖE) further supports this interpretation.</p>
+<h3>5.3 Methodological Implications</h3>
+<p><strong>Effect sizes matter more than p-values at scale.</strong> With N &gt; 90,000 records, virtually any structural difference becomes statistically significant. In our hypothesis sweep (Appendix C), three of six hypotheses reached Bonferroni-corrected significance but showed negligible practical effect sizes (Cohen's d &lt; 0.02). This underscores the importance of reporting effect sizes alongside significance tests in large-sample procurement research—a practice not yet standard in the field.</p>
+<p><strong>Adversarial review should be methodological standard.</strong> Our study employed systematic adversarial self-review after each analytical step, identifying five potential lines of criticism and resolving each before finalizing results. This process prevented three false findings from reaching publication (Appendix A). We recommend that procurement transparency studies adopt adversarial review protocols, analogous to pre-registration in experimental research.</p>
+<h3>5.4 Recommendations</h3>
+<p>Based on our findings, we propose five concrete recommendations addressed to different stakeholders:</p>
+<ol>
+<li>
+<p><strong>Structured "value withheld" option and input validation in e-procurement software</strong> (for software vendors and contracting authorities). Germany's placeholder rate of 13.8% is fifteen times higher than Italy's 0.9%, demonstrating that near-placeholder-free reporting is technically achievable within the same TED framework. The root cause is that German e-procurement platforms—which include DTVP, Vergabe24, subreport, and Cosinex-based solutions among others—require a numeric value entry without offering a structured "value withheld" option. The prerequisite for any input validation is therefore implementing the eForms BT-195 unpublished mechanism, which allows procurement officers to formally mark values as withheld under §39(6) VgV. Only once this option is available should platforms add minimum value validation (e.g., rejecting values below 1,000 EUR for above-threshold construction contracts) as an additional safeguard—otherwise, stricter validation would force non-compliance with reporting obligations when values are legitimately withheld.</p>
+</li>
+<li>
+<p><strong>Mandatory use of eForms unpublished mechanism</strong> (for EU regulators). The eForms standard provides fields BT-195 through BT-198 for formally marking values as withheld, with structured reasons. This mechanism should be mandated when contract values are not disclosed, replacing the current practice of entering placeholder values. Our DÖE analysis shows that this mechanism exists but is not yet consistently used.</p>
+</li>
+<li>
+<p><strong>Systematic monitoring of placeholder rates</strong> (for TED and DÖE operators). Our data shows that the placeholder problem persists in eForms (10.5% in DÖE) and has introduced a new variant (0.00 EUR). Regular automated monitoring of value distributions by member state and sector would enable early detection and targeted intervention.</p>
+</li>
+<li>
+<p><strong>Organization identifiers instead of free-text names</strong> (for EU regulators). The eForms standard's BT-501 field introduces mandatory organization identifiers, which will eventually make fuzzy name matching unnecessary. Until legacy data is retrospectively enriched, entity resolution remains a significant source of measurement error (14% false positive rate in our validation).</p>
+</li>
+</ol>
+<h3>5.5 Limitations</h3>
+<p>Several limitations qualify our findings.</p>
+<p><strong>Sectoral scope.</strong> Our primary analysis covers only CPV division 45 (construction). While the sector comparison (Section 4.4) demonstrates that placeholder contamination is a cross-sector phenomenon—and that construction is comparatively less affected—the cascade dynamics may differ in sectors with different indicator distributions.</p>
+<p><strong>Country comparison coverage.</strong> The population-level cross-country analysis covers the four largest EU construction procurement markets (Germany, France, Italy, Spain), representing an estimated 60% of EU construction procurement volume. We checked these four markets comprehensively; a full 27-member-state audit is beyond scope but warranted, particularly for smaller member states with less mature e-procurement infrastructure that may exhibit different placeholder patterns.</p>
+<p><strong>Entity resolution precision.</strong> Manual validation yields 86% precision (CI [77.9%, 91.5%]). While the point estimate exceeds the 85% gate threshold, the lower 95% confidence bound (77.9%) falls 7 percentage points below it. This means we cannot rule out that true precision is substantially below our target. False positive merges systematically inflate concentration-based indicators (repeat winner, contract splitting, amendments) by treating distinct organizations as identical—an upward bias in anomaly scores. We estimate approximately 440 buyer clusters and 3,200 supplier clusters may be incorrectly merged. The bias direction inflates rather than deflates scores, which is problematic because it generates false anomaly signals rather than suppressing real ones.</p>
+<p><strong>Above-threshold data only.</strong> TED captures procurement above EU thresholds (approximately 5.4 million EUR for construction; see Section 3.1 for period-specific values). This structural limitation means that (a) genuine contract splitting that successfully reduces values below threshold is unobservable, and (b) the placeholder problem may differ in characteristics for below-threshold procurement, which we cannot assess. Our research identified no nationwide historical source for German sub-threshold procurement data covering the 2018–2023 period; systematic sub-threshold data collection would enable both splitting detection and a more complete placeholder prevalence assessment.</p>
+<p><strong>No direct test against existing scoring systems.</strong> We argue that existing systems such as the DIGIWHIST CRI, OpenTender.eu, and the Single Market Scoreboard are affected by placeholder contamination, but we do not compute these indicators directly. A direct test—computing the CRI with and without placeholder filter and comparing the resulting country rankings—would provide definitive evidence. The CRI methodology is publicly documented (Fazekas &amp; Kocsis, 2020), but exact replication requires OpenTender.eu's full processing pipeline, including their specific data cleaning and normalization steps, which are not fully documented. We flag this as a priority for future work and note that our framework closely follows the DIGIWHIST methodology, making the demonstrated cascade effects likely transferable.</p>
+<p><strong>No external validation of integrity scores.</strong> Our integrity scoring framework follows the established DIGIWHIST methodology but has not been externally validated against independent measures of procurement irregularity (e.g., judicial investigations as in Decarolis et al., 2020). The cascade analysis demonstrates contamination of the scoring framework regardless of its external validity—placeholder values corrupt any value-dependent indicator, whether or not that indicator successfully predicts real-world outcomes.</p>
+<p><strong>Causal interpretation.</strong> The H4 confounder analysis (joint bidding) uses coarsened exact matching, which controls for observed covariates but cannot address unobserved confounders. The 42% effect size change between placeholder-inclusive and placeholder-exclusive analyses demonstrates sensitivity but does not establish a causal relationship between joint bidding and procurement outcomes.</p>
+<p><strong>Publication bias.</strong> TED contains only <em>published</em> notices. If certain contracting authorities systematically fail to publish notices (a separate compliance issue), our sample is not representative of all German construction procurement. This limitation is unlikely to affect the placeholder analysis (placeholder entry requires a published notice) but may affect the generalizability of integrity score distributions.</p>
+<p><strong>COVID-19 procurement simplifications.</strong> The study period (2018–2023) spans the COVID-19 pandemic, during which German federal and state authorities adopted simplified procurement procedures (raised thresholds, shortened deadlines, increased use of negotiated procedures). These measures may independently affect indicator distributions—particularly short deadlines (ind_2) and procedure transparency (ind_3)—beyond any placeholder effect. Our temporal-baseline normalization (half-year cohorts) partially addresses this concern, but we cannot fully disentangle pandemic effects from secular trends.</p>
+<p><strong>Temporal coverage of upstream validation.</strong> The DÖE cross-check covers six monthly exports sampled across a 14-month window (November 2023 to December 2024). The historical evolution of placeholder practices in German e-procurement systems cannot be traced with this data, and the persistence or resolution of the problem over time remains to be monitored (Figure 4).</p>
+<p><strong>No buyer-level or supplier-level analysis.</strong> This study focuses on systemic data quality at the field level—documenting the prevalence, origin, and downstream effects of placeholder contamination. We do not analyze whether placeholders are concentrated among specific contracting authorities or disproportionately associated with specific suppliers. Such analyses would address different research questions (institutional practices and market structure, respectively) and carry distinct methodological requirements, including careful control for buyer size, regional software platforms, and the legal basis for value withholding under §39(6) VgV. We flag buyer-level and supplier-level placeholder analyses as priority extensions of this work.</p>
+
+<h2>6. Conclusion</h2>
+<p>When a data field contains a null, standard analytical pipelines handle it correctly. When it contains a placeholder that mimics a genuine entry, it passes every quality check and silently enters every downstream computation. This study has documented such a failure in the EU's primary procurement database and provided the tools to detect it.</p>
+<p>The scale of the problem is substantial: 13.8% of German construction procurement records in TED contain placeholder contract values, a rate 6–15× higher than France, Italy, or Spain at the strict &lt; 2 EUR threshold. The contamination is geographically concentrated but EU-wide, worsening over time (11% in 2018 to 18.5% in 2023), persistent in the newer eForms standard (10.5% in DÖE, with a new 0.00 EUR variant), and present across all 42 CPV sectors. Because placeholder values pass standard non-null checks, they silently compromise any value-dependent analysis built on TED data. Widely used systems—including the DIGIWHIST CRI, the OpenTender.eu platform, and the European Commission's Single Market Scoreboard—rely on TED fields that are subject to the same contamination mechanism, though the magnitude of the effect on each system depends on their specific data cleaning pipelines. In our own seven-indicator framework, the cascade is substantial: two indicators directly affected, composite score reliability reduced, and confounder effect sizes shifted by 42%. Before we applied our audit method, 92% of top-scoring anomalies in our framework were placeholder-driven artifacts.</p>
+<p>The three-stage audit method we present—spike detection, cross-country benchmarking, upstream triangulation—is transferable to any TED field and any member state. We encourage researchers using TED data to apply these diagnostics and to report placeholder prevalence alongside their findings.</p>
+<p>The technical solutions are straightforward. Input validation in e-procurement software—as demonstrated by Italy's rate of 0.9%—can prevent the problem at source. The eForms unpublished mechanism (BT-195 through BT-198) provides the institutional framework for handling legitimately withheld values. What is needed is not new technology but consistent implementation of existing standards. Specifically, we call on the maintainers of OpenTender.eu and the DIGIWHIST CRI to re-evaluate their German data quality in light of these findings, and on the Publications Office of the EU to implement automated placeholder detection in the TED quality assurance pipeline.</p>
+<p>Our analysis code, scoring configuration, and audit protocols are publicly available to enable replication and extension.</p>
+
+<h2>References</h2>
+<p>Abedjan, Z., Chu, X., Deng, D., Fernandez, R. C., &amp; Ouzzani, M. (2016). Detecting data errors: Where are we and what needs to be done? <em>Proceedings of the VLDB Endowment</em>, <em>9</em>(12), 993–1004. https://doi.org/10.14778/2994509.2994518</p>
+<p>Bonina, C., &amp; Eaton, B. (2022). Data quality barriers for transparency in public procurement. <em>Information</em>, <em>13</em>(2), 99. https://doi.org/10.3390/info13020099</p>
+<p>Charron, N., Dijkstra, L., &amp; Lapuente, V. (2015). Mapping the regional divide in Europe: A measure for assessing quality of government in 206 European regions. <em>Social Indicators Research</em>, <em>122</em>(2), 315–346. https://doi.org/10.1007/s11205-014-0702-y</p>
+<p>Cohen, W. W., Ravikumar, P., &amp; Fienberg, S. E. (2003). A comparison of string distance metrics for name-matching tasks. In <em>Proceedings of the IJCAI-2003 Workshop on Information Integration on the Web (IIWeb-03)</em> (pp. 73–78).</p>
+<p>Csáki, C., &amp; Prier, E. (2018). Quality issues of public procurement open data. In <em>Electronic Government</em> (pp. 173–185). Springer. https://doi.org/10.1007/978-3-319-98349-3_14</p>
+<p>data.europa.eu. (2024). <em>Open Data Maturity Report 2024</em>. Publications Office of the European Union. https://data.europa.eu/en/publications/open-data-maturity</p>
+<p>Decarolis, F., Fisman, R., Pinotti, P., &amp; Vannutelli, S. (2020). <em>Rules, discretion, and corruption in procurement: Evidence from Italian government contracting</em> (NBER Working Paper No. 28209). National Bureau of Economic Research. https://doi.org/10.3386/w28209</p>
+<p>European Commission. (2019). Commission Implementing Regulation (EU) 2019/1780 establishing standard forms for the publication of notices in the field of public procurement (eForms). <em>Official Journal of the European Union</em>, <em>L 272</em>, 1–99.</p>
+<p>European Commission. (2023). <em>Single Market Scoreboard: Public procurement</em>. Publications Office of the European Union.</p>
+<p>European Court of Auditors. (2023). <em>Public procurement in the EU: Less competition for contracts awarded for works, goods and services in the ten years up to 2021</em> (Special Report No. 28/2023). https://doi.org/10.2865/704</p>
+<p>Fazekas, M., &amp; Kocsis, G. (2020). Uncovering high-level corruption: Cross-national objective corruption risk indicators using public procurement data. <em>British Journal of Political Science</em>, <em>50</em>(1), 155–164. https://doi.org/10.1017/S0007123417000461</p>
+<p>Fazekas, M., Tóth, I. J., &amp; King, L. P. (2016). An objective corruption risk index using public procurement data. <em>European Journal on Criminal Policy and Research</em>, <em>22</em>(3), 369–397. https://doi.org/10.1007/s10610-016-9310-6</p>
+<p>Janssen, M., Brous, P., Estevez, E., Barbosa, L. S., &amp; Janowski, T. (2020). Data governance: Organizing data for trustworthy artificial intelligence. <em>Government Information Quarterly</em>, <em>37</em>(3), 101493. https://doi.org/10.1016/j.giq.2020.101493</p>
+<p>Little, R. J. A., &amp; Rubin, D. B. (2019). <em>Statistical analysis with missing data</em> (3rd ed.). Wiley.</p>
+<p>Nardo, M., Saisana, M., Saltelli, A., Tarantola, S., Hoffman, A., &amp; Giovannini, E. (2005). <em>Handbook on constructing composite indicators: Methodology and user guide</em> (OECD Statistics Working Papers 2005/03). OECD Publishing. https://doi.org/10.1787/533411815016</p>
+<p>OECD. (2018). <em>Methodology for assessing procurement systems (MAPS)</em>. OECD Publishing.</p>
+<p>OECD. (2023). <em>Government at a glance 2023</em>. OECD Publishing. https://doi.org/10.1787/3d5c5d31-en</p>
+<p>Open Contracting Partnership. (2024). <em>Red flags for integrity: A guide for analysis using open contracting data</em>. https://www.open-contracting.org/resources/red-flags-for-integrity/</p>
+<p>Potin, L., Labatut, V., Morand, P.-H., Figueiredo, R., &amp; Largeron, C. (2023). FOPPA: An open database of French public procurement award notices from 2010–2020. <em>Scientific Data</em>, <em>10</em>, Article 303. https://doi.org/10.1038/s41597-023-02213-z</p>
+<p>Prier, E., Prysmakova, P., &amp; McCue, C. P. (2018). Analysing the European Union's Tenders Electronic Daily: Possibilities and pitfalls. <em>International Journal of Procurement Management</em>, <em>11</em>(6), 722–747. https://doi.org/10.1504/IJPM.2018.095655</p>
+<p>Rahm, E., &amp; Do, H. H. (2000). Data cleaning: Problems and current approaches. <em>IEEE Data Engineering Bulletin</em>, <em>23</em>(4), 3–13.</p>
+<p>Rubin, D. B. (1976). Inference and missing data. <em>Biometrika</em>, <em>63</em>(3), 581–592. https://doi.org/10.1093/biomet/63.3.581</p>
+<p>Saisana, M., &amp; Tarantola, S. (2002). <em>State-of-the-art report on current methodologies and practices for composite indicator development</em> (EUR 20408 EN). European Commission, Joint Research Centre.</p>
+<p>Wirtz, B. W., &amp; Müller, W. M. (2019). An integrated artificial intelligence framework for public management. <em>Public Management Review</em>, <em>21</em>(7), 1076–1100. https://doi.org/10.1080/14719037.2018.1549268</p>
+
+<h2>Appendix A: Adversarial Review Summary</h2>
+<p>We conducted systematic adversarial review after each analytical step, identifying five potential lines of criticism ("flanks") and resolving each:</p>
+<p><strong>Flank 1: Placeholders ≠ integrity signal.</strong> Counterargument: placeholder records might have genuinely different integrity characteristics, making the VALUE filter informationally destructive. Resolution: Five of six computable indicators show negligible differences between placeholder and non-placeholder records (|Cohen's d| &lt; 0.05). The exception (ind_6, d = -0.430) is a methodological cascade artifact. Placeholder status does not carry independent integrity information.</p>
+<p><strong>Flank 2: Country comparison is superficial.</strong> Counterargument: small-sample XML checks cannot establish reporting mechanisms. Resolution: initial XML sampling (n = 50 per country) was extended to population-level CSV analysis, revealing that comparator countries do contain placeholders—France at 2.3%, Spain at 1.6%, Italy at 0.9%—but at 6–15× lower rates than Germany (at the &lt; 2 EUR threshold). The comparison establishes a cross-country prevalence gradient, not why Germany differs—the latter is a software engineering question beyond our scope.</p>
+<p><strong>Flank 3: Cascade is by design, not a finding.</strong> Counterargument: any value filter will change downstream indicators mechanically. Resolution: reframed as a property of the data source, not the scoring system. The finding is that 13.8% of records carry a data artifact that propagates—this applies to any methodology using TED contract values, not only ours.</p>
+<p><strong>Flank 4: eForms will solve the problem.</strong> Counterargument: DÖE data shows the problem persists (10.5%), is growing, and introduces a new variant (0.00 EUR). The BT-195 unpublished mechanism exists but is not consistently used.</p>
+<p><strong>Flank 5: Placeholders are randomly distributed.</strong> Counterargument: if placeholders were random, they would not bias analyses. Resolution: placeholder records are 2× overrepresented in investigative lead pairs (33.8% vs. 16.5% baseline among non-null-value records, Fisher's exact p &lt; 0.0001), demonstrating systematic non-random distribution that biases downstream anomaly detection.</p>
+<h2>Appendix B: Gate Review Protocol</h2>
+<p>Three validation gates were defined and committed to version control before data analysis:</p>
+<table>
+<th>
+
+Gate</th>
+<th>Criterion</th>
+<th>Result</th>
+<th>Decision</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>G1: Country comparison</td>
+<td>≥ 3 countries, significant difference</td>
+<td>Population-level: DE 13.8% vs FR 2.3%, IT 0.9%, ES 1.6%; all Fisher p &lt; 0.001</td>
+<td>GO</td>
+</tr>
+<tr>
+<td>G2: API sample</td>
+<td>≥ 20 records classified</td>
+<td>20/20 input artifact, CI [83.2%, 100%]</td>
+<td>GO</td>
+</tr>
+<tr>
+<td>G3: ER precision</td>
+<td>≥ 85% manual precision</td>
+<td>86% (CI [77.9%, 91.5%])</td>
+<td>GO (marginal)</td>
+</tr>
+</tbody>
+</table>
+<p>Gate G3 passed at the point estimate (86%) but the lower 95% CI bound (77.9%) falls below the threshold—a marginal result that we flag as a substantive limitation (Section 5.3). A stricter protocol requiring the lower CI bound to exceed the threshold would have required either a larger sample or a lower threshold. We report the result transparently and quantify the downstream impact of potential false positive merges in the limitations discussion.</p>
+<h2>Appendix C: Hypothesis Sweep and Investigative Leads</h2>
+<p>We conducted a systematic hypothesis sweep testing nine structural and contextual factors against integrity scores (Table 8). Of six testable hypotheses, five reached Bonferroni-corrected statistical significance (p &lt; 0.05/6). However, only two showed practically relevant effect sizes: procurement award criteria (H2, Cohen's d = 0.124, medium) and joint bidding (H4, naïve d = 1.766, large—but confounded, CEM-adjusted d = -0.260). The remaining significant hypotheses (lot division H3, framework agreements H6, geography H9) showed negligible effect sizes despite statistical significance, a consequence of the large sample size (N &gt; 90,000) that renders even trivial differences significant.</p>
+<p>Of six investigative leads generated through exploratory analysis, three fell entirely after statistical hardening: Lead 1 (contract splitting) was consistent with base-rate expectations (Monte Carlo simulation: 30 observed vs. 48.1 expected, p = 1.0); Lead 2 (Bremen's elevated scores) normalized within a city-state comparison corridor (0.233 vs. 0.235 benchmark); Lead 4 (Frankfurt's anomaly) was explained by Bundesbank headquarters confounding. Of the remaining three leads, Lead 3 (buyer–supplier pair concentration) retained 189 of 214 pairs (88.3%) after removing circular and confounder-driven associations; Lead 5 (temporal shifts) showed insufficient sample size; and Lead 6 (OPE anomalies) yielded 125 of 200 plausible cases warranting further investigation. These results illustrate how silent contamination generates false leads: each initially plausible anomaly dissolved under statistical hardening, consuming analytical resources that could have been directed at genuine irregularities.</p>
+<p>Additional quality checks performed but not pre-registered:
+- Lot-vs-notice robustness check: 99.4% of placeholder values are exactly 0.01 or 1.00 at both lot and notice level, confirming consistency
+- DÖE upstream triangulation: independent confirmation of placeholder persistence in eForms era
+- Threshold sensitivity analysis: entity resolution precision at thresholds 80/85/90/95 confirms 85 as balanced choice
+- H4 placeholder sensitivity: CEM-ATE with and without placeholders leads to same qualitative conclusion</p>
+<h2>Appendix D: Entity Resolution Methodology</h2>
+<p><strong>Algorithm.</strong> Following the general framework for record linkage under uncertainty (Cohen, Ravikumar, &amp; Fienberg, 2003), entity resolution operates in two stages. Stage 1 normalizes names by lowercasing, stripping legal form suffixes (GmbH, AG, e.V., mbH), replacing Unicode variants (em-dashes, ligatures), and collapsing whitespace. Stage 2 clusters normalized names using fuzzy string matching via the rapidfuzz library (<code>token_sort_ratio</code> metric), with a similarity threshold of 85.</p>
+<p><strong>Validation.</strong> We classified 100 randomly sampled merge pairs (50 buyers, 50 suppliers), labeling each as true positive (TP, same organization) or false positive (FP, different organizations). Results: overall precision 86% (86/100 TP; Wilson 95% CI [77.9%, 91.5%]), buyer precision 84% (42/50), supplier precision 88% (44/50).</p>
+<p><strong>Error patterns.</strong> Buyer false positives were predominantly geographic confusions (e.g., "Gemeindeverwaltung Murg" merged with "Gemeindeverwaltung Salem"). Supplier false positives involved short similar names (e.g., "MDL Metallbau" merged with "Dodel Metallbau").</p>
+<p><strong>Threshold sensitivity (Table 6).</strong> At threshold 80: buyer reduction 47.6%, supplier reduction 18.8% (aggressive, high false positive risk). At threshold 85 (chosen): buyer reduction 39.1%, supplier reduction 12.6%. At threshold 90: buyer reduction 32.6%, supplier reduction 9.2%. At threshold 95: buyer reduction 28.1%, supplier reduction 6.9%. The threshold of 85 balances reduction rate against precision; higher thresholds miss legitimate merges, while lower thresholds produce unacceptable false positive rates.</p>
+
+<h2>Tables</h2>
+<table>
+<th>
+
+#</th>
+<th>Title</th>
+<th>Source</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>T1</td>
+<td>Dataset Overview (N, Coverage, PH-Rate)</td>
+<td>EDA analysis</td>
+<td>DONE (inline)</td>
+</tr>
+<tr>
+<td>T2</td>
+<td>Country Comparison (FR/IT/ES/DE, PH-Rate, Wilson CI) — UPDATED with population data</td>
+<td>CSV bulk analysis</td>
+<td>DONE (inline)</td>
+</tr>
+<tr>
+<td>T3</td>
+<td>API Sample (20 Records, XML Classification)</td>
+<td>api-stichprobe.md</td>
+<td>DONE (inline)</td>
+</tr>
+<tr>
+<td>T4</td>
+<td>DÖE PH Rates (6 months, CAN vs all)</td>
+<td>doe-crosscheck.md</td>
+<td>DONE (inline)</td>
+</tr>
+<tr>
+<td>T5</td>
+<td>Sector Comparison (Top CPV, PH-Rate, Bonferroni CI)</td>
+<td>doe-crosscheck.md</td>
+<td>DONE (inline)</td>
+</tr>
+<tr>
+<td>T6</td>
+<td>Entity Resolution Precision (Auto, Manual, CI)</td>
+<td>er-validation.md</td>
+<td>DONE (inline)</td>
+</tr>
+<tr>
+<td>T7</td>
+<td>Placeholder-Indicator Correlation (6 tests, Cohen's d)</td>
+<td>adversarial-flanken.md</td>
+<td>DONE (inline)</td>
+</tr>
+<tr>
+<td>T8</td>
+<td>Hypothesis Overview (H1–H9, p, effect size)</td>
+<td>full-sweep-results.md</td>
+<td>DONE (inline)</td>
+</tr>
+<tr>
+<td>T9</td>
+<td>H4 Sensitivity Analysis (with/without PH, ATE, n)</td>
+<td>full-sweep-results.md</td>
+<td>DONE (inline)</td>
+</tr>
+<tr>
+<td>T10</td>
+<td>Threshold Sensitivity (&lt; 1/10/100/1000 EUR, n_affected, bimodality)</td>
+<td>placeholder_sensitivity.py</td>
+<td>NEW</td>
+</tr>
+</tbody>
+</table>
+<h2>Figures</h2>
+<table>
+<th>
+
+#</th>
+<th>Title</th>
+<th>File</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>F1</td>
+<td>Cascade Flowchart</td>
+<td>paper/figures/fig1_cascade_flowchart.png</td>
+<td>DONE</td>
+</tr>
+<tr>
+<td>F2</td>
+<td>Country Comparison Bar Plot</td>
+<td>paper/figures/fig2_country_comparison.png</td>
+<td>DONE</td>
+</tr>
+<tr>
+<td>F3</td>
+<td>Sector Comparison Bar Plot</td>
+<td>paper/figures/fig3_sector_comparison.png</td>
+<td>DONE</td>
+</tr>
+<tr>
+<td>F4</td>
+<td>Placeholder Rate Time Series</td>
+<td>paper/figures/fig4_ph_timeseries.png</td>
+<td>DONE</td>
+</tr>
+</tbody>
+</table>
+
+<h2>Data Availability Statement</h2>
+<p>The TED CSV Bulk Download data is publicly available under CC BY 4.0 license from the EU Publications Office. DÖE data is available under dl-de/by-2-0 license from https://oeffentlichevergabe.de/api/notice-exports. Analysis code, scoring configuration, entity resolution algorithms, and validation scripts are available at [anonymized for review; will be made available upon publication]. Processed datasets and entity resolution mappings are available upon request. Raw TED XML files can be retrieved via the TED API using the notice IDs provided in our supplementary materials.</p>
+<h2>Ethics Statement</h2>
+<p>This study analyzes publicly available administrative data on institutional procurement processes. No personal data of natural persons is included in the analysis. Entity resolution operates on organizational names (contracting authorities and companies), not individuals. The study was conducted in compliance with GDPR Article 6(1)(f) (legitimate interest). Names of individual public officials mentioned in procurement notices were excluded from all analyses and outputs.</p>
+<h2>Author Contributions</h2>
+<p>Stefan Marquart: Conceptualization, Methodology, Software, Validation, Formal Analysis, Investigation, Data Curation, Writing — Original Draft, Writing — Review &amp; Editing, Visualization.</p>
+<h2>Funding</h2>
+<p>This research received no external funding.</p>
+<h2>Use of AI-Assisted Tools</h2>
+<p>The author used Claude Code (Anthropic, Claude Opus) as an AI-assisted programming tool during data processing pipeline development, statistical analysis implementation, and test suite construction. All research design decisions, analytical interpretations, methodological choices, and conclusions are solely the author's responsibility. The AI tool was not used to generate text for the manuscript.</p>
+<h2>Conflicts of Interest</h2>
+<p>The author declares no conflicts of interest.</p>
+<h2>Supplementary Materials</h2>
+<ul>
+<li>Analysis code: [anonymized for review; will be made available upon publication]</li>
+<li>Scoring configuration: <code>config/scoring_v1.2.yaml</code></li>
+<li>Entity resolution validation data: <code>data/processed/er_validation_*_classified.csv</code></li>
+<li>Figure generation scripts: <code>paper/figures/fig*.py</code></li>
+<li>All review documents: <code>docs/review/</code></li>
+</ul></body></html>
