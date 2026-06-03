@@ -479,3 +479,65 @@ class TestRandomRemovalBenchmark:
         )
         direct = compare_rank_stability(scores_with, scores_without)
         assert result["composite_rho_ph"] == pytest.approx(direct["spearman_rho"])
+
+
+# ---------------------------------------------------------------------------
+# Matched Non-PH Removal (M0, Codex-CRITICAL #1)
+# ---------------------------------------------------------------------------
+
+
+def _make_lots(n_buyers=10, per_buyer=20, seed=7):
+    """Synthetische Lot-Daten mit PH- und Non-PH-Records pro Buyer/Jahr/CPV."""
+    rng = np.random.default_rng(seed)
+    rows = []
+    k = 0
+    for b in range(n_buyers):
+        for _ in range(per_buyer):
+            is_ph = rng.random() < 0.3
+            rows.append({
+                "ID_NOTICE_CAN": f"CAN-{k:05d}",
+                "CAE_NAME": f"Buyer-{b}",
+                "YEAR": int(rng.choice([2018, 2019, 2020])),
+                "CPV": rng.choice(["45262320", "45331200", "45215214"]),
+                "TOP_TYPE": rng.choice(["OPE", "NIC"]),
+                "VALUE_EURO": 0.01 if is_ph else float(rng.uniform(1000, 1e6)),
+            })
+            k += 1
+    return pd.DataFrame(rows)
+
+
+class TestSampleMatchedNonphLots:
+    def test_removes_one_nonph_per_ph(self):
+        """Anzahl gematchter Non-PH-Lots == Anzahl PH-Lots (Pool gross genug)."""
+        from scripts.analysis.rank_impact import sample_matched_nonph_lots
+        df = _make_lots()
+        n_ph = int((~(df["VALUE_EURO"].notna() & (df["VALUE_EURO"] >= 100))).sum())
+        rng = np.random.default_rng(1)
+        chosen, quality = sample_matched_nonph_lots(df, rng)
+        # Pool (~70% non-PH) >> PH (~30%) -> alle PH gematcht
+        assert len(chosen) == n_ph
+        assert quality["no_match"] == 0
+
+    def test_chosen_are_nonph(self):
+        """Alle gewaehlten Records sind Non-PH (VALUE_EURO >= 100)."""
+        from scripts.analysis.rank_impact import sample_matched_nonph_lots
+        df = _make_lots().reset_index(drop=True)
+        rng = np.random.default_rng(2)
+        chosen, _ = sample_matched_nonph_lots(df, rng)
+        assert (df.iloc[chosen]["VALUE_EURO"] >= 100).all()
+
+    def test_no_duplicate_removal(self):
+        """Kein Non-PH-Record wird doppelt gewaehlt (Sampling ohne Replacement)."""
+        from scripts.analysis.rank_impact import sample_matched_nonph_lots
+        df = _make_lots()
+        rng = np.random.default_rng(3)
+        chosen, _ = sample_matched_nonph_lots(df, rng)
+        assert len(chosen) == len(set(chosen.tolist()))
+
+    def test_deterministic_with_seed(self):
+        """Gleicher Seed -> gleiche Auswahl."""
+        from scripts.analysis.rank_impact import sample_matched_nonph_lots
+        df = _make_lots()
+        c1, _ = sample_matched_nonph_lots(df, np.random.default_rng(42))
+        c2, _ = sample_matched_nonph_lots(df, np.random.default_rng(42))
+        assert np.array_equal(c1, c2)

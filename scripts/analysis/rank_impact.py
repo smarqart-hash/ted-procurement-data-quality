@@ -5,11 +5,14 @@ Dezil-Migration, Indikator-Sensitivitaet, stetige Threshold-Kurve und
 Within-Buyer CRI-Vergleich (Fixed Effects).
 """
 
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
 from scipy import stats
 
 from scripts.analysis.cri_proxy import compute_cri_proxy
+from scripts.analysis.deepdive import apply_entity_mapping
 from scripts.scoring.compute_scores import (
     INDICATOR_COLUMNS,
     aggregate_to_notice_level,
@@ -481,4 +484,309 @@ def compute_random_removal_benchmark(
         "composite_rhos": [float(r) for r in composite_rhos],
         "ind4_rhos": [float(r) for r in ind4_rhos],
         "n_iterations": n_iterations,
+    }
+
+
+def _score_from_lot_subset(
+    df_lots: pd.DataFrame,
+    buyer_mapping_path: str,
+    supplier_mapping_path: str,
+    min_value_eur: float = 100.0,
+) -> pd.DataFrame:
+    """Schnelle Score-Pipeline auf einem Lot-Record-Subset (mit voller Neuberechnung).
+
+    Nutzt apply_entity_mapping (Lookup, deterministisch) statt resolve_scoring_entities
+    (Fuzzy-Matching, langsam) — gleiche kanonische Namen wie integrity_scores_without_ph.parquet.
+    Durchlaeuft Aggregation → ER-Mapping → Indikatoren → Composite.
+
+    Args:
+        df_lots: TED-Datensatz auf Lot-Ebene (Subset)
+        buyer_mapping_path: Pfad zu entity_mapping_buyers.parquet
+        supplier_mapping_path: Pfad zu entity_mapping_suppliers.parquet
+        min_value_eur: Weitergereicht an compute_all_indicators (Ind 5/6 Filter)
+
+    Returns:
+        Score-DataFrame (ID_NOTICE_CAN + 7 Indikatoren + integrity_index)
+    """
+    df_notices = aggregate_to_notice_level(df_lots)
+    df_notices = apply_entity_mapping(
+        df_notices,
+        buyer_mapping_path=buyer_mapping_path,
+        supplier_mapping_path=supplier_mapping_path,
+    )
+    df_lots_resolved = apply_entity_mapping(
+        df_lots,
+        buyer_mapping_path=buyer_mapping_path,
+        supplier_mapping_path=supplier_mapping_path,
+    )
+    scores = compute_all_indicators(df_notices, df_lots_resolved, min_value_eur=min_value_eur)
+    scores = compute_composite_score(scores)
+    return scores
+
+
+def compute_random_removal_recompute(
+    df_clean: pd.DataFrame,
+    scores_with: pd.DataFrame,
+    n_removed_lots: int,
+    data_dir: str,
+    n_iterations: int = 100,
+    seed: int = 42,
+    min_value_eur: float = 100.0,
+    progress: bool = True,
+) -> dict:
+    """M0-Test: Random-Removal MIT voller Score-Neuberechnung.
+
+    Der entscheidende Kontrollexperiment fuer Paper 1 (Robustness-Section) und
+    Paper 2 (Block 1). Im Gegensatz zu compute_random_removal_benchmark (das nur
+    ein Score-Subset bildet → trivial rho=1.0) wird hier pro Iteration die GANZE
+    Scoring-Pipeline neu durchlaufen: zufaellige Lot-Records entfernen, dann
+    aggregieren + ER + Indikatoren + Composite neu berechnen.
+
+    Frage: Kollabiert ind_4 (repeat winner) auch bei ZUFAELLIGEM Record-Removal
+    derselben Groessenordnung? Wenn ja → ind_4 ist generisch fragil gegen
+    Sample-Aenderung, der Placeholder-Befund ist NICHT placeholder-spezifisch.
+    Wenn nein (random-rho deutlich hoeher als PH-rho) → placeholder-spezifisch.
+
+    Args:
+        df_clean: Vollstaendiger bereinigter TED-Datensatz (Lot-Ebene)
+        scores_with: Original-Scores (alle Records), Referenz fuer rho
+        n_removed_lots: Anzahl Lot-Records pro Iteration zufaellig entfernen
+            (= Anzahl die das PH-Removal auf Lot-Ebene entfernt, fuer fairen Kontrast)
+        data_dir: Verzeichnis mit entity_mapping_*.parquet
+        n_iterations: Anzahl Zufalls-Durchlaeufe
+        seed: Seed fuer Reproduzierbarkeit
+        min_value_eur: Ind 5/6 Filter (im Random-Fall bleibt der Score-interne
+            Platzhalter-Filter aktiv, nur das Record-Removal ist zufaellig)
+        progress: Fortschritt nach jeder Iteration ausgeben
+
+    Returns:
+        Dict mit composite_rhos, ind4_rhos (Listen), deren mean/std/min/max,
+        n_removed_lots, n_iterations, seed.
+    """
+    buyer_map = str(Path(data_dir) / "entity_mapping_buyers.parquet")
+    supplier_map = str(Path(data_dir) / "entity_mapping_suppliers.parquet")
+
+    rng = np.random.default_rng(seed)
+    n_total = len(df_clean)
+
+    composite_rhos: list[float] = []
+    ind4_rhos: list[float] = []
+
+    for i in range(n_iterations):
+        # n_removed_lots zufaellige Lot-Records entfernen
+        remove_idx = rng.choice(n_total, size=n_removed_lots, replace=False)
+        keep_mask = np.ones(n_total, dtype=bool)
+        keep_mask[remove_idx] = False
+        df_subset = df_clean.iloc[keep_mask].copy().reset_index(drop=True)
+
+        # Volle Neuberechnung
+        scores_random = _score_from_lot_subset(
+            df_subset, buyer_map, supplier_map, min_value_eur=min_value_eur,
+        )
+
+        # Composite-rho gegen Original
+        stab = compare_rank_stability(scores_with, scores_random)
+        composite_rhos.append(stab["spearman_rho"])
+
+        # ind_4-rho
+        sens = compute_indicator_rank_sensitivity(scores_with, scores_random)
+        ind4_row = sens[sens["indicator"] == "ind_4_repeat_winner"]
+        ind4_rhos.append(
+            float(ind4_row["spearman_rho"].iloc[0]) if len(ind4_row) > 0 else np.nan
+        )
+
+        if progress:
+            print(
+                f"  [{i + 1}/{n_iterations}] "
+                f"composite_rho={composite_rhos[-1]:.4f} "
+                f"ind4_rho={ind4_rhos[-1]:.4f}",
+                flush=True,
+            )
+
+    comp = np.array(composite_rhos, dtype=float)
+    ind4 = np.array(ind4_rhos, dtype=float)
+
+    return {
+        "n_removed_lots": n_removed_lots,
+        "n_iterations": n_iterations,
+        "seed": seed,
+        "composite_rhos": [float(r) for r in composite_rhos],
+        "ind4_rhos": [float(r) for r in ind4_rhos],
+        "composite_rho_mean": float(np.nanmean(comp)),
+        "composite_rho_std": float(np.nanstd(comp)),
+        "composite_rho_min": float(np.nanmin(comp)),
+        "composite_rho_max": float(np.nanmax(comp)),
+        "ind4_rho_mean": float(np.nanmean(ind4)),
+        "ind4_rho_std": float(np.nanstd(ind4)),
+        "ind4_rho_min": float(np.nanmin(ind4)),
+        "ind4_rho_max": float(np.nanmax(ind4)),
+    }
+
+
+def _cpv_division(cpv: pd.Series) -> pd.Series:
+    """CPV-Division (erste 4 Stellen) als Matching-Key, z.B. 45262320 -> 4526."""
+    return cpv.astype(str).str.replace(r"\D", "", regex=True).str[:4]
+
+
+def sample_matched_nonph_lots(
+    df_clean: pd.DataFrame,
+    rng: np.random.Generator,
+    threshold: float = 100.0,
+    match_cols: tuple[str, ...] = ("CAE_NAME", "YEAR", "_cpv_div", "TOP_TYPE"),
+) -> tuple[np.ndarray, dict]:
+    """Waehlt pro PH-Lot ein gematchtes Non-PH-Lot (gleicher Buyer/Jahr/CPV/Verfahren).
+
+    Adressiert Codex-CRITICAL #1: unstratifiziertes Random loescht aus anderer
+    Verteilung als PH. Matched-Removal entfernt strukturell vergleichbare Non-PH-Records
+    -> sauberer Kontrast. Wenn ind_4 dann NICHT kollabiert, ist der Kollaps eine
+    Placeholder-Eigenschaft; kollabiert er weiter, ist er reine Deletion-Sensitivitaet.
+
+    Matching mit progressivem Key-Fallback (volle Keys -> ohne TOP_TYPE -> ohne CPV ->
+    ohne YEAR -> globaler Non-PH-Pool), Sampling ohne Replacement.
+
+    Args:
+        df_clean: TED-Datensatz (Lot-Ebene)
+        rng: Numpy-Generator (Reproduzierbarkeit)
+        threshold: PH-Definition (VALUE_EURO < threshold ODER NaN = PH)
+        match_cols: Matching-Keys (Reihenfolge = Strenge, von hinten gelockert)
+
+    Returns:
+        (positional_indices der zu entfernenden Non-PH-Lots, match_quality-Dict)
+    """
+    df = df_clean.reset_index(drop=True).copy()
+    df["_pos"] = np.arange(len(df))
+    df["_cpv_div"] = _cpv_division(df["CPV"]) if "CPV" in df.columns else ""
+
+    is_ph = ~(df["VALUE_EURO"].notna() & (df["VALUE_EURO"] >= threshold))
+    ph = df[is_ph]
+    nonph = df[~is_ph].copy()
+
+    used: set[int] = set()
+    chosen: list[int] = []
+    quality = {"exact": 0, "fallback": 0, "no_match": 0}
+
+    # Progressive Key-Stufen (von streng nach locker)
+    keys = list(match_cols)
+    key_levels = [keys[: len(keys) - i] for i in range(len(keys))]  # voll -> ... -> [CAE_NAME]
+
+    # Vorgruppieren je Key-Level fuer Performance: positional-index-Listen
+    pools: list[dict] = []
+    for lvl in key_levels:
+        if not lvl:
+            pools.append({})
+            continue
+        grp = nonph.groupby(list(lvl))["_pos"].apply(list).to_dict()
+        pools.append(grp)
+    global_pool = nonph["_pos"].tolist()
+
+    # PH-Records in zufaelliger Reihenfolge abarbeiten (faire Pool-Konkurrenz)
+    ph_order = rng.permutation(len(ph))
+    ph_records = ph.reset_index(drop=True)
+
+    for oi in ph_order:
+        row = ph_records.iloc[oi]
+        matched = None
+        for li, lvl in enumerate(key_levels):
+            if not lvl:
+                break
+            key = tuple(row[c] for c in lvl) if len(lvl) > 1 else row[lvl[0]]
+            candidates = pools[li].get(key, [])
+            avail = [p for p in candidates if p not in used]
+            if avail:
+                matched = avail[rng.integers(len(avail))]
+                quality["exact" if li == 0 else "fallback"] += 1
+                break
+        if matched is None:
+            avail = [p for p in global_pool if p not in used]
+            if avail:
+                matched = avail[rng.integers(len(avail))]
+                quality["fallback"] += 1
+            else:
+                quality["no_match"] += 1
+                continue
+        used.add(matched)
+        chosen.append(matched)
+
+    return np.array(chosen, dtype=int), quality
+
+
+def compute_matched_removal_recompute(
+    df_clean: pd.DataFrame,
+    scores_with: pd.DataFrame,
+    data_dir: str,
+    n_iterations: int = 20,
+    seed: int = 42,
+    threshold: float = 100.0,
+    min_value_eur: float = 100.0,
+    progress: bool = True,
+) -> dict:
+    """Matched Non-PH Removal MIT voller Neuberechnung (Codex-CRITICAL #1).
+
+    Entfernt pro Iteration fuer jedes PH-Lot ein strukturell gematchtes Non-PH-Lot
+    (gleicher Buyer/Jahr/CPV/Verfahren), dann volle Score-Neuberechnung. Sauberster
+    Kontrast zur Placeholder-Spezifitaet: gleiche Sample-Struktur, nur PH-Eigenschaft
+    fehlt. Weniger Iterationen noetig (Matching-Streuung kleiner als reines Random).
+
+    Returns:
+        Analog zu compute_random_removal_recompute, plus match_quality.
+    """
+    buyer_map = str(Path(data_dir) / "entity_mapping_buyers.parquet")
+    supplier_map = str(Path(data_dir) / "entity_mapping_suppliers.parquet")
+
+    df = df_clean.reset_index(drop=True)
+    n_total = len(df)
+    rng = np.random.default_rng(seed)
+
+    composite_rhos: list[float] = []
+    ind4_rhos: list[float] = []
+    qualities: list[dict] = []
+
+    for i in range(n_iterations):
+        remove_pos, quality = sample_matched_nonph_lots(df, rng, threshold=threshold)
+        qualities.append(quality)
+        keep_mask = np.ones(n_total, dtype=bool)
+        keep_mask[remove_pos] = False
+        df_subset = df.iloc[keep_mask].copy().reset_index(drop=True)
+
+        scores_matched = _score_from_lot_subset(
+            df_subset, buyer_map, supplier_map, min_value_eur=min_value_eur,
+        )
+
+        stab = compare_rank_stability(scores_with, scores_matched)
+        composite_rhos.append(stab["spearman_rho"])
+        sens = compute_indicator_rank_sensitivity(scores_with, scores_matched)
+        ind4_row = sens[sens["indicator"] == "ind_4_repeat_winner"]
+        ind4_rhos.append(
+            float(ind4_row["spearman_rho"].iloc[0]) if len(ind4_row) > 0 else np.nan
+        )
+
+        if progress:
+            print(
+                f"  [matched {i + 1}/{n_iterations}] "
+                f"composite_rho={composite_rhos[-1]:.4f} "
+                f"ind4_rho={ind4_rhos[-1]:.4f} "
+                f"(exact={quality['exact']}, fb={quality['fallback']}, "
+                f"none={quality['no_match']})",
+                flush=True,
+            )
+
+    comp = np.array(composite_rhos, dtype=float)
+    ind4 = np.array(ind4_rhos, dtype=float)
+    n_removed = len(sample_matched_nonph_lots(df, np.random.default_rng(seed), threshold)[0])
+
+    return {
+        "n_removed_lots": n_removed,
+        "n_iterations": n_iterations,
+        "seed": seed,
+        "match_quality_first": qualities[0] if qualities else {},
+        "composite_rhos": [float(r) for r in composite_rhos],
+        "ind4_rhos": [float(r) for r in ind4_rhos],
+        "composite_rho_mean": float(np.nanmean(comp)),
+        "composite_rho_std": float(np.nanstd(comp)),
+        "composite_rho_min": float(np.nanmin(comp)),
+        "composite_rho_max": float(np.nanmax(comp)),
+        "ind4_rho_mean": float(np.nanmean(ind4)),
+        "ind4_rho_std": float(np.nanstd(ind4)),
+        "ind4_rho_min": float(np.nanmin(ind4)),
+        "ind4_rho_max": float(np.nanmax(ind4)),
     }
