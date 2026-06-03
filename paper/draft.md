@@ -6,6 +6,8 @@
 
 **Corresponding Author:** Stefan Marquart (stefan.marquart@gmx.de)
 
+**ORCID:** 0009-0003-7123-9852
+
 **Target Journal:** Data & Policy (Cambridge University Press)
 
 **Word Count Target:** 6,000–8,000 (excl. Appendix)
@@ -377,7 +379,7 @@ Additional quality checks performed but not pre-registered:
 
 ## Data Availability Statement
 
-The TED CSV Bulk Download data is publicly available under CC BY 4.0 license from the EU Publications Office. DÖE data is available under dl-de/by-2-0 license from https://oeffentlichevergabe.de/api/notice-exports. Analysis code, scoring configuration, entity resolution algorithms, and validation scripts are available at [anonymized for review; will be made available upon publication]. Processed datasets and entity resolution mappings are available upon request. Raw TED XML files can be retrieved via the TED API using the notice IDs provided in our supplementary materials.
+The TED CSV Bulk Download data is publicly available under CC BY 4.0 license from the EU Publications Office (https://data.europa.eu/datasets/ted-csv). DÖE data is available under dl-de/by-2-0 license from https://oeffentlichevergabe.de/api/notice-exports. All analysis code, scoring configuration, entity resolution algorithms, validation scripts, and Jupyter notebooks are available at https://github.com/smarqart-hash/ted-procurement-data-quality (MIT License), archived on Zenodo with DOI: 10.5281/zenodo.19071393. The repository includes SHA-256 checksums for raw data verification, a complete test suite (548 tests), and step-by-step reproduction instructions. Raw TED XML files can be retrieved via the TED API using the notice IDs provided in the repository.
 
 ## Ethics Statement
 
