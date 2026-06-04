@@ -269,35 +269,35 @@ em {
 <h2>4. Results</h2>
 <h3>4.1 Placeholder Origin</h3>
 <p>Of 115,494 German CPV-45 contract award notices, 15,983 (13.8% of all records; 16.5% of the 96,838 records with non-null VALUE_EURO) contain a VALUE_EURO below 100 EUR. The distribution of these values is bimodal: 99.4% are exactly 0.01 EUR or 1.00 EUR, with fewer than 30 values between 2 and 100 EUR (0.19% of placeholders). This bimodal spike pattern is inconsistent with genuine contract values for construction works above the EU threshold (approximately 5.4 million EUR) and suggests systematic placeholder entry. The EU threshold varied by regulatory period: 5.548 million EUR in 2018–2019, 5.350 million in 2020–2021, and 5.382 million in 2022–2023.</p>
-<p>To determine whether these values originate from national e-procurement systems (input artifact) or from TED's data processing pipeline (export artifact), we drew a stratified random sample of 20 records with VALUE_EURO = 0.01, stratified by award year. For each record, we retrieved the original TED XML notice via the TED API and inspected the <code>VAL_TOTAL</code> field. In all 20 cases, the XML source already contained the 0.01 value, confirming that placeholders originate from the submitting national systems rather than from TED's export pipeline (Table 3). The exact 95% confidence interval (Clopper-Pearson, chosen for its conservative coverage at small n) for the input-artifact proportion is [83.2%, 100.0%]. A robustness check excluding records from a single dominant buyer (Stadt Leipzig, n = 5) yielded identical results (15/15 input artifact, CI [77.3%, 100%]).</p>
-<p><strong>Threshold sensitivity.</strong> To assess whether results depend on the 100 EUR cutoff, we computed placeholder prevalence at four thresholds (Table 10). At the strictest cutoff (&lt; 1 EUR, capturing only sub-cent values), 11.1% of German records qualify as placeholders. At &lt; 2 EUR (capturing the bimodal spike of 0.01 and 1.00 EUR), the rate rises to 13.8%. Between 2 EUR and 100 EUR, only 30 additional records are captured (0.03 percentage points), confirming the sharp bimodal distribution. At &lt; 1,000 EUR, the rate increases by a further 0.01 percentage points. The stability across cutoffs confirms that the 100 EUR threshold is not arbitrary: virtually all affected records cluster at exactly 0.01 or 1.00 EUR (99.4% bimodality), and no genuine above-threshold construction contract value falls below 1,000 EUR given the EU threshold of approximately 5.4 million EUR.</p>
+<p>To determine whether these values originate from national e-procurement systems (input artifact) or from TED's data processing pipeline (export artifact), we drew a stratified random sample of 20 records with VALUE_EURO = 0.01, stratified by award year. For each record, we retrieved the original TED XML notice via the TED API and inspected the <code>VAL_TOTAL</code> field. In all 20 cases, the XML source already contained the 0.01 value, confirming that placeholders originate from the submitting national systems rather than from TED's export pipeline (Table 2). The exact 95% confidence interval (Clopper-Pearson, chosen for its conservative coverage at small n) for the input-artifact proportion is [83.2%, 100.0%]. A robustness check excluding records from a single dominant buyer (Stadt Leipzig, n = 5) yielded identical results (15/15 input artifact, CI [77.3%, 100%]).</p>
+<p><strong>Threshold sensitivity.</strong> To assess whether results depend on the 100 EUR cutoff, we computed placeholder prevalence at four thresholds (Table 3). At the strictest cutoff (&lt; 1 EUR, capturing only sub-cent values), 11.1% of German records qualify as placeholders. At &lt; 2 EUR (capturing the bimodal spike of 0.01 and 1.00 EUR), the rate rises to 13.8%. Between 2 EUR and 100 EUR, only 30 additional records are captured (0.03 percentage points), confirming the sharp bimodal distribution. At &lt; 1,000 EUR, the rate increases by a further 0.04 percentage points (52 additional records). The stability across cutoffs confirms that the 100 EUR threshold is not arbitrary: virtually all affected records cluster at exactly 0.01 or 1.00 EUR (99.4% bimodality), and no genuine above-threshold construction contract value falls below 1,000 EUR given the EU threshold of approximately 5.4 million EUR.</p>
 <h3>4.2 Country Comparison</h3>
 <p>To test whether placeholder contamination is specific to Germany or an EU-wide phenomenon, we analyzed the complete TED CSV bulk data for the three largest EU construction procurement markets after Germany: France (N = 149,228), Italy (N = 9,096), and Spain (N = 8,182)—covering the same CPV division 45, period 2018–2023.</p>
-<p>All three comparator countries show placeholder contamination, but at substantially lower rates than Germany (Table 2, Figure 2). At the &lt; 100 EUR threshold: France 2.3% (Wilson 95% CI [2.2%, 2.4%]), Spain 6.5% (CI [6.0%, 7.0%]), and Italy 0.9% (CI [0.8%, 1.2%]), compared to Germany's 13.8% (CI [13.6%, 14.0%]). At the &lt; 100 EUR threshold, the German rate is 2× higher than Spain, 6× higher than France, and 15× higher than Italy. However, Spain's elevated rate at this threshold is driven by values between 2 and 100 EUR (predominantly 5.00, 6.00, and 7.00 EUR), which may reflect unit prices in framework contracts rather than systematic placeholders. At the strictest threshold (&lt; 2 EUR, capturing only the bimodal 0.01/1.00 spike), the ranking shifts: Germany 13.8%, France 2.2%, Spain 1.6%, Italy 0.9%—making Germany's rate 6–15× higher than any comparator at this threshold.</p>
+<p>All three comparator countries show placeholder contamination, but at substantially lower rates than Germany (Table 4, Figure 2). At the &lt; 100 EUR threshold: France 2.3% (Wilson 95% CI [2.2%, 2.4%]), Spain 6.5% (CI [6.0%, 7.0%]), and Italy 0.9% (CI [0.8%, 1.2%]), compared to Germany's 13.8% (CI [13.6%, 14.0%]). At the &lt; 100 EUR threshold, the German rate is 2× higher than Spain, 6× higher than France, and 15× higher than Italy. However, Spain's elevated rate at this threshold is driven by values between 2 and 100 EUR (predominantly 5.00, 6.00, and 7.00 EUR), which may reflect unit prices in framework contracts rather than systematic placeholders. At the strictest threshold (&lt; 2 EUR, capturing only the bimodal 0.01/1.00 spike), the ranking shifts: Germany 13.8%, France 2.2%, Spain 1.6%, Italy 0.9%—making Germany's rate 6–15× higher than any comparator at this threshold.</p>
 <p>The placeholder value distributions differ characteristically across countries. In Germany and France, the dominant placeholder is 1.00 EUR (accounting for 92.7% of French placeholders). In Spain, the distribution is more dispersed, consistent with the framework-contract hypothesis noted above. Italy shows the cleanest data, with only 85 records below 100 EUR in 9,096 total.</p>
-<p>These population-level results revise our initial XML-based finding of 0/150 placeholders in comparator countries. At the original sample size of n = 50 per country, the minimal detectable effect was 3.2%—sufficient to detect Germany's 13.8% rate but insufficient to detect France's 2.3% or Italy's 0.9%. The population analysis demonstrates that placeholder contamination is an EU-wide phenomenon, though concentrated in German data by a factor of 6–15× depending on the comparator. A Fisher exact test confirms that the German rate differs significantly from each comparator (all p &lt; 0.001). We retain the XML-level verification (Section 4.1) as evidence of input-artifact origin, while the population-level analysis establishes the cross-country prevalence gradient (Table 2).</p>
+<p>These population-level results revise our initial XML-based finding of 0/150 placeholders in comparator countries. At the original sample size of n = 50 per country, the minimal detectable effect was 3.2%—sufficient to detect Germany's 13.8% rate but insufficient to detect France's 2.3% or Italy's 0.9%. The population analysis demonstrates that placeholder contamination is an EU-wide phenomenon, though concentrated in German data by a factor of 6–15× depending on the comparator. A Fisher exact test confirms that the German rate differs significantly from each comparator (all p &lt; 0.001). We retain the XML-level verification (Section 4.1) as evidence of input-artifact origin, while the population-level analysis establishes the cross-country prevalence gradient (Table 4).</p>
 <p>A methodological caveat applies to the cross-country comparison: the substantially different sample sizes (Germany N = 115,494; France N = 149,228; Italy N = 9,096; Spain N = 8,182) may partly reflect differences in reporting compliance rates. Countries with lower reporting volumes may disproportionately report high-value contracts where placeholder substitution is less likely—artificially depressing their placeholder rates. This concern applies primarily to Italy and Spain; France's sample is larger than Germany's, yet shows a placeholder rate of only 2.3%, effectively ruling out reporting selectivity as the sole explanation for the cross-country gradient.</p>
 <h3>4.3 Upstream Validation (DÖE)</h3>
 <p>The German national procurement platform "Datenservice Öffentlicher Einkauf" (DÖE) publishes procurement notices in the newer eForms-DE standard (European Commission, 2019), which was mandated from October 2023. We retrieved all CPV-45 notices from six monthly DÖE data exports sampled across a 14-month window (November 2023, January 2024, March 2024, June 2024, September 2024, December 2024), comprising 65,823 notices with 14,842 contract award notices (CANs).</p>
 <p>Among CAN-Standard notices with non-null contract values (n = 4,274), 447 (10.5%) contained placeholder values below 100 EUR (Wilson 95% CI [9.7%, 11.4%]). This confirms that the placeholder problem persists in the eForms era. Moreover, we identified a new placeholder type absent from historical TED data: 0.00 EUR, which accounts for 40.7% of DÖE placeholder values (compared to 40.7% at 0.01 EUR and 16.9% at 1.00 EUR). The 0.00 EUR variant appears to be enabled by the eForms-DE schema, which accepts zero values where legacy TED forms did not.</p>
-<p>The DÖE data also reveals a critical structural difference: 71.2% of CAN values are null (compared to 16.1% null in TED). German procurement law (Vergabeverordnung [Public Procurement Ordinance], §39 Abs. 6, hereafter §39(6) VgV) permits contracting authorities to withhold contract values when disclosure could harm legitimate commercial interests—providing a legal basis for null values but not for placeholder substitution. The distinction matters: a null value correctly signals missing data, while a placeholder value of 0.01 EUR mimics a genuine entry and contaminates value-dependent analyses (Table 4).</p>
+<p>The DÖE data also reveals a critical structural difference: 71.2% of CAN values are null (compared to 16.1% null in TED). German procurement law (Vergabeverordnung [Public Procurement Ordinance], §39 Abs. 6, hereafter §39(6) VgV) permits contracting authorities to withhold contract values when disclosure could harm legitimate commercial interests—providing a legal basis for null values but not for placeholder substitution. The distinction matters: a null value correctly signals missing data, while a placeholder value of 0.01 EUR mimics a genuine entry and contaminates value-dependent analyses (Table 5).</p>
 <h3>4.4 Sector Comparison</h3>
 <p>To assess whether placeholder contamination is specific to construction (CPV 45) or a cross-sector phenomenon, we analyzed DÖE data across all 42 CPV divisions. Construction ranks 38th of 42 divisions by placeholder rate (10.7% among records with non-null values; Bonferroni-adjusted 95% CI [9.4%, 12.3%]). The most affected sectors are education services (CPV 80, 87.2%), petroleum products (CPV 09, 51.8%), and transport services (CPV 60, 46.8%). Software packages (CPV 48) show a rate of 39.0%, and medical equipment (CPV 85) reaches 46.6%.</p>
-<p>A chi-squared test across all 42 divisions yields χ² = 1,451.2 (df = 41, p &lt; 10⁻²⁷⁷) with Cramér's V = 0.362, indicating a medium-strength association between sector and placeholder prevalence. A sensitivity check excluding the transitional month of November 2023 (when eForms was newly mandated) produces nearly identical results (Cramér's V = 0.357). We conclude that placeholder contamination is a system-wide problem across German procurement sectors, with construction being comparatively less affected than many service sectors (Table 5, Figure 3).</p>
+<p>A chi-squared test across all 42 divisions yields χ² = 1,451.2 (df = 41, p &lt; 10⁻²⁷⁷) with Cramér's V = 0.362, indicating a medium-strength association between sector and placeholder prevalence. A sensitivity check excluding the transitional month of November 2023 (when eForms was newly mandated) produces nearly identical results (Cramér's V = 0.357). We conclude that placeholder contamination is a system-wide problem across German procurement sectors, with construction being comparatively less affected than many service sectors (Table 6, Figure 3).</p>
 <p>The choice of CPV 45 (construction) as the primary analysis sector reflects both practical and methodological considerations. Construction is the largest EU public procurement market by volume and the sector on which existing integrity indicator frameworks—including the DIGIWHIST CRI—were primarily developed and validated (Fazekas &amp; Kocsis, 2020). The finding that even the least affected major sector shows a 10.7% placeholder rate strengthens rather than weakens our argument: if construction data is contaminated despite being comparatively clean, sectors with 40–87% placeholder rates face substantially greater analytical risk.</p>
 <h3>4.5 Cascade Effect on Indicators</h3>
 <p>The cascade mechanism of placeholder contamination operates through two direct pathways, one coverage effect, and one indirect analytical pathway (Figure 1).</p>
 <p><strong>Direct pathway 1 (indicator 5, price anomaly):</strong> Records with VALUE_EURO &lt; 100 EUR are excluded from Z-score computation and scored as NaN. This is the correct response—a placeholder value cannot be meaningfully compared to genuine contract values. However, it reduces indicator coverage for affected records, lowering the reliability of their composite scores.</p>
 <p><strong>Direct pathway 2 (indicator 6, contract splitting):</strong> The splitting algorithm searches for clusters of contracts from the same buyer that sum to near the EU threshold. Placeholder values of 0.01 EUR contribute negligibly to cluster sums, causing these records to score 0 regardless of whether genuine splitting occurred. This produces systematic false negatives for the 13.8% of all records affected (16.5% of records with non-null values).</p>
 <p><strong>Coverage effect (composite score):</strong> When indicator 5 returns NaN for placeholder records, the composite score is computed from fewer indicators—six instead of seven. This reduces the reliability of the composite score for 13.8% of all records without producing any visible error. The coverage effect is not a contamination of indicator values but a silent degradation of score quality that affects ranking-based analyses.</p>
-<p><strong>Indirect pathway (confounder analysis):</strong> We tested whether joint bidding (Bietergemeinschaften) is associated with higher integrity scores using coarsened exact matching (CEM). The naïve average treatment effect (ATE) was -0.446 (fewer bids received for joint-bidding contracts, a large effect). After adding placeholder status as a covariate—excluding records with VALUE_EURO &lt; 100 EUR—the ATE dropped to -0.260, a 42% reduction. Both estimates remain statistically significant and lead to the same qualitative conclusion (joint bidding is confounded by project complexity), but the effect magnitude differs substantially. This demonstrates that silent contamination affects not only indicator scores but also downstream causal analyses (Table 9).</p>
-<p>To verify that the numeric placeholder <em>value</em> does not carry independent integrity information—which would make filtering informationally destructive—we compared indicator distributions between placeholder and non-placeholder records using Cohen's d (Table 7). Four of six computable indicators show negligible differences (|d| &lt; 0.05): single bidder (d = -0.004), short deadline (d = -0.036), repeat winner (d = -0.025), and amendments (d = +0.044). Procedure transparency shows a small difference (d = +0.190), and contract splitting a medium difference (d = -0.430); the latter reflects the cascade artifact described above rather than a genuine integrity signal. This confirms that the fabricated numeric value is safe to discard for value-based indicators. It does not, however, imply that placeholder <em>status</em> is random: as Section 4.7 shows, whether a record carries a placeholder is itself associated with procedural context and is therefore worth retaining as a separate flag.</p>
+<p><strong>Indirect pathway (confounder analysis):</strong> We tested whether joint bidding (Bietergemeinschaften) is associated with the number of bids received using coarsened exact matching (CEM). The naïve group difference is large (−1.94 bids for joint-bidding contracts). After CEM-matching on project characteristics, the average treatment effect (ATE) is −0.446. Excluding placeholder records (VALUE_EURO &lt; 100 EUR) and re-matching shifts the CEM-ATE to −0.260—a 42% reduction relative to the placeholder-inclusive estimate. Both matched estimates lead to the same qualitative conclusion (joint bidding is confounded by project complexity), but the effect magnitude differs substantially. This demonstrates that silent contamination affects not only indicator scores but also downstream causal analyses (Table 7).</p>
+<p>To verify that the numeric placeholder <em>value</em> does not carry independent integrity information—which would make filtering informationally destructive—we compared indicator distributions between placeholder and non-placeholder records using Cohen's d (Table 8). Four of six computable indicators show negligible differences (|d| &lt; 0.05): single bidder (d = -0.004), short deadline (d = -0.036), repeat winner (d = -0.025), and amendments (d = +0.044). Procedure transparency shows a small difference (d = +0.190), and contract splitting a medium difference (d = -0.430); the latter reflects the cascade artifact described above rather than a genuine integrity signal. This confirms that the fabricated numeric value is safe to discard for value-based indicators. It does not, however, imply that placeholder <em>status</em> is random: as Section 4.7 shows, whether a record carries a placeholder is itself associated with procedural context and is therefore worth retaining as a separate flag.</p>
 <h3>4.6 Impact on Downstream Analysis</h3>
 <p>The cumulative effect of placeholder contamination on downstream analysis is substantial. In our initial exploratory analysis—before implementing the value filter—we examined the 50 highest-scoring records by composite integrity score among open-procedure contracts. Of these, 46 (92%) contained placeholder values (44 at 0.01 EUR, 1 at 0.10 EUR, 1 at 1.00 EUR), and manual inspection confirmed that their elevated scores were driven by placeholder-related indicator distortions (price anomaly returning extreme Z-scores, splitting detection failing) rather than genuine procurement irregularities. This 92% figure reflects the specific diagnostic step that revealed the placeholder problem; it is not a general claim about all anomaly detection but demonstrates how silent contamination concentrates in the upper tail of score distributions.</p>
-<p>To further assess the practical consequences, we conducted a systematic hypothesis sweep testing nine structural and contextual factors against integrity scores, and examined six investigative leads generated through exploratory analysis. Three of six leads fell entirely after statistical hardening—each traceable to placeholder contamination or base-rate artifacts rather than genuine procurement irregularities (details in Appendix C). This experience underscores a practical consequence of silent contamination: it generates plausible-looking analytical leads that consume research resources and risk misleading policy conclusions. The full hypothesis sweep results (Table 8) and lead investigation details are reported in Appendix C.</p>
+<p>To further assess the practical consequences, we conducted a systematic hypothesis sweep testing nine structural and contextual factors against integrity scores, and examined six investigative leads generated through exploratory analysis. Three of six leads fell entirely after statistical hardening—each traceable to placeholder contamination or base-rate artifacts rather than genuine procurement irregularities (details in Appendix C). This experience underscores a practical consequence of silent contamination: it generates plausible-looking analytical leads that consume research resources and risk misleading policy conclusions. The full hypothesis sweep results (Table 9) and lead investigation details are reported in Appendix C.</p>
 <h3>4.7 Rank Robustness and Indicator Sensitivity</h3>
 <p>The 92% finding (Section 4.6) shows that placeholder records concentrate in the upper tail of the score distribution, but it does not establish how much the <em>overall</em> ranking changes when placeholder records are removed. To quantify this, the analysis recomputed the full scoring pipeline—aggregation, entity resolution, all indicators, and the composite index—on the dataset with placeholder records removed (VALUE_EURO &lt; 100 EUR or null; 34,639 of 115,494 lot-level records), then compared the resulting notice-level ranking against the original using Spearman rank correlation on the 73,651 records common to both.</p>
-<p>The composite ranking shows moderate instability (ρ = 0.736). Decomposing this by indicator reveals that the instability is driven materially by a single indicator. Five of the seven indicators are near-perfectly stable under placeholder removal (Table 11): procedure transparency (ρ = 1.000), price anomaly (ρ = 1.000), single bidder (ρ = 0.997), contract splitting (ρ = 0.988), and short deadline (ρ = 0.987). Contract amendments is substantially but less perfectly stable (ρ = 0.827). The repeat-winner indicator (ind_4), by contrast, collapses entirely (ρ = 0.0003). When the composite is recomputed excluding ind_4, the ranking is almost perfectly stable (ρ = 0.995), establishing that the frequency-based repeat-winner indicator is the dominant source of the composite instability. (Per-indicator ρ here measures rank stability among the records common to both rankings; it does not quantify the value distortion among the removed placeholder records, which is the subject of Sections 4.5–4.6. This is why price anomaly shows ρ = 1.000 despite being directly compromised: its distortion is concentrated in the removed records, not the survivors.)</p>
+<p>The composite ranking shows moderate instability (ρ = 0.736). Decomposing this by indicator reveals that the instability is driven materially by a single indicator. Five of the seven indicators are near-perfectly stable under placeholder removal (Table 10): procedure transparency (ρ = 1.000), price anomaly (ρ = 1.000), single bidder (ρ = 0.997), contract splitting (ρ = 0.988), and short deadline (ρ = 0.987). Contract amendments is substantially but less perfectly stable (ρ = 0.827). The repeat-winner indicator (ind_4), by contrast, collapses entirely (ρ = 0.0003). When the composite is recomputed excluding ind_4, the ranking is almost perfectly stable (ρ = 0.995), establishing that the frequency-based repeat-winner indicator is the dominant source of the composite instability. (Per-indicator ρ here measures rank stability among the records common to both rankings; it does not quantify the value distortion among the removed placeholder records, which is the subject of Sections 4.5–4.6. This is why price anomaly shows ρ = 1.000 despite being directly compromised: its distortion is concentrated in the removed records, not the survivors.)</p>
 <p>This raises the question of whether the ind_4 collapse is specific to placeholder removal—which would constitute a placeholder-specific finding—or a generic sensitivity of frequency-based indicators to record deletion of this magnitude. The study tested this with two controls, each removing the same number of records (34,639) and recomputing the full pipeline. Random removal (100 iterations) collapsed ind_4 to the same degree (mean ρ = 0.012, SD 0.006); matched/fallback non-placeholder removal (15 iterations) likewise collapsed it (mean ρ = 0.003, SD 0.005). For the matched control, each removed record was matched to a placeholder record on buyer, year, CPV division, and procedure type, with progressive key relaxation where an exact cell was exhausted; exact matches accounted for 6,167 of 34,639 removed records and relaxed-key fallbacks for the remainder, so the control approximates rather than exactly reproduces the placeholder records' joint structure. The composite ranking under both controls was comparable to placeholder removal (random ρ = 0.773; matched ρ = 0.770; placeholder ρ = 0.736).</p>
 <p>The interpretation is therefore deliberately narrow. The repeat-winner indicator—a frequency-based count of buyer–supplier co-occurrences, and an <em>extension</em> this framework adds beyond the core DIGIWHIST CRI indicators—is not robust to record deletion of this magnitude. Placeholder removal exposes this fragility but does not by itself prove placeholder-specific causation: equal-size random and (approximately) matched removals collapse the indicator similarly. The core indicator set, which closely mirrors the DIGIWHIST CRI process indicators (single bidder, procedure type, decision period), remains near-perfectly stable (ρ = 0.995 excluding ind_4; controls not recomputed for this diagnostic subset). The small residual difference between placeholder and random removal in the composite (0.037) is confounded by the structural clustering of placeholder records and is reported here only as a non-causal observation. This robustness profile is itself a finding: practitioners building screening tools on frequency-based co-occurrence indicators should expect them to be sensitive to data cleaning and missing-data handling, whereas process-based indicators are comparatively resilient.</p>
 <p>A separate specification check addresses whether the framework's own design choice—merging indicator 3 (procedure type) and indicator 7 (no publication) into a single procedure-transparency indicator via the maximum, to avoid double-counting their documented redundancy (r = 0.840)—materially affects the ranking. Reconstructing the alternative eight-indicator specification, in which procedure type and no publication enter as two separate equally weighted indicators, and comparing its composite ranking against the published seven-indicator ranking yields near-identical orderings (Spearman ρ = 0.998, Kendall τ = 0.976, top-50 overlap 88%, n = 98,563). The merge is therefore a redundancy reduction with no material ranking consequence, not a result-determining modeling decision.</p>
@@ -386,7 +386,7 @@ em {
 <p><strong>Flank 4: eForms will solve the problem.</strong> Counterargument: DÖE data shows the problem persists (10.5%), is growing, and introduces a new variant (0.00 EUR). The BT-195 unpublished mechanism exists but is not consistently used.</p>
 <p><strong>Flank 5: Placeholders are randomly distributed.</strong> Counterargument: if placeholders were random, they would not bias analyses. Resolution: placeholder records are 2× overrepresented in investigative lead pairs (33.8% vs. 16.5% baseline among non-null-value records, Fisher's exact p &lt; 0.0001), demonstrating systematic non-random distribution that biases downstream anomaly detection.</p>
 <h2>Appendix B: Gate Review Protocol</h2>
-<p>Three validation gates were defined and committed to version control before data analysis:</p>
+<p>Three validation gates were defined and committed to version control before data analysis. The protocol table below documents the pre-registered pass/fail criteria and is intentionally not part of the numbered results tables (Tables 1–11); the underlying results appear in Tables 2, 4, and 11.</p>
 <table>
 <thead>
 <tr>
@@ -419,7 +419,7 @@ em {
 </table>
 <p>Gate G3 passed at the point estimate (86%) but the lower 95% CI bound (77.9%) falls below the threshold—a marginal result that we flag as a substantive limitation (Section 5.3). A stricter protocol requiring the lower CI bound to exceed the threshold would have required either a larger sample or a lower threshold. We report the result transparently and quantify the downstream impact of potential false positive merges in the limitations discussion.</p>
 <h2>Appendix C: Hypothesis Sweep and Investigative Leads</h2>
-<p>We conducted a systematic hypothesis sweep testing nine structural and contextual factors against integrity scores (Table 8). Of six testable hypotheses, five reached Bonferroni-corrected statistical significance (p &lt; 0.05/6). However, only two showed practically relevant effect sizes: procurement award criteria (H2, Cohen's d = 0.124, medium) and joint bidding (H4, naïve d = 1.766, large—but confounded, CEM-adjusted d = -0.260). The remaining significant hypotheses (lot division H3, framework agreements H6, geography H9) showed negligible effect sizes despite statistical significance, a consequence of the large sample size (N &gt; 90,000) that renders even trivial differences significant.</p>
+<p>We conducted a systematic hypothesis sweep testing nine structural and contextual factors against integrity scores (Table 9). Of six testable hypotheses, five reached Bonferroni-corrected statistical significance (p &lt; 0.05/6). However, only two showed practically relevant effect sizes: procurement award criteria (H2, Cohen's d = 0.124, medium) and joint bidding (H4, naïve d = 1.766, large—but confounded, CEM-adjusted d = -0.260). The remaining significant hypotheses (lot division H3, framework agreements H6, geography H9) showed negligible effect sizes despite statistical significance, a consequence of the large sample size (N &gt; 90,000) that renders even trivial differences significant.</p>
 <p>Of six investigative leads generated through exploratory analysis, three fell entirely after statistical hardening: Lead 1 (contract splitting) was consistent with base-rate expectations (Monte Carlo simulation: 30 observed vs. 48.1 expected, p = 1.0); Lead 2 (Bremen's elevated scores) normalized within a city-state comparison corridor (0.233 vs. 0.235 benchmark); Lead 4 (Frankfurt's anomaly) was explained by Bundesbank headquarters confounding. Of the remaining three leads, Lead 3 (buyer–supplier pair concentration) retained 189 of 214 pairs (88.3%) after removing circular and confounder-driven associations; Lead 5 (temporal shifts) showed insufficient sample size; and Lead 6 (OPE anomalies) yielded 125 of 200 plausible cases warranting further investigation. These results illustrate how silent contamination generates false leads: each initially plausible anomaly dissolved under statistical hardening, consuming analytical resources that could have been directed at genuine irregularities.</p>
 <p>Additional quality checks performed but not pre-registered:
 - Lot-vs-notice robustness check: 99.4% of placeholder values are exactly 0.01 or 1.00 at both lot and notice level, confirming consistency
@@ -430,88 +430,553 @@ em {
 <p><strong>Algorithm.</strong> Following the general framework for record linkage under uncertainty (Cohen, Ravikumar, &amp; Fienberg, 2003), entity resolution operates in two stages. Stage 1 normalizes names by lowercasing, stripping legal form suffixes (GmbH, AG, e.V., mbH), replacing Unicode variants (em-dashes, ligatures), and collapsing whitespace. Stage 2 clusters normalized names using fuzzy string matching via the rapidfuzz library (<code>token_sort_ratio</code> metric), with a similarity threshold of 85.</p>
 <p><strong>Validation.</strong> We classified 100 randomly sampled merge pairs (50 buyers, 50 suppliers), labeling each as true positive (TP, same organization) or false positive (FP, different organizations). Results: overall precision 86% (86/100 TP; Wilson 95% CI [77.9%, 91.5%]), buyer precision 84% (42/50), supplier precision 88% (44/50).</p>
 <p><strong>Error patterns.</strong> Buyer false positives were predominantly geographic confusions (e.g., "Gemeindeverwaltung Murg" merged with "Gemeindeverwaltung Salem"). Supplier false positives involved short similar names (e.g., "MDL Metallbau" merged with "Dodel Metallbau").</p>
-<p><strong>Threshold sensitivity (Table 6).</strong> At threshold 80: buyer reduction 47.6%, supplier reduction 18.8% (aggressive, high false positive risk). At threshold 85 (chosen): buyer reduction 39.1%, supplier reduction 12.6%. At threshold 90: buyer reduction 32.6%, supplier reduction 9.2%. At threshold 95: buyer reduction 28.1%, supplier reduction 6.9%. The threshold of 85 balances reduction rate against precision; higher thresholds miss legitimate merges, while lower thresholds produce unacceptable false positive rates.</p>
+<p><strong>Threshold sensitivity (Table 11).</strong> At threshold 80: buyer reduction 47.6%, supplier reduction 18.8% (aggressive, high false positive risk). At threshold 85 (chosen): buyer reduction 39.1%, supplier reduction 12.6%. At threshold 90: buyer reduction 32.6%, supplier reduction 9.2%. At threshold 95: buyer reduction 28.1%, supplier reduction 6.9%. The threshold of 85 balances reduction rate against precision; higher thresholds miss legitimate merges, while lower thresholds produce unacceptable false positive rates.</p>
 
 <h2>Tables</h2>
+<p><strong>Table 1. Dataset overview — field coverage and procedure distribution (German CPV 45, 2018–2023, N = 115,494).</strong> Coverage is the share of non-null records; procedure and notice types are shares of all records.</p>
 <table>
 <thead>
 <tr>
-<th>#</th>
-<th>Title</th>
-<th>Source</th>
-<th>Status</th>
+<th>Field / category</th>
+<th>Value</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>T1</td>
-<td>Dataset Overview (N, Coverage, PH-Rate)</td>
-<td>EDA analysis</td>
-<td>DONE (inline)</td>
+<td>Total records</td>
+<td>115,494</td>
 </tr>
 <tr>
-<td>T2</td>
-<td>Country Comparison (FR/IT/ES/DE, PH-Rate, Wilson CI) — UPDATED with population data</td>
-<td>CSV bulk analysis</td>
-<td>DONE (inline)</td>
+<td>VALUE_EURO coverage</td>
+<td>83.8% (96,838 non-null)</td>
 </tr>
 <tr>
-<td>T3</td>
-<td>API Sample (20 Records, XML Classification)</td>
-<td>api-stichprobe.md</td>
-<td>DONE (inline)</td>
+<td>NUMBER_OFFERS coverage</td>
+<td>83.2% (96,058 non-null)</td>
 </tr>
 <tr>
-<td>T4</td>
-<td>DÖE PH Rates (6 months, CAN vs all)</td>
-<td>doe-crosscheck.md</td>
-<td>DONE (inline)</td>
+<td>WIN_NAME coverage</td>
+<td>85.7% (99,021 non-null)</td>
 </tr>
 <tr>
-<td>T5</td>
-<td>Sector Comparison (Top CPV, PH-Rate, Bonferroni CI)</td>
-<td>doe-crosscheck.md</td>
-<td>DONE (inline)</td>
+<td>Procedure: open (OPE)</td>
+<td>90.6%</td>
 </tr>
 <tr>
-<td>T6</td>
-<td>Entity Resolution Precision (Auto, Manual, CI)</td>
-<td>er-validation.md</td>
-<td>DONE (inline)</td>
+<td>Procedure: negotiated w/o publication (NIC)</td>
+<td>5.8%</td>
 </tr>
 <tr>
-<td>T7</td>
-<td>Placeholder-Indicator Correlation (6 tests, Cohen's d)</td>
-<td>adversarial-flanken.md</td>
-<td>DONE (inline)</td>
+<td>Procedure: negotiated w/ publication (NOC)</td>
+<td>2.0%</td>
 </tr>
 <tr>
-<td>T8</td>
-<td>Hypothesis Overview (H1–H9, p, effect size)</td>
-<td>full-sweep-results.md</td>
-<td>DONE (inline)</td>
+<td>Procedure: restricted (RES)</td>
+<td>1.1%</td>
 </tr>
 <tr>
-<td>T9</td>
-<td>H4 Sensitivity Analysis (with/without PH, ATE, n)</td>
-<td>full-sweep-results.md</td>
-<td>DONE (inline)</td>
+<td>Notice: contract award (ID_TYPE = 3)</td>
+<td>91.8%</td>
 </tr>
 <tr>
-<td>T10</td>
-<td>Threshold Sensitivity (&lt; 1/10/100/1000 EUR, n_affected, bimodality)</td>
-<td>placeholder_sensitivity.py</td>
-<td>NEW</td>
+<td>Notice: modification (ID_TYPE = 6)</td>
+<td>8.0%</td>
 </tr>
 <tr>
-<td>T11</td>
-<td>Rank Robustness under Record Removal (per-indicator ρ, controls)</td>
-<td>rank_impact.py</td>
-<td>NEW</td>
+<td>Placeholder rate (VALUE_EURO &lt; 100 EUR)</td>
+<td>13.8% (16.5% of non-null)</td>
 </tr>
 </tbody>
 </table>
-<p><strong>Table 11. Rank robustness under record removal.</strong> Spearman rank correlation between the original notice-level ranking and a ranking recomputed after removing records, on records common to both. Per-indicator columns report placeholder removal; the composite row additionally reports random and matched controls (same number of removed records: 34,639).</p>
+<p><strong>Table 2. API/XML verification sample — origin of the 0.01 EUR placeholder (n = 20, stratified by award year).</strong> Each sampled record's TED XML source was inspected for the <code>VAL_TOTAL</code> field. All 20 records already carried 0.01 in the XML, confirming input-artifact origin (Clopper-Pearson 95% CI for the input-artifact proportion: [83.2%, 100.0%]).</p>
+<table>
+<thead>
+<tr>
+<th>Classification</th>
+<th>XML finding</th>
+<th>n</th>
+<th>Share</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Input artifact</td>
+<td>VAL_TOTAL = 0.01 present in source XML</td>
+<td>20</td>
+<td>100.0%</td>
+</tr>
+<tr>
+<td>Export artifact</td>
+<td>VAL_TOTAL absent (TED-inserted)</td>
+<td>0</td>
+<td>0.0%</td>
+</tr>
+<tr>
+<td>Discrepancy</td>
+<td>VAL_TOTAL = other value</td>
+<td>0</td>
+<td>0.0%</td>
+</tr>
+<tr>
+<td>XML error</td>
+<td>retrieval failure</td>
+<td>0</td>
+<td>0.0%</td>
+</tr>
+<tr>
+<td>Robustness (excl. Stadt Leipzig, n = 5)</td>
+<td>input artifact</td>
+<td>15/15</td>
+<td>100% (CI [77.3%, 100%])</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Table 3. Threshold sensitivity of the placeholder definition (German CPV 45).</strong> Prevalence is stable across cutoffs: virtually all affected records cluster at exactly 0.01 or 1.00 EUR (99.4% bimodality), so the 100 EUR cutoff is not arbitrary.</p>
+<table>
+<thead>
+<tr>
+<th>Cutoff</th>
+<th>Records below cutoff</th>
+<th>Share of all</th>
+<th>Share of non-null</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>&lt; 1 EUR</td>
+<td>12,828</td>
+<td>11.1%</td>
+<td>13.3%</td>
+</tr>
+<tr>
+<td>&lt; 2 EUR (bimodal spike)</td>
+<td>15,953</td>
+<td>13.8%</td>
+<td>16.5%</td>
+</tr>
+<tr>
+<td>&lt; 100 EUR (baseline)</td>
+<td>15,983</td>
+<td>13.8%</td>
+<td>16.5%</td>
+</tr>
+<tr>
+<td>&lt; 1,000 EUR</td>
+<td>16,035</td>
+<td>13.9%</td>
+<td>16.6%</td>
+</tr>
+<tr>
+<td>Records 2 ≤ value &lt; 100</td>
+<td>30</td>
+<td>+0.03 pp</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Table 4. Cross-country comparison of placeholder prevalence (CPV 45, 2018–2023, population-level).</strong> Rates at two thresholds with Wilson 95% confidence intervals, computed directly from the TED CSV bulk data for each country. The strict &lt; 2 EUR threshold captures only the bimodal 0.01/1.00 spike; the &lt; 100 EUR threshold additionally captures low non-spike values (relevant for Spain). At the strict threshold, Germany's rate is 6–15× higher than any comparator.</p>
+<table>
+<thead>
+<tr>
+<th>Country</th>
+<th>N</th>
+<th>&lt; 2 EUR rate</th>
+<th>Wilson 95% CI</th>
+<th>&lt; 100 EUR rate</th>
+<th>Wilson 95% CI</th>
+<th>Dominant placeholder</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Germany</td>
+<td>115,494</td>
+<td>13.8%</td>
+<td>[13.6%, 14.0%]</td>
+<td>13.8%</td>
+<td>[13.6%, 14.0%]</td>
+<td>0.01 EUR (80%)</td>
+</tr>
+<tr>
+<td>France</td>
+<td>149,228</td>
+<td>2.2%</td>
+<td>[2.2%, 2.3%]</td>
+<td>2.3%</td>
+<td>[2.2%, 2.4%]</td>
+<td>1.00 EUR (92.7%)</td>
+</tr>
+<tr>
+<td>Spain</td>
+<td>8,182</td>
+<td>1.6%</td>
+<td>[1.4%, 1.9%]</td>
+<td>6.5%</td>
+<td>[6.0%, 7.0%]</td>
+<td>dispersed (2–100 EUR)</td>
+</tr>
+<tr>
+<td>Italy</td>
+<td>9,096</td>
+<td>0.9%</td>
+<td>[0.8%, 1.1%]</td>
+<td>0.9%</td>
+<td>[0.8%, 1.2%]</td>
+<td>1.00 EUR (84 of 85)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Table 5. Upstream validation — placeholder rates in the German eForms platform (DÖE), CPV 45, six monthly exports.</strong> Among CAN-standard notices with non-null values, placeholders persist in the eForms era; the rate rises over the ramp-up period. Of all DÖE placeholders, 40.7% are 0.01 EUR, 40.7% the new 0.00 EUR variant, and 16.9% are 1.00 EUR.</p>
+<table>
+<thead>
+<tr>
+<th>Month</th>
+<th>CPV-45 notices</th>
+<th>with value</th>
+<th>NULL</th>
+<th>placeholder</th>
+<th>PH rate (of valued)</th>
+<th>NULL rate</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2023-11</td>
+<td>8,943</td>
+<td>419</td>
+<td>1,759</td>
+<td>7</td>
+<td>1.7%</td>
+<td>80.8%</td>
+</tr>
+<tr>
+<td>2024-01</td>
+<td>10,018</td>
+<td>659</td>
+<td>2,116</td>
+<td>53</td>
+<td>8.0%</td>
+<td>76.3%</td>
+</tr>
+<tr>
+<td>2024-03</td>
+<td>13,308</td>
+<td>700</td>
+<td>2,561</td>
+<td>49</td>
+<td>7.0%</td>
+<td>78.5%</td>
+</tr>
+<tr>
+<td>2024-06</td>
+<td>12,688</td>
+<td>816</td>
+<td>3,052</td>
+<td>97</td>
+<td>11.9%</td>
+<td>78.9%</td>
+</tr>
+<tr>
+<td>2024-09</td>
+<td>10,879</td>
+<td>1,004</td>
+<td>2,423</td>
+<td>136</td>
+<td>13.5%</td>
+<td>70.7%</td>
+</tr>
+<tr>
+<td>2024-12</td>
+<td>9,987</td>
+<td>1,211</td>
+<td>1,904</td>
+<td>174</td>
+<td>14.4%</td>
+<td>61.1%</td>
+</tr>
+<tr>
+<td>Total</td>
+<td>65,823</td>
+<td>4,809</td>
+<td>13,815</td>
+<td>516</td>
+<td>10.7%</td>
+<td>74.2%</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Table 6. Sector comparison — placeholder prevalence across CPV divisions (DÖE, six months, divisions with N ≥ 50, Bonferroni-adjusted Wilson CIs).</strong> Construction (CPV 45) ranks 38th of 42 divisions; the problem is cross-sector. χ²(41) = 1,451.2, p &lt; 10⁻²⁷⁷, Cramér's V = 0.362 (medium).</p>
+<table>
+<thead>
+<tr>
+<th>CPV</th>
+<th>Sector</th>
+<th>N (valued)</th>
+<th>placeholder</th>
+<th>PH rate (of valued)</th>
+<th>Bonferroni 95% CI</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>80</td>
+<td>Education</td>
+<td>274</td>
+<td>239</td>
+<td>87.2%</td>
+<td>[79.3%, 92.4%]</td>
+</tr>
+<tr>
+<td>09</td>
+<td>Petroleum / gas</td>
+<td>166</td>
+<td>86</td>
+<td>51.8%</td>
+<td>[39.5%, 63.9%]</td>
+</tr>
+<tr>
+<td>60</td>
+<td>Transport services</td>
+<td>109</td>
+<td>51</td>
+<td>46.8%</td>
+<td>[32.3%, 61.9%]</td>
+</tr>
+<tr>
+<td>85</td>
+<td>Health</td>
+<td>103</td>
+<td>48</td>
+<td>46.6%</td>
+<td>[31.7%, 62.1%]</td>
+</tr>
+<tr>
+<td>48</td>
+<td>Software</td>
+<td>269</td>
+<td>105</td>
+<td>39.0%</td>
+<td>[30.0%, 48.9%]</td>
+</tr>
+<tr>
+<td>72</td>
+<td>IT services</td>
+<td>323</td>
+<td>119</td>
+<td>36.8%</td>
+<td>[28.7%, 45.8%]</td>
+</tr>
+<tr>
+<td>79</td>
+<td>Business services</td>
+<td>343</td>
+<td>124</td>
+<td>36.2%</td>
+<td>[28.3%, 44.9%]</td>
+</tr>
+<tr>
+<td>71</td>
+<td>Architecture / engineering</td>
+<td>1,875</td>
+<td>415</td>
+<td>22.1%</td>
+<td>[19.2%, 25.4%]</td>
+</tr>
+<tr>
+<td>45</td>
+<td>Construction (rank 38/42)</td>
+<td>4,807</td>
+<td>516</td>
+<td>10.7%</td>
+<td>[9.4%, 12.3%]</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Table 7. Confounder sensitivity — joint bidding (H4) effect on number of bids, with and without placeholder records (coarsened exact matching).</strong> Controlling for project characteristics via CEM and additionally excluding placeholder records shifts the effect estimate by 42%, while the qualitative conclusion (joint bidding confounded by project complexity) is unchanged. ATE in number of bids received.</p>
+<table>
+<thead>
+<tr>
+<th>Specification</th>
+<th>Naïve ATE</th>
+<th>CEM ATE</th>
+<th>n matched (CEM)</th>
+<th>match rate</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>With placeholders (N = 88,462)</td>
+<td>−1.94</td>
+<td>−0.446</td>
+<td>3,999</td>
+<td>4.5%</td>
+</tr>
+<tr>
+<td>Without placeholders (N = 74,347)</td>
+<td>−0.92</td>
+<td>−0.260</td>
+<td>2,903</td>
+<td>3.9%</td>
+</tr>
+<tr>
+<td>Effect-size shift (CEM)</td>
+<td>—</td>
+<td>42% reduction</td>
+<td>—</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Table 8. Placeholder vs. non-placeholder indicator distributions (Cohen's d, Bonferroni-corrected over 6 tests).</strong> Five of six computable indicators show negligible differences (|d| &lt; 0.05); the procedure-transparency difference is small, and the contract-splitting difference is a methodological cascade artifact (placeholders force ind_6 to 0), not a genuine integrity signal. Price anomaly (ind_5) is not computable for placeholder records (value → NaN).</p>
+<table>
+<thead>
+<tr>
+<th>Indicator</th>
+<th>Mean (PH)</th>
+<th>Mean (non-PH)</th>
+<th>Diff</th>
+<th>p (Bonf.)</th>
+<th>Cohen's d</th>
+<th>Interpretation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ind_1 single bidder</td>
+<td>0.500</td>
+<td>0.502</td>
+<td>−0.001</td>
+<td>1.000</td>
+<td>−0.004</td>
+<td>no difference</td>
+</tr>
+<tr>
+<td>ind_2 short deadline</td>
+<td>0.454</td>
+<td>0.458</td>
+<td>−0.004</td>
+<td>0.0001</td>
+<td>−0.036</td>
+<td>negligible</td>
+</tr>
+<tr>
+<td>ind_3 procedure transparency</td>
+<td>0.062</td>
+<td>0.031</td>
+<td>+0.031</td>
+<td>&lt;0.0001</td>
+<td>+0.190</td>
+<td>small effect</td>
+</tr>
+<tr>
+<td>ind_4 repeat winner</td>
+<td>0.468</td>
+<td>0.474</td>
+<td>−0.006</td>
+<td>0.043</td>
+<td>−0.025</td>
+<td>negligible</td>
+</tr>
+<tr>
+<td>ind_5 price anomaly</td>
+<td>—</td>
+<td>0.232</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>not computable (PH → NaN)</td>
+</tr>
+<tr>
+<td>ind_6 contract splitting</td>
+<td>0.000</td>
+<td>0.041</td>
+<td>−0.041</td>
+<td>&lt;0.0001</td>
+<td>−0.430</td>
+<td>medium (cascade artifact)</td>
+</tr>
+<tr>
+<td>ind_8 contract amendments</td>
+<td>0.002</td>
+<td>0.001</td>
+<td>+0.001</td>
+<td>1.000</td>
+<td>+0.044</td>
+<td>no difference</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Table 9. Hypothesis sweep — nine structural and contextual factors against integrity scores (Bonferroni-corrected, α = 0.05/6 for the six testable hypotheses).</strong> Five of six reach significance, but only H2 and H4 show practically relevant effect sizes; the others are significant only because of the large sample (N &gt; 90,000).</p>
+<table>
+<thead>
+<tr>
+<th>Hypothesis</th>
+<th>Result</th>
+<th>p (raw)</th>
+<th>p (Bonferroni)</th>
+<th>Effect size</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>H1 central purchasing</td>
+<td>not significant</td>
+<td>0.508</td>
+<td>1.000</td>
+<td>0.002 (negligible)</td>
+</tr>
+<tr>
+<td>H2 award criterion</td>
+<td>significant</td>
+<td>8.0e-17</td>
+<td>4.8e-16</td>
+<td>0.124 (medium)</td>
+</tr>
+<tr>
+<td>H3 lot division</td>
+<td>significant</td>
+<td>2.5e-209</td>
+<td>1.5e-208</td>
+<td>0.008 (negligible)</td>
+</tr>
+<tr>
+<td>H4 joint bidding</td>
+<td>significant</td>
+<td>4.8e-14</td>
+<td>2.9e-13</td>
+<td>1.766 (large; confounded)</td>
+</tr>
+<tr>
+<td>H5 EU funds</td>
+<td>differentiated</td>
+<td>—</td>
+<td>—</td>
+<td>ind_1/2/6 significant</td>
+</tr>
+<tr>
+<td>H6 framework agreement</td>
+<td>significant</td>
+<td>5.2e-3</td>
+<td>3.1e-2</td>
+<td>0.018 (negligible)</td>
+</tr>
+<tr>
+<td>H7–H8 context flags</td>
+<td>not testable</td>
+<td>—</td>
+<td>—</td>
+<td>data unavailable</td>
+</tr>
+<tr>
+<td>H9 geography</td>
+<td>significant</td>
+<td>4.2e-11</td>
+<td>2.5e-10</td>
+<td>0.003 (negligible)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Table 10. Rank robustness under record removal.</strong> Spearman rank correlation between the original notice-level ranking and a ranking recomputed after removing records, on records common to both. Per-indicator columns report placeholder removal; the composite row additionally reports random and matched controls (same number of removed records: 34,639).</p>
 <table>
 <thead>
 <tr>
@@ -579,6 +1044,84 @@ em {
 </tbody>
 </table>
 <p><em>Notes:</em> Per-indicator and composite ρ measure rank stability among the records common to both rankings; they do not quantify value distortion among the removed placeholder records (Sections 4.5–4.6). The composite instability is driven materially by ind_4 (repeat winner), a frequency-based extension beyond the core DIGIWHIST CRI indicators. ind_4 collapses under placeholder, random, and matched/fallback removal alike, indicating generic sensitivity to record deletion of this magnitude rather than placeholder-specific causation. The matched control matched on buyer, year, CPV division, and procedure type with progressive key relaxation; 6,167 of 34,639 removed records were exact matches and the remainder relaxed-key fallbacks. "Composite excluding ind_4" was recomputed only under placeholder removal (diagnostic subset), not under the controls. The within-buyer CRI-proxy comparison (Section 4.7) is computed separately (Cohen's d = 0.937, n = 485 buyers).</p>
+<p><strong>Table 11. Entity resolution validation — manual precision and threshold sensitivity.</strong> Manual classification of 100 merge pairs (50 buyers, 50 suppliers) yields 86% precision (Gate G3 threshold 85%; lower CI bound 77.9% — flagged as a limitation, Section 5.3). The reduction rate is most informative at threshold 85, which sits at the knee of the buyer-reduction curve.</p>
+<table>
+<thead>
+<tr>
+<th>Panel A: Precision (threshold 85)</th>
+<th>n</th>
+<th>TP</th>
+<th>FP</th>
+<th>Precision</th>
+<th>Wilson 95% CI</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Buyers</td>
+<td>50</td>
+<td>42</td>
+<td>8</td>
+<td>84.0%</td>
+<td>[71.5%, 91.7%]</td>
+</tr>
+<tr>
+<td>Suppliers</td>
+<td>50</td>
+<td>44</td>
+<td>6</td>
+<td>88.0%</td>
+<td>[76.2%, 94.4%]</td>
+</tr>
+<tr>
+<td>Combined</td>
+<td>100</td>
+<td>86</td>
+<td>14</td>
+<td>86.0%</td>
+<td>[77.9%, 91.5%]</td>
+</tr>
+<tr>
+<td>Automated estimate (strict, fuzzy ≥ 70 = TP)</td>
+<td>100</td>
+<td>93</td>
+<td>7</td>
+<td>93.0%</td>
+<td>[86.3%, 96.6%]</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Panel B: Threshold sensitivity</th>
+<th>Buyer reduction</th>
+<th>Supplier reduction</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Threshold 80</td>
+<td>47.6%</td>
+<td>18.8%</td>
+</tr>
+<tr>
+<td>Threshold 85 (chosen)</td>
+<td>39.1%</td>
+<td>12.6%</td>
+</tr>
+<tr>
+<td>Threshold 90</td>
+<td>32.6%</td>
+<td>9.2%</td>
+</tr>
+<tr>
+<td>Threshold 95</td>
+<td>28.1%</td>
+<td>6.9%</td>
+</tr>
+</tbody>
+</table>
 <h2>Figures</h2>
 <table>
 <thead>
