@@ -20,9 +20,11 @@ results subsections were added — §4.7 (Rank Robustness and Indicator Sensitiv
 (Relation to Established Composite Indicators) — which together answer Reviewer 4's central
 questions and Reviewer 2's robustness request; (3) the manuscript was converted throughout to an
 impersonal scholarly register; (4) the software-origin mechanism is now consistently flagged as
-*hypothesized* in the abstract, discussion, and conclusion. In addition, three citation details
-were corrected (one author name, one author list, one page range) based on cross-checking against
-the original publications; no bibliographic entry was substantively replaced or removed.
+*hypothesized* in the abstract, discussion, and conclusion. In addition, during a systematic
+cross-check of all quoted and high-risk references against their primary sources, several citation
+details were corrected: two author attributions, one author list, one page range, one conference-
+venue name, and one DOI. No analytical claim depended on these details, and the underlying findings
+are unaffected; the corrections are reported here in the interest of full transparency.
 
 All line numbers below refer to the revised manuscript.
 
