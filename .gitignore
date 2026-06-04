@@ -74,3 +74,7 @@ requirements-phase2.in
 notebooks/fig_06_network_interactive.html
 notebooks/fig_05_network.png
 notebooks/fig_06_network_static.png
+
+# Generierte Standalone-Figure-PDFs (aus paper/figures/*.py; build_pdf.py nutzt die PNG)
+# Verursachten 0-Byte-Binaer-Rauschen bei jedem PDF-Build. PNG + .py bleiben getrackt.
+paper/figures/*.pdf
