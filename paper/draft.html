@@ -217,11 +217,12 @@ em {
 <p>The remainder of this paper is structured as follows. Section 2 reviews related work on procurement integrity indicators, data quality in administrative records, and the distinction between missing and corrupted data. Section 3 describes our dataset, audit methodology, indicator framework, and version-controlled quality gates. Section 4 presents results on placeholder origin, cross-country comparison, upstream validation, sector analysis, and the cascade effect on downstream analyses. Section 5 discusses implications, including a taxonomy of missing versus placeholder values, recommendations, and limitations. Section 6 concludes.</p>
 
 <h2>2. Related Work</h2>
+<p>In this paper, a <em>placeholder value</em> is a fixed, nominal number—most commonly 0.01 EUR or 1.00 EUR—that a data provider enters into a field instead of the true amount or instead of leaving the field empty. Unlike a blank (null) entry, which openly signals that a value is absent, a placeholder looks like a genuine figure and is therefore counted as present by routine completeness checks. <em>Placeholder contamination</em> is the resulting situation in which a non-trivial share of a field's apparently valid entries are in fact such stand-in values, silently distorting any analysis that treats the field as real. This section reviews the three literatures this problem touches: procurement integrity indicators, data quality in procurement research, and data quality in information systems.</p>
 <p><strong>Integrity indicators in procurement.</strong> The conceptual foundation for statistical integrity indicators in public procurement was established by Fazekas, Tóth, and King (2016), who developed a set of "red flag" indicators based on process characteristics observable in administrative data. This approach was scaled to 35 European countries through the DIGIWHIST project, which produced the Corruption Risk Indicator (CRI)—a composite index combining single-bidder rates, procedure types, decision periods, and other process variables (Fazekas &amp; Kocsis, 2020). The CRI methodology relies on equal weighting of binary or normalized indicators, an approach we adopt in this study. Subsequent work by Decarolis, Fisman, Pinotti, and Vannutelli (2020) applied similar indicators to Italian procurement, demonstrating associations between indicator scores and subsequent judicial investigations. The OECD's Government at a Glance series (OECD, 2023) and Charron, Dijkstra, and Lapuente's European Quality of Government Index (2015) both incorporate procurement-derived metrics, reinforcing the policy relevance of indicator-based approaches.</p>
 <p><strong>Data quality in procurement research.</strong> Despite the growing influence of these approaches, the data quality of the underlying TED records has received limited systematic attention. Prier, Prysmakova, and McCue (2018) provided the most comprehensive early assessment of TED CSV data, documenting pervasive completeness and consistency issues and concluding that the dataset "is not for the faint of heart"—but their analysis focused on missing values and structural inconsistencies, not on the presence of systematically entered placeholder amounts. Csáki and Prier (2018) similarly catalogued quality dimensions of procurement open data, noting that "no current quality frameworks appear readily able to help" assess TED's data quality, yet without identifying specific placeholder mechanisms. The FOPPA database documentation (Potin et al., 2023) goes furthest in acknowledging the problem's contours: contract prices are "missing in 31% of the lots" and "the prices indicated in the rest of the lots are known to be unreliable, as mentioned in several reports on TED data quality"—but does not investigate <em>why</em> they are unreliable or identify fixed nominal amounts as a specific failure mode. The European Court of Auditors' Special Report 28/2023 identified structural deficiencies in e-procurement implementation across member states but focused on process compliance rather than data field reliability. The OECD's Methodology for Assessing Procurement Systems (MAPS, 2018) provides a framework for evaluating procurement system quality, including data integrity, but focuses on institutional assessments rather than field-level statistical auditing.</p>
 <p>Outside TED, Bonina and Eaton (2022) documented the closest analogue to our finding: in the UK's Contracts Finder database, buyers "frequently provide value entries with zero for the sake of compliance," with zero-value contracts exceeding 10% annually since the platform's launch. Their work demonstrates that compliance-driven placeholder entry is not unique to German e-procurement software—but occurs in a different system with different field constraints, and the authors did not trace cascade effects through downstream analyses. Our three-stage audit method could be applied to verify whether UK zero-value entries exhibit similar cascade effects on procurement integrity indicators.</p>
 <p>The gap in the literature is thus not the absence of data quality concerns—these have been raised repeatedly—but the absence of <em>diagnosis</em>. While prior work has documented missing contract values as a persistent quality challenge (Potin et al., 2023; Prier et al., 2018; Csáki &amp; Prier, 2018) and compliance-driven placeholder entry in other procurement systems (Bonina &amp; Eaton, 2022), no study has identified the specific mechanism of fixed nominal placeholder amounts in TED, quantified their country-specific prevalence, or traced their cascade effects through multi-indicator scoring systems.</p>
-<p><strong>Data quality in the IS and database literature.</strong> Our concept of "silent data corruption" connects to the broader data quality literature in information systems. Rahm and Do (2000) established a taxonomy of data quality problems distinguishing single-source issues (including dummy values and missing values disguised as defaults) from multi-source integration problems—a framework that directly describes the TED placeholder mechanism. Abedjan, Chu, Deng, Fernandez, and Ouzzani (2016) surveyed automated data profiling techniques, including distributional anomaly detection, that could be applied to TED quality assurance. The EU Open Data Maturity Report (data.europa.eu, 2024) evaluates open data quality across member states but relies on completeness and accessibility metrics that would classify placeholder-contaminated fields as high-quality. Our findings suggest that such frameworks should incorporate field-level integrity checks alongside completeness measures.</p>
+<p><strong>Data quality in the information systems and database literature.</strong> Our concept of "silent data corruption" connects to the broader data quality literature in information systems (IS). Rahm and Do (2000) established a taxonomy of data quality problems distinguishing single-source issues (including dummy values and missing values disguised as defaults) from multi-source integration problems—a framework that directly describes the TED placeholder mechanism. Abedjan, Chu, Deng, Fernandez, and Ouzzani (2016) surveyed automated data profiling techniques, including distributional anomaly detection, that could be applied to TED quality assurance. The EU Open Data Maturity Report (data.europa.eu, 2024) evaluates open data quality across member states but relies on completeness and accessibility metrics that would classify placeholder-contaminated fields as high-quality. Our findings suggest that such frameworks should incorporate field-level integrity checks alongside completeness measures.</p>
 <p><strong>Missing data versus silent corruption.</strong> The statistical literature distinguishes three missing-data mechanisms: missing completely at random (MCAR), missing at random (MAR), and missing not at random (MNAR) (Rubin, 1976; Little &amp; Rubin, 2019). Standard handling assumes that missingness is observable—i.e., that missing values are coded as null. Placeholder values violate this assumption: they are structurally MNAR (the true value is withheld for systematic reasons) but are coded as non-null, making the missingness invisible to standard pipelines. This creates what we term "silent data corruption"—a data quality failure that passes all standard completeness checks. The distinction matters because the growing literature on data quality in government IT systems (Janssen et al., 2020; Wirtz &amp; Müller, 2019) focuses primarily on completeness and timeliness metrics, which would classify a placeholder-contaminated dataset as having <em>higher</em> quality than one with honest null values.</p>
 <p><strong>Cascade effects in composite indicators.</strong> The methodological literature on composite indicators warns against ignoring data quality in constituent variables. Nardo, Saisana, Saltelli, and Tarantola (2005) demonstrated that measurement error in individual components can propagate non-linearly through aggregation, particularly when indicators are correlated. Saisana and Tarantola (2002) recommended sensitivity analysis and uncertainty quantification as standard practice for composite indices. Our study provides an empirical demonstration of this theoretical concern in the specific context of procurement integrity scoring.</p>
 
@@ -234,13 +235,52 @@ em {
 <p>TED records identify contracting authorities and suppliers through free-text name fields with substantial variation in spelling and formatting. We apply a two-stage entity resolution algorithm: normalization (lowercasing, legal suffix stripping, Unicode standardization) followed by fuzzy string matching (rapidfuzz library, <code>token_sort_ratio</code>, threshold = 85). This reduces 8,046 unique buyer names to 4,902 canonical entities (39.1% reduction) and 38,541 supplier names to 23,198 entities (39.8% reduction). Manual validation of 100 randomly sampled merge pairs yields 86% precision (Wilson 95% CI [77.9%, 91.5%]). Full methodological details, error analysis, and threshold sensitivity results are reported in Appendix D.</p>
 <h3>3.3 Integrity Indicator Framework</h3>
 <p>We construct seven integrity indicators following the DIGIWHIST methodology (Fazekas &amp; Kocsis, 2020), with modifications for temporal normalization and entity resolution. Each indicator produces a score between 0 (no anomaly signal) and 1 (maximum anomaly signal). The composite integrity score is the equally weighted arithmetic mean of all computable indicators, following DIGIWHIST's approach of avoiding subjective weighting schemes.</p>
+<p>The framework starts from the eight-indicator DIGIWHIST scheme and reduces it to seven by merging two redundant indicators, as summarized below. The original index positions are retained as computational identifiers (e.g., ind_8) to preserve consistency with the released code, configuration files, and replication data; consequently there is no separate indicator labeled ind_7 in our scheme.</p>
+<table>
+<thead>
+<tr>
+<th>Original DIGIWHIST scheme</th>
+<th>This framework (7 indicators)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Indicator 1 — single bidder</td>
+<td>ind_1 single bidder</td>
+</tr>
+<tr>
+<td>Indicator 2 — short decision period</td>
+<td>ind_2 short deadline</td>
+</tr>
+<tr>
+<td>Indicator 3 — procedure type + Indicator 7 — no call for tenders</td>
+<td>ind_3 procedure transparency (merged via max)</td>
+</tr>
+<tr>
+<td>Indicator 4 — repeat winner</td>
+<td>ind_4 repeat winner</td>
+</tr>
+<tr>
+<td>Indicator 5 — price anomaly</td>
+<td>ind_5 price anomaly</td>
+</tr>
+<tr>
+<td>Indicator 6 — contract splitting</td>
+<td>ind_6 contract splitting</td>
+</tr>
+<tr>
+<td>Indicator 8 — contract amendments</td>
+<td>ind_8 contract amendments (label retained)</td>
+</tr>
+</tbody>
+</table>
 <p>The seven indicators are:</p>
 <ol>
 <li>
 <p><strong>Single bidder</strong> (ind_1): Whether only one bid was received—i.e., whether a contract attracted unusually few bids compared to similar contracts in the same sector and time period. Normalized as a Z-score within CPV group and half-year cohort. Requires NUMBER_OFFERS field.</p>
 </li>
 <li>
-<p><strong>Short deadline</strong> (ind_2): Whether bidders were given unusually little time to prepare their offers—specifically, whether the submission deadline falls below the legal minimum or CPV-group median, accounting for procedure-specific minimum periods. Requires DT_DISPATCH and DT_DEADLINE fields.</p>
+<p><strong>Short deadline</strong> (ind_2): An unusually short <em>decision period</em>—operationalized as the number of days between the dispatch of the notice (DT_DISPATCH) and the contract award (DT_AWARD), Z-scored within CPV group × procedure type (× half-year cohort under temporal normalization), with a shorter-than-typical period yielding a higher score. This corresponds conceptually to the "decision period" process indicator in the DIGIWHIST CRI (Fazekas &amp; Kocsis, 2020) and the duration-based red flags of Decarolis et al. (2020), rather than the submission-window-versus-legal-minimum construct: TED award notices reliably carry dispatch and award dates, whereas tender submission deadlines are inconsistently populated. The absolute difference is used because, for a non-trivial share of award notices, the recorded award date precedes the dispatch date (a known TED date-ordering inconsistency); the indicator therefore measures the magnitude of the dispatch-to-award interval rather than its sign. Requires DT_DISPATCH and DT_AWARD fields.</p>
 </li>
 <li>
 <p><strong>Procedure transparency</strong> (ind_3): Combined measure of procedure type restrictiveness and publication status, computed as max(procedure_type_score, no_publication_score). Open procedures score 0, restricted 0.3, negotiated 0.7, direct award 1.0. This indicator merges the original DIGIWHIST indicators for procedure type and missing call for tenders, which exhibited Pearson r = 0.84 in our data—exceeding the conventional threshold of r &gt; 0.80 for redundancy in composite indicators (Nardo et al., 2005). The merger avoids double-counting a single latent construct (procedure restrictiveness) while preserving the information from both original indicators via the max() aggregation.</p>
@@ -249,13 +289,13 @@ em {
 <p><strong>Repeat winner</strong> (ind_4): Whether the same supplier repeatedly wins contracts from the same buyer—an indicator of potentially entrenched relationships. Normalized by CPV market concentration to account for sectors where few suppliers exist. Uses entity-resolved buyer and supplier names.</p>
 </li>
 <li>
-<p><strong>Price anomaly</strong> (ind_5): Z-score of log-transformed contract value within CPV group and half-year cohort. In our initial specification (v1.0), all non-null VALUE_EURO values entered the computation. The placeholder filter (VALUE_EURO &lt; 100 EUR → NaN) was introduced in scoring v1.2 as a direct consequence of the findings reported in Section 4; see Section 4.5 for the cascade analysis motivating this change.</p>
+<p><strong>Price anomaly</strong> (ind_5): Z-score of log-transformed contract value within CPV group and half-year cohort. This is <em>not</em> a Benford's-Law test: Benford's Law examines the frequency distribution of leading digits across many values, whereas this indicator measures whether a <em>single</em> contract's value is an outlier relative to the distribution of comparable contracts—specifically, the standardized deviation of log(VALUE_EURO) from the mean of its CPV-group × half-year cohort, so that both unusually high and unusually low values (including near-zero placeholders) produce extreme scores. The contract value thus enters directly as the quantity being assessed, which is precisely why a fabricated placeholder value distorts this indicator (Section 4.5). In our initial specification (v1.0), all non-null VALUE_EURO values entered the computation. The placeholder filter (VALUE_EURO &lt; 100 EUR → NaN) was introduced in scoring v1.2 as a direct consequence of the findings reported in Section 4; see Section 4.5 for the cascade analysis motivating this change.</p>
 </li>
 <li>
 <p><strong>Contract splitting</strong> (ind_6): Whether the same buyer awards multiple contracts in the same CPV group within a 60-day window, with the sum approaching the EU threshold. Uses entity-resolved buyer names. As with ind_5, the v1.2 filter (VALUE_EURO &lt; 100 EUR → score 0) was introduced after discovering the placeholder problem.</p>
 </li>
 <li>
-<p><strong>Contract amendments</strong> (ind_8): Rate of contract modifications (ID_TYPE = 6) per buyer, following Decarolis et al. (2020) and Open Contracting Partnership (2024). Uses entity-resolved buyer names. (The numbering gap reflects the merger of the original indicators 3 and 7 into the combined procedure transparency indicator described above.)</p>
+<p><strong>Contract amendments</strong> — the seventh indicator, labeled ind_8 in the replication package (ID_TYPE = 6 modification rate per buyer), following Decarolis et al. (2020) and Open Contracting Partnership (2024). Uses entity-resolved buyer names. As noted in the mapping above, the identifier ind_8 (rather than ind_7) reflects the original DIGIWHIST index position and is retained for traceability to the code and data; the merger of original indicators 3 and 7 into procedure transparency is why the scheme has seven indicators while the highest identifier is ind_8.</p>
 </li>
 </ol>
 <p>Records where fewer than 50% of indicators are computable receive a coverage flag and are excluded from ranking-based analyses. The scoring configuration is externalized in <code>config/scoring_v1.2.yaml</code> (Git-versioned) and supports full reproducibility.</p>
@@ -1221,7 +1261,7 @@ em {
 </tr>
 <tr>
 <td>Short deadline (ind_2)</td>
-<td>Decision period / short submission</td>
+<td>Decision period (dispatch-to-award)</td>
 <td>no</td>
 <td>none</td>
 </tr>
