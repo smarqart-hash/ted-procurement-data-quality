@@ -88,9 +88,11 @@ def sanitize_html_for_fpdf(html: str) -> str:
         clean = re.sub(r'<[^>]+>', '', content)
         return clean
 
-    # Finde <td>...</td> und <th>...</th> und bereinige innere Tags
-    html = re.sub(r'<td[^>]*>(.*?)</td>', lambda m: f'<td>{strip_inner_tags(m)}</td>', html, flags=re.DOTALL)
-    html = re.sub(r'<th[^>]*>(.*?)</th>', lambda m: f'<th>{strip_inner_tags(m)}</th>', html, flags=re.DOTALL)
+    # Finde <td>...</td> und <th>...</th> und bereinige innere Tags.
+    # WICHTIG: (?:\s[^>]*)? statt [^>]* — sonst matcht <th[^>]*> faelschlich
+    # auch <thead> (th + "ead" als [^>]*) und frisst <thead>/<tr> mit weg.
+    html = re.sub(r'<td(?:\s[^>]*)?>(.*?)</td>', lambda m: f'<td>{strip_inner_tags(m)}</td>', html, flags=re.DOTALL)
+    html = re.sub(r'<th(?:\s[^>]*)?>(.*?)</th>', lambda m: f'<th>{strip_inner_tags(m)}</th>', html, flags=re.DOTALL)
 
     # fpdf2 mag kein <hr>
     html = re.sub(r'<hr\s*/?>', '', html)
