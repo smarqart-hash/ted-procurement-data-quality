@@ -13,7 +13,7 @@ I am submitting the manuscript entitled **"Silent Placeholder Contamination in E
 
 ## Why Data & Policy
 
-This manuscript addresses a data quality failure at the intersection of data science and public policy — precisely the nexus that Data & Policy serves. The Tenders Electronic Daily (TED) database underpins procurement transparency across the EU and informs policy tools used by the European Court of Auditors, anti-corruption organizations, and the European Commission's Single Market Scoreboard. We demonstrate that 13.8% of German construction contract values are placeholder artifacts that silently propagate through analytical pipelines, compromising integrity indicators and downstream policy analyses.
+This manuscript addresses a data quality failure at the intersection of data science and public policy — precisely the nexus that Data & Policy serves. The Tenders Electronic Daily (TED) database underpins procurement transparency across the EU and informs policy tools used by the European Court of Auditors, anti-corruption organizations, and the European Commission's Single Market Scoreboard. This study demonstrates that 13.8% of German construction contract values are placeholder artifacts that silently propagate through analytical pipelines, compromising integrity indicators and downstream policy analyses.
 
 ## Summary of Contribution
 
@@ -27,11 +27,11 @@ The paper makes three contributions:
 
 ## Policy Relevance
 
-The findings have direct implications for EU data governance: improved input validation in e-procurement software — as demonstrated by Italy's rate of 0.9% — could substantially reduce the problem. The eForms standard already provides the technical mechanism (BT-195 unpublished fields); what is needed is consistent implementation. We provide concrete recommendations for software vendors, EU regulators, and TED/DÖE platform operators.
+The findings have direct implications for EU data governance: improved input validation in e-procurement software — as demonstrated by Italy's rate of 0.9% — could substantially reduce the problem. The eForms standard already provides the technical mechanism (BT-195 unpublished fields); what is needed is consistent implementation. The manuscript provides concrete recommendations for software vendors, EU regulators, and TED/DÖE platform operators.
 
 ## Methodological Rigor
 
-The analysis is supported by 554 automated tests, version-controlled validation gates defined before data contact, systematic adversarial self-review, and manual validation of entity resolution (86% precision, n = 100). All analysis code will be made publicly available upon acceptance.
+The analysis is supported by 573 automated tests, version-controlled validation gates defined before data contact, systematic adversarial self-review, and manual validation of entity resolution (86% precision, n = 100). All analysis code is publicly available (MIT License, archived on Zenodo) and remains so after publication.
 
 ## Disclosure
 
