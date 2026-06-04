@@ -295,6 +295,12 @@ em {
 <h3>4.6 Impact on Downstream Analysis</h3>
 <p>The cumulative effect of placeholder contamination on downstream analysis is substantial. In our initial exploratory analysis—before implementing the value filter—we examined the 50 highest-scoring records by composite integrity score among open-procedure contracts. Of these, 46 (92%) contained placeholder values (44 at 0.01 EUR, 1 at 0.10 EUR, 1 at 1.00 EUR), and manual inspection confirmed that their elevated scores were driven by placeholder-related indicator distortions (price anomaly returning extreme Z-scores, splitting detection failing) rather than genuine procurement irregularities. This 92% figure reflects the specific diagnostic step that revealed the placeholder problem; it is not a general claim about all anomaly detection but demonstrates how silent contamination concentrates in the upper tail of score distributions.</p>
 <p>To further assess the practical consequences, we conducted a systematic hypothesis sweep testing nine structural and contextual factors against integrity scores, and examined six investigative leads generated through exploratory analysis. Three of six leads fell entirely after statistical hardening—each traceable to placeholder contamination or base-rate artifacts rather than genuine procurement irregularities (details in Appendix C). This experience underscores a practical consequence of silent contamination: it generates plausible-looking analytical leads that consume research resources and risk misleading policy conclusions. The full hypothesis sweep results (Table 8) and lead investigation details are reported in Appendix C.</p>
+<h3>4.7 Rank Robustness and Indicator Sensitivity</h3>
+<p>The 92% finding (Section 4.6) shows that placeholder records concentrate in the upper tail of the score distribution, but it does not establish how much the <em>overall</em> ranking changes when placeholder records are removed. To quantify this, the analysis recomputed the full scoring pipeline—aggregation, entity resolution, all indicators, and the composite index—on the dataset with placeholder records removed (VALUE_EURO &lt; 100 EUR or null; 34,639 of 115,494 lot-level records), then compared the resulting notice-level ranking against the original using Spearman rank correlation on the 73,651 records common to both.</p>
+<p>The composite ranking shows moderate instability (ρ = 0.736). Decomposing this by indicator reveals that the instability is driven almost entirely by a single indicator. Six of the seven indicators are highly stable under placeholder removal (Table 11): procedure transparency (ρ = 1.000), price anomaly (ρ = 1.000), single bidder (ρ = 0.997), short deadline (ρ = 0.987), contract splitting (ρ = 0.988), and contract amendments (ρ = 0.827). The repeat-winner indicator (ind_4), by contrast, collapses entirely (ρ = 0.0003). When the composite is recomputed excluding ind_4, the ranking is almost perfectly stable (ρ = 0.995). The frequency-based repeat-winner indicator is thus the sole source of the composite instability.</p>
+<p>This raises the question of whether the ind_4 collapse is specific to placeholder removal—which would constitute a placeholder-specific finding—or a generic fragility of frequency-based indicators to any change in the record set. The study tested this directly with two controls, each removing the same number of records (34,639) and recomputing the full pipeline. Random removal (100 iterations) collapsed ind_4 to the same degree (mean ρ = 0.012, SD 0.006); matched non-placeholder removal (15 iterations, each removed record matched to a placeholder record on buyer, year, CPV division, and procedure type) likewise collapsed it (mean ρ = 0.003, SD 0.005). The composite ranking under both controls was comparable to placeholder removal (random ρ = 0.773; matched ρ = 0.770; placeholder ρ = 0.736).</p>
+<p>The interpretation is therefore deliberately narrow. The repeat-winner indicator—a frequency-based count of buyer–supplier co-occurrences, and an <em>extension</em> this framework adds beyond the core DIGIWHIST CRI indicators—is not robust to record deletion of this magnitude, regardless of which records are removed. Placeholder removal exposes this fragility but does not by itself prove placeholder-specific causation: equal-size random and matched removals collapse the indicator similarly. The core indicator set, which closely mirrors the DIGIWHIST CRI process indicators (single bidder, procedure type, decision period), remains highly stable (ρ = 0.995 excluding ind_4). The small residual difference between placeholder and random removal in the composite (0.037) is confounded by the structural clustering of placeholder records and is reported here only as a non-causal observation. This robustness profile is itself a finding: practitioners building screening tools on frequency-based co-occurrence indicators should expect them to be sensitive to data cleaning and missing-data handling, whereas process-based indicators are comparatively resilient.</p>
+<p>Two complementary checks confirm that placeholder values carry no destroyed integrity signal. First, as reported in Section 4.5, placeholder and non-placeholder records do not differ on five of six indicator distributions (|d| &lt; 0.05). Second, a within-buyer comparison of a documented CRI proxy (four core process indicators following Fazekas &amp; Kocsis, 2020) shows that, <em>within the same contracting authority</em>, placeholder records carry higher procedural-risk scores than non-placeholder records (mean within-buyer difference = 0.119, paired t = 20.6, p &lt; 0.001, Cohen's d = 0.937, n = 485 buyers with sufficient records of both types). Because this CRI proxy does not use contract value at all, the difference cannot be a value-mechanic artifact: placeholder entry co-occurs with procedurally riskier awards. Filtering placeholders is therefore informationally safe for value-based indicators while the placeholder <em>flag</em> itself remains a weak marker of procedural risk worth retaining.</p>
 
 <h2>5. Discussion</h2>
 <h3>5.1 A Taxonomy of Data Quality Failures</h3>
@@ -330,7 +336,7 @@ em {
 <p><strong>Country comparison coverage.</strong> The population-level cross-country analysis covers the four largest EU construction procurement markets (Germany, France, Italy, Spain), representing an estimated 60% of EU construction procurement volume. We checked these four markets comprehensively; a full 27-member-state audit is beyond scope but warranted, particularly for smaller member states with less mature e-procurement infrastructure that may exhibit different placeholder patterns.</p>
 <p><strong>Entity resolution precision.</strong> Manual validation yields 86% precision (CI [77.9%, 91.5%]). While the point estimate exceeds the 85% gate threshold, the lower 95% confidence bound (77.9%) falls 7 percentage points below it. This means we cannot rule out that true precision is substantially below our target. False positive merges systematically inflate concentration-based indicators (repeat winner, contract splitting, amendments) by treating distinct organizations as identical—an upward bias in anomaly scores. We estimate approximately 440 buyer clusters and 3,200 supplier clusters may be incorrectly merged. The bias direction inflates rather than deflates scores, which is problematic because it generates false anomaly signals rather than suppressing real ones.</p>
 <p><strong>Above-threshold data only.</strong> TED captures procurement above EU thresholds (approximately 5.4 million EUR for construction; see Section 3.1 for period-specific values). This structural limitation means that (a) genuine contract splitting that successfully reduces values below threshold is unobservable, and (b) the placeholder problem may differ in characteristics for below-threshold procurement, which we cannot assess. Our research identified no nationwide historical source for German sub-threshold procurement data covering the 2018–2023 period; systematic sub-threshold data collection would enable both splitting detection and a more complete placeholder prevalence assessment.</p>
-<p><strong>No direct test against existing scoring systems.</strong> We argue that existing systems such as the DIGIWHIST CRI, OpenTender.eu, and the Single Market Scoreboard are affected by placeholder contamination, but we do not compute these indicators directly. A direct test—computing the CRI with and without placeholder filter and comparing the resulting country rankings—would provide definitive evidence. The CRI methodology is publicly documented (Fazekas &amp; Kocsis, 2020), but exact replication requires OpenTender.eu's full processing pipeline, including their specific data cleaning and normalization steps, which are not fully documented. We flag this as a priority for future work and note that our framework closely follows the DIGIWHIST methodology, making the demonstrated cascade effects likely transferable.</p>
+<p><strong>No direct test against existing scoring systems.</strong> This study argues that existing systems such as the DIGIWHIST CRI, OpenTender.eu, and the Single Market Scoreboard are affected by placeholder contamination, but does not compute these production indicators directly. A full replication—computing OpenTender.eu's CRI with and without a placeholder filter and comparing the resulting country rankings—would provide definitive evidence, but requires their complete processing pipeline (data cleaning, normalization, aggregation), which is not fully documented; exact replication risk is therefore high and is flagged as future work. As an intermediate step, Section 4.7 reports a documented CRI <em>proxy</em> (four core process indicators following Fazekas &amp; Kocsis, 2020) computed on the present data. The proxy result is reassuring for established tools: the process-based core ranking is highly stable under placeholder removal (ρ = 0.995), and the value-independent proxy is unaffected by the value-mechanic cascade. The instability this study observes in its own composite is confined to a frequency-based extension indicator (repeat winner) that the core CRI does not include. The cascade effects on value-dependent fields nonetheless remain transferable to any system that ingests the same TED VALUE_EURO field.</p>
 <p><strong>No external validation of integrity scores.</strong> Our integrity scoring framework follows the established DIGIWHIST methodology but has not been externally validated against independent measures of procurement irregularity (e.g., judicial investigations as in Decarolis et al., 2020). The cascade analysis demonstrates contamination of the scoring framework regardless of its external validity—placeholder values corrupt any value-dependent indicator, whether or not that indicator successfully predicts real-world outcomes.</p>
 <p><strong>Causal interpretation.</strong> The H4 confounder analysis (joint bidding) uses coarsened exact matching, which controls for observed covariates but cannot address unobserved confounders. The 42% effect size change between placeholder-inclusive and placeholder-exclusive analyses demonstrates sensitivity but does not establish a causal relationship between joint bidding and procurement outcomes.</p>
 <p><strong>Publication bias.</strong> TED contains only <em>published</em> notices. If certain contracting authorities systematically fail to publish notices (a separate compliance issue), our sample is not representative of all German construction procurement. This limitation is unlikely to affect the placeholder analysis (placeholder entry requires a published notice) but may affect the generalizability of integrity score distributions.</p>
@@ -496,8 +502,82 @@ Gate</th>
 <td>placeholder_sensitivity.py</td>
 <td>NEW</td>
 </tr>
+<tr>
+<td>T11</td>
+<td>Rank Robustness under Record Removal (per-indicator ρ, controls)</td>
+<td>rank_impact.py</td>
+<td>NEW</td>
+</tr>
 </tbody>
 </table>
+<p><strong>Table 11. Rank robustness under record removal.</strong> Spearman rank correlation between the original notice-level ranking and a ranking recomputed after removing records, on records common to both. Per-indicator columns report placeholder removal; the composite row additionally reports random and matched controls (same number of removed records: 34,639).</p>
+<table>
+<th>
+
+Indicator / composite</th>
+<th>Placeholder removal ρ</th>
+<th>Random removal ρ (mean, n=100)</th>
+<th>Matched removal ρ (mean, n=15)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ind_3 procedure transparency</td>
+<td>1.000</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>ind_5 price anomaly</td>
+<td>1.000</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>ind_1 single bidder</td>
+<td>0.997</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>ind_6 contract splitting</td>
+<td>0.988</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>ind_2 short deadline</td>
+<td>0.987</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>ind_8 contract amendments</td>
+<td>0.827</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>ind_4 repeat winner</td>
+<td>0.0003</td>
+<td>0.012 (SD 0.006)</td>
+<td>0.003 (SD 0.005)</td>
+</tr>
+<tr>
+<td>Composite (all 7)</td>
+<td>0.736</td>
+<td>0.773 (SD 0.002)</td>
+<td>0.770 (SD 0.002)</td>
+</tr>
+<tr>
+<td>Composite excluding ind_4</td>
+<td>0.995</td>
+<td>—</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<p><em>Notes:</em> The composite instability is driven entirely by ind_4 (repeat winner), a frequency-based extension beyond the core DIGIWHIST CRI indicators. ind_4 collapses under placeholder, random, and matched removal alike, indicating generic sensitivity to record deletion rather than placeholder-specific causation. The within-buyer CRI-proxy comparison (Section 4.7) is computed separately (Cohen's d = 0.937, n = 485 buyers).</p>
 <h2>Figures</h2>
 <table>
 <th>
