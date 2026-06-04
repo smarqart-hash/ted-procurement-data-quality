@@ -303,7 +303,7 @@ Charron, N., Dijkstra, L., & Lapuente, V. (2015). Mapping the regional divide in
 
 Cohen, W. W., Ravikumar, P., & Fienberg, S. E. (2003). A comparison of string distance metrics for name-matching tasks. In *Proceedings of the IJCAI-2003 Workshop on Information Integration on the Web (IIWeb-03)* (pp. 73–78).
 
-Csáki, C., & Prier, E. (2018). Quality issues of public procurement open data. In *Electronic Government* (pp. 173–185). Springer. https://doi.org/10.1007/978-3-319-98349-3_14
+Csáki, C., & Prier, E. (2018). Quality issues of public procurement open data. In *Electronic Government* (pp. 177–191). Springer. https://doi.org/10.1007/978-3-319-98349-3_14
 
 data.europa.eu. (2024). *Open Data Maturity Report 2024*. Publications Office of the European Union. https://data.europa.eu/en/publications/open-data-maturity
 
@@ -331,7 +331,7 @@ OECD. (2023). *Government at a glance 2023*. OECD Publishing. https://doi.org/10
 
 Open Contracting Partnership. (2024). *Red flags for integrity: A guide for analysis using open contracting data*. https://www.open-contracting.org/resources/red-flags-for-integrity/
 
-Potin, L., Labatut, V., Morand, P.-H., Figueiredo, R., & Largeron, C. (2023). FOPPA: An open database of French public procurement award notices from 2010–2020. *Scientific Data*, *10*, Article 303. https://doi.org/10.1038/s41597-023-02213-z
+Potin, L., Labatut, V., Morand, P.-H., & Largeron, C. (2023). FOPPA: An open database of French public procurement award notices from 2010–2020. *Scientific Data*, *10*, Article 303. https://doi.org/10.1038/s41597-023-02213-z
 
 Prier, E., Prysmakova, P., & McCue, C. P. (2018). Analysing the European Union's Tenders Electronic Daily: Possibilities and pitfalls. *International Journal of Procurement Management*, *11*(6), 722–747. https://doi.org/10.1504/IJPM.2018.095655
 
