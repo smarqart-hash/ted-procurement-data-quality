@@ -541,3 +541,49 @@ class TestSampleMatchedNonphLots:
         c1, _ = sample_matched_nonph_lots(df, np.random.default_rng(42))
         c2, _ = sample_matched_nonph_lots(df, np.random.default_rng(42))
         assert np.array_equal(c1, c2)
+
+
+# ---------------------------------------------------------------------------
+# 7- vs 8-Indikator-Spec Sensitivity (H1/D4, R2)
+# ---------------------------------------------------------------------------
+
+
+class TestIndicatorSpecSensitivity:
+    def _make_inputs(self, n=300, seed=11):
+        rng = np.random.default_rng(seed)
+        ids = [f"CAN-{i:05d}" for i in range(n)]
+        # 7-Spec scores: alle 7 Indikatoren
+        s7 = {"ID_NOTICE_CAN": ids, "integrity_index": rng.uniform(0, 1, n)}
+        for col in INDICATOR_COLUMNS:
+            s7[col] = rng.uniform(0, 1, n)
+        scores_7spec = pd.DataFrame(s7)
+        # Notice-df mit TOP_TYPE (fuer ind_3/ind_7)
+        df_notices = pd.DataFrame({
+            "ID_NOTICE_CAN": ids,
+            "TOP_TYPE": rng.choice(["OPE", "NIC", "NOC", "AWP", "RES"], n),
+        })
+        return scores_7spec, df_notices
+
+    def test_returns_expected_keys(self):
+        from scripts.analysis.rank_impact import compute_indicator_spec_sensitivity
+        s7, dn = self._make_inputs()
+        res = compute_indicator_spec_sensitivity(s7, dn)
+        for k in ["spearman_rho", "kendall_tau", "n_matched",
+                  "n_dezil_changers", "pct_dezil_changers", "top_50_overlap"]:
+            assert k in res
+
+    def test_rho_in_valid_range(self):
+        from scripts.analysis.rank_impact import compute_indicator_spec_sensitivity
+        s7, dn = self._make_inputs()
+        res = compute_indicator_spec_sensitivity(s7, dn)
+        assert -1.0 <= res["spearman_rho"] <= 1.0
+        assert res["n_matched"] == 300
+
+    def test_handles_no_overlap(self):
+        from scripts.analysis.rank_impact import compute_indicator_spec_sensitivity
+        s7, dn = self._make_inputs(n=50)
+        dn2 = dn.copy()
+        dn2["ID_NOTICE_CAN"] = [f"OTHER-{i}" for i in range(len(dn2))]
+        res = compute_indicator_spec_sensitivity(s7, dn2)
+        assert res["n_matched"] == 0
+        assert np.isnan(res["spearman_rho"])

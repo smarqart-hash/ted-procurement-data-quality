@@ -19,6 +19,7 @@ from scripts.scoring.compute_scores import (
     compute_all_indicators,
     compute_composite_score,
 )
+from scripts.scoring.indicators import compute_no_publication, compute_procedure_type
 from scripts.scoring.resolve_entities import resolve_scoring_entities
 
 
@@ -620,6 +621,84 @@ def compute_random_removal_recompute(
         "ind4_rho_std": float(np.nanstd(ind4)),
         "ind4_rho_min": float(np.nanmin(ind4)),
         "ind4_rho_max": float(np.nanmax(ind4)),
+    }
+
+
+def compute_indicator_spec_sensitivity(
+    scores_7spec: pd.DataFrame,
+    df_notices: pd.DataFrame,
+) -> dict:
+    """R2/D4: Aendert der ind_3/ind_7-Merge das Ranking? (7- vs 8-Indikator-Spec)
+
+    Das publizierte Framework merged ind_3 (Verfahrenstyp) und ind_7 (keine
+    Bekanntmachung) zu procedure_transparency = max(ind_3, ind_7), um Doppelzaehlung
+    bei NOC/AWP zu vermeiden (r=0.840 Redundanz). Reviewer R2 fragt, ob diese
+    Design-Entscheidung das Ranking beeinflusst.
+
+    Diese Funktion rekonstruiert den 8-Indikator-Composite (ind_3 und ind_7 als
+    zwei separate, gleichgewichtete Indikatoren) auf demselben Notice-Level-df und
+    vergleicht das Ranking mit dem publizierten 7-Spec-Composite via Spearman.
+
+    Args:
+        scores_7spec: Publizierte Scores (integrity_scores.parquet), enthaelt
+            ID_NOTICE_CAN + integrity_index (7-Spec, gemerged)
+        df_notices: Auf Notice-Ebene aggregierter df MIT TOP_TYPE (fuer ind_3/ind_7)
+            und den uebrigen Indikator-Inputs. Muss ID_NOTICE_CAN enthalten.
+
+    Returns:
+        Dict mit spearman_rho, kendall_tau, n_matched, n_dezil_changers,
+        pct_dezil_changers, top_50_overlap.
+    """
+    # 8-Spec: ind_3 (Verfahrenstyp) und ind_7 (keine Bekanntmachung) getrennt.
+    # Die uebrigen 6 Indikator-Werte werden aus dem 7-Spec uebernommen (identisch),
+    # nur der gemergte ind_3 wird durch zwei separate Indikatoren ersetzt.
+    proc_type = compute_procedure_type(df_notices).values
+    no_pub = compute_no_publication(df_notices).values
+
+    spec8 = pd.DataFrame({
+        "ID_NOTICE_CAN": df_notices["ID_NOTICE_CAN"].values,
+        "ind_3_procedure_type": proc_type,
+        "ind_7_no_publication": no_pub,
+    })
+
+    # 7-Spec liefert die uebrigen 6 Indikatoren (alles ausser dem gemergten ind_3)
+    other_cols = [c for c in INDICATOR_COLUMNS if c != "ind_3_procedure_transparency"]
+    merged = scores_7spec[["ID_NOTICE_CAN", "integrity_index", *other_cols]].merge(
+        spec8, on="ID_NOTICE_CAN", how="inner",
+    )
+
+    # 8-Spec-Composite: gleichgewichteter Mittelwert ueber die 8 Indikatoren
+    # (6 uebrige + ind_3_procedure_type + ind_7_no_publication), NaN-tolerant
+    spec8_cols = [*other_cols, "ind_3_procedure_type", "ind_7_no_publication"]
+    merged["integrity_index_8spec"] = merged[spec8_cols].mean(axis=1)
+
+    valid = merged[["integrity_index", "integrity_index_8spec"]].dropna()
+    n_matched = len(valid)
+    if n_matched < 3:
+        return {
+            "spearman_rho": np.nan, "kendall_tau": np.nan, "n_matched": n_matched,
+            "n_dezil_changers": 0, "pct_dezil_changers": 0.0, "top_50_overlap": np.nan,
+        }
+
+    rho, _ = stats.spearmanr(valid["integrity_index"], valid["integrity_index_8spec"])
+    tau, _ = stats.kendalltau(valid["integrity_index"], valid["integrity_index_8spec"])
+
+    d7 = pd.qcut(valid["integrity_index"], 10, labels=False, duplicates="drop")
+    d8 = pd.qcut(valid["integrity_index_8spec"], 10, labels=False, duplicates="drop")
+    vmask = d7.notna() & d8.notna()
+    n_changers = int((d7[vmask] != d8[vmask]).sum())
+
+    top50_7 = set(valid.nlargest(min(50, n_matched), "integrity_index").index)
+    top50_8 = set(valid.nlargest(min(50, n_matched), "integrity_index_8spec").index)
+    top50_overlap = len(top50_7 & top50_8) / min(50, n_matched)
+
+    return {
+        "spearman_rho": float(rho),
+        "kendall_tau": float(tau),
+        "n_matched": n_matched,
+        "n_dezil_changers": n_changers,
+        "pct_dezil_changers": float(n_changers / n_matched),
+        "top_50_overlap": float(top50_overlap),
     }
 
 
