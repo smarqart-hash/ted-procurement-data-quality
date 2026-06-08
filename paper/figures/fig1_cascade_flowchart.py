@@ -1,7 +1,46 @@
-"""Figure F1: Cascade flowchart — VALUE_EURO < 100 contaminates the scoring system."""
+"""Figure F1: Cascade flowchart — VALUE_EURO < 100 contaminates the scoring system.
+
+Konzept-Diagramm (keine Daten-Aggregation). E2E-SELBSTCHECK (R4b): run_self_check() prueft, dass
+die im Diagramm gezeigten Kennzahlen gegen das Manuskript stimmen (13.8% all / 16.5% valued, §4.1;
+92% top-50, §4.6; 42% CEM-Reduktion, §4.5/Tab 7) und KEIN Ueberclaim-String ("ATE ±42%",
+"92% of anomalies" ohne "top-50") im Quelltext steht. Bricht bei Abweichung ab.
+"""
+import inspect
+import sys
 
 import matplotlib.pyplot as plt
 import matplotlib.patches as mpatches
+
+# Manuskript-Kennzahlen, die im Diagramm stehen MUESSEN (Section).
+KEY_FIGURES = {
+    "13.8% of all records": "§4.1",
+    "16.5% of valued": "§4.1",
+    "92% of top-50 anomalies": "§4.6",
+    "42% reduction": "§4.5",
+}
+# Ueberclaim-Fragmente, die im Diagramm NICHT stehen duerfen. Als Fragmente kodiert, damit dieser
+# Pruefcode sie nicht in sich selbst findet (Selbstreferenz-Falle); geprueft wird nur der Quelltext
+# der create-Funktion, nicht diese Liste.
+FORBIDDEN = ["ATE " + "±42", "92% of " + "anomalies\n", "comparatively " + "least affected"]
+
+
+def run_self_check():
+    """E2E (R4b): Manuskript-Kennzahlen present, Ueberclaim-Fragmente absent — nur im
+    create_cascade_flowchart-Quelltext (nicht in dieser Pruef-Funktion)."""
+    diagram_src = inspect.getsource(create_cascade_flowchart)
+    errors = []
+    for fig, sec in KEY_FIGURES.items():
+        if fig not in diagram_src:
+            errors.append(f"Kennzahl '{fig}' ({sec}) fehlt im Diagramm")
+    for bad in FORBIDDEN:
+        if bad in diagram_src:
+            errors.append(f"Ueberclaim-Fragment '{bad!r}' im Diagramm gefunden")
+    if errors:
+        print("E2E-SELBSTCHECK FEHLGESCHLAGEN (R4b):")
+        for e in errors:
+            print("  -", e)
+        sys.exit(1)
+    print("E2E-Selbstcheck OK: 13.8/16.5/92(top-50)/42(reduction) == Manuskript, kein Ueberclaim.")
 
 # Academic style: white background, restrained colors
 plt.rcParams.update({
@@ -47,7 +86,8 @@ def create_cascade_flowchart():
         )
 
     # Level 1: Source
-    draw_box(5.0, 5.2, 3.5, 0.7, "VALUE_EURO < 100 EUR\n16.5% of records", c_source, 10)
+    draw_box(5.0, 5.2, 3.5, 0.8,
+             "VALUE_EURO < 100 EUR\n13.8% of all records (16.5% of valued)", c_source, 9)
 
     # Level 2: Direct effects
     draw_box(2.5, 3.6, 2.8, 0.65, "Ind 5 (Price Anomaly)\n→ NaN", c_direct, 9)
@@ -57,8 +97,8 @@ def create_cascade_flowchart():
     draw_box(5.0, 2.2, 3.5, 0.65, "Composite score\ndistorted weighting", c_indirect, 9)
 
     # Level 4: Result
-    draw_box(2.5, 0.8, 2.8, 0.65, "92% of anomalies\n= artifacts", c_result, 9)
-    draw_box(7.5, 0.8, 2.8, 0.65, "H4 ATE ±42%\neffect size unstable", c_result, 9)
+    draw_box(2.5, 0.8, 2.8, 0.7, "92% of top-50 anomalies\n= artifacts", c_result, 9)
+    draw_box(7.5, 0.8, 2.8, 0.7, "H4 CEM-ATE\n42% reduction", c_result, 9)
 
     # Arrows
     draw_arrow(4.0, 4.85, 2.8, 3.95)
@@ -86,4 +126,5 @@ def create_cascade_flowchart():
 
 
 if __name__ == "__main__":
+    run_self_check()
     create_cascade_flowchart()

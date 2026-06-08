@@ -9,7 +9,7 @@
 Dear Dr. Opeyemi and Reviewers,
 
 Thank you for the constructive and detailed reviews. The reviewers identified one major
-handwerklich defect (tables referenced but not printed), several substantive methodological
+execution-level defect (tables referenced but not printed), several substantive methodological
 requests (the mechanism behind the 92% finding, engagement with established composite indicators,
 the indicator definitions), and a set of consistent editorial points (tone, the bilingual figure,
 the indicator-label confusion). The author is grateful that no reviewer questioned the core
@@ -53,7 +53,7 @@ All line numbers below refer to the revised manuscript.
 | R3.2 | Define IS | "Information systems (IS)" spelled out at first use | §2 |
 | R3.3–3.6, 3.9 | Tables missing | All 14 tables now printed | Tables section |
 | R3.4 | ind_8 with 7 indicators | Explained via mapping table; label retained for replication | §3.3 |
-| R3.7 | Numbering out of order | Two-tier convention stated; see response below | Tables/Figures |
+| R3.7 | Numbering out of order | Tables renumbered + figures cited in order (Fig 1 callout in §3.3) | Tables/Figures, §3.3 |
 | R3.8 | DÖE coverage thin for trends | Trend now rests on 6-yr TED series; DÖE rise labeled ramp-up artifact | §5.2, §5.5 |
 | R4.1 | Price-anomaly definition / Benford | Explicitly *not* Benford; defined; short-deadline harmonized | §3.3 |
 | R4.2 | Which indicators drive the 92% | Per-indicator decomposition added | §4.6, Table 9 |
@@ -264,13 +264,13 @@ deliberately, with the reason stated.
 
 **R3.7 — Table/Figure numbering sequence not in order.**
 
-*Response.* The detail tables have been renumbered to strict order of first mention, as requested.
-Tables 9–14 now follow the sequence in which they are first cited (the per-indicator decomposition
-in §4.6, the hypothesis sweep in §4.6, rank robustness in §4.7, the indicator-mapping and CRI-proxy
-tables in §4.8, and the entity-resolution validation in Appendix D), and the table blocks have been
-physically reordered to match. Figure 1, the cascade mechanism diagram, is retained as Figure 1 and
-introduced in §4.5 where the cascade is first analyzed in full; this is its point of substantive
-discussion, the standard placement for a central conceptual figure.
+*Response.* Both tables and figures now follow strict order of first mention, as requested. The detail
+tables (Tables 9–14) were renumbered to the sequence in which they are first cited (the per-indicator
+decomposition in §4.6, the hypothesis sweep in §4.6, rank robustness in §4.7, the indicator-mapping and
+CRI-proxy tables in §4.8, and the entity-resolution validation in Appendix D), and the table blocks were
+physically reordered to match. For the figures, Figure 1 (the cascade mechanism diagram) is now also cited
+first: a conceptual reference to it was added at the end of §3.3, where the two value-dependent indicators
+are introduced, so that the figure citation order is Figure 1 → 2 → 3 → 4, matching the figure numbering.
 
 *Change.* All detail-table labels (Tables 9–14) and their in-text cross-references updated throughout
 §4 and the Tables section; the caption blocks were physically reordered to ascending sequence;
