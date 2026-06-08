@@ -26,6 +26,18 @@ details were corrected: two author attributions, one author list, one page range
 venue name, and one DOI. No analytical claim depended on these details, and the underlying findings
 are unaffected; the corrections are reported here in the interest of full transparency.
 
+The revised manuscript is longer than the original submission (body text 6,982 → 10,528 words,
+excluding references; Data & Policy guideline ~8,000). The increase reflects reviewer-mandated
+additions, not discretionary expansion: the complete table set (R3.3–3.6/3.9, R5), the per-indicator
+decomposition in §4.6 and Table 9 (R4.2), the rank-robustness analysis in §4.7 (R2.5), the new
+"Relation to Established Composite Indicators" subsection §4.8 with Tables 12–13 (R4.3), the
+policy-framework anchoring in §5.3 (AE1), the fifth recommendation for data users (AE5), and the
+substantiated federalism/platform mechanism in §5.2 (R1#1, R2.4). These were kept in the main text to
+make the revision auditable against each reviewer point. The author recognises this exceeds the
+guideline and would gladly move robustness detail and extended methodological notes to Supplementary
+Material — which Data & Policy permits — if the editor prefers; all reviewer-mandated responses would
+remain in the main text.
+
 All line numbers below refer to the revised manuscript.
 
 ---
