@@ -9,7 +9,7 @@
 Dear Dr. Opeyemi and Reviewers,
 
 Thank you for the constructive and detailed reviews. The reviewers identified one major
-handwerklich defect (tables referenced but not printed), several substantive methodological
+execution-level defect (tables referenced but not printed), several substantive methodological
 requests (the mechanism behind the 92% finding, engagement with established composite indicators,
 the indicator definitions), and a set of consistent editorial points (tone, the bilingual figure,
 the indicator-label confusion). The author is grateful that no reviewer questioned the core
@@ -25,6 +25,18 @@ cross-check of all quoted and high-risk references against their primary sources
 details were corrected: two author attributions, one author list, one page range, one conference-
 venue name, and one DOI. No analytical claim depended on these details, and the underlying findings
 are unaffected; the corrections are reported here in the interest of full transparency.
+
+The revised manuscript is longer than the original submission (body text 6,982 → 10,528 words,
+excluding references; Data & Policy guideline ~8,000). The increase reflects reviewer-mandated
+additions, not discretionary expansion: the complete table set (R3.3–3.6/3.9, R5), the per-indicator
+decomposition in §4.6 and Table 9 (R4.2), the rank-robustness analysis in §4.7 (R2.5), the new
+"Relation to Established Composite Indicators" subsection §4.8 with Tables 12–13 (R4.3), the
+policy-framework anchoring in §5.3 (AE1), the fifth recommendation for data users (AE5), and the
+substantiated federalism/platform mechanism in §5.2 (R1#1, R2.4). These were kept in the main text to
+make the revision auditable against each reviewer point. The author recognises this exceeds the
+guideline and would gladly move robustness detail and extended methodological notes to Supplementary
+Material — which Data & Policy permits — if the editor prefers; all reviewer-mandated responses would
+remain in the main text.
 
 All line numbers below refer to the revised manuscript.
 
@@ -53,11 +65,11 @@ All line numbers below refer to the revised manuscript.
 | R3.2 | Define IS | "Information systems (IS)" spelled out at first use | §2 |
 | R3.3–3.6, 3.9 | Tables missing | All 14 tables now printed | Tables section |
 | R3.4 | ind_8 with 7 indicators | Explained via mapping table; label retained for replication | §3.3 |
-| R3.7 | Numbering out of order | Two-tier convention stated; see response below | Tables/Figures |
+| R3.7 | Numbering out of order | Tables renumbered + figures cited in order (Fig 1 callout in §3.3) | Tables/Figures, §3.3 |
 | R3.8 | DÖE coverage thin for trends | Trend now rests on 6-yr TED series; DÖE rise labeled ramp-up artifact | §5.2, §5.5 |
 | R4.1 | Price-anomaly definition / Benford | Explicitly *not* Benford; defined; short-deadline harmonized | §3.3 |
-| R4.2 | Which indicators drive the 92% | Per-indicator decomposition added | §4.6, Table 12 |
-| R4.3 | Engagement with established indicators | New §4.8 + alignment table | §4.8, Tables 13–14 |
+| R4.2 | Which indicators drive the 92% | Per-indicator decomposition added | §4.6, Table 9 |
+| R4.3 | Engagement with established indicators | New §4.8 + alignment table | §4.8, Tables 12–13 |
 | R4.4 | PH in CRI? country sample discrepancy / thresholds | Addressed in §4.8 + sample caveat | §4.8, §4.2 |
 
 ---
@@ -245,7 +257,7 @@ the editor prefers full removal, the author will comply.
 
 *Response.* This was the most important defect and is fully corrected. All fourteen tables are now
 printed in the manuscript (Tables 1–14), including Table 1 (dataset overview), Table 3 (threshold
-sensitivity), and Table 10 (rank robustness). The Results section was reviewed in full so that every
+sensitivity), and Table 11 (rank robustness). The Results section was reviewed in full so that every
 referenced table is present and every table is referenced.
 
 *Change.* Tables section (Tables 1–14); §3, §4.
@@ -264,21 +276,17 @@ deliberately, with the reason stated.
 
 **R3.7 — Table/Figure numbering sequence not in order.**
 
-*Response.* The numbering follows a two-tier convention, which the author clarifies here. Tables 1–8
-are the main analytical tables, numbered in order of first mention. Tables 9–14 are supplementary
-detail tables grouped at the end of the Tables section; they are numbered in the order of the
-analytical subsections they support (§4.6, §4.7, §4.8, and Appendix D), which is why a table
-supporting §4.6 (the per-indicator decomposition, Table 12) may be referenced before a table
-supporting an earlier subsection. Figure 1, the cascade mechanism diagram, is introduced in §4.5
-where the cascade is first analyzed in full; its placement reflects analytical sequence rather than
-reference sequence, as is standard for a central mechanism diagram. The author is happy to implement
-either of two remedies the editor may prefer: (a) strict first-mention renumbering of the full table
-set, or (b) an explicit one-sentence note in the Tables-section preamble stating the two-tier
-convention. The author did not renumber unilaterally because the supplementary-table identifiers
-(notably Table 12) are referenced in the released replication materials, and renumbering would
-require synchronized changes there.
+*Response.* Both tables and figures now follow strict order of first mention, as requested. The detail
+tables (Tables 9–14) were renumbered to the sequence in which they are first cited (the per-indicator
+decomposition in §4.6, the hypothesis sweep in §4.6, rank robustness in §4.7, the indicator-mapping and
+CRI-proxy tables in §4.8, and the entity-resolution validation in Appendix D), and the table blocks were
+physically reordered to match. For the figures, Figure 1 (the cascade mechanism diagram) is now also cited
+first: a conceptual reference to it was added at the end of §3.3, where the two value-dependent indicators
+are introduced, so that the figure citation order is Figure 1 → 2 → 3 → 4, matching the figure numbering.
 
-*Change.* Tables/Figures ordering; clarified in text.
+*Change.* All detail-table labels (Tables 9–14) and their in-text cross-references updated throughout
+§4 and the Tables section; the caption blocks were physically reordered to ascending sequence;
+Figure 1 placement clarified.
 
 **R3.8 — DÖE temporal coverage (6 snapshots / 14 months) is thin for trend claims.**
 
@@ -310,7 +318,7 @@ with the reason for using award-notice dates rather than submission deadlines st
 
 **R4.2 — The 92% finding does not make clear which indicators drive it. Single bidding, short deadlines, and procedure transparency are not directly affected by a value placeholder. Which are most affected? How aggregated, with what justification?**
 
-*Response.* This is addressed directly with a new per-indicator decomposition (§4.6, Table 12). The
+*Response.* This is addressed directly with a new per-indicator decomposition (§4.6, Table 9). The
 reviewer is correct that the three value-independent indicators cannot be mechanically distorted by
 a placeholder. The decomposition shows the single value-dependent indicator, price anomaly (ind_5),
 is the dominant driver: it has the highest mean in the top-50 (0.959), and when ind_5 is removed and
@@ -322,12 +330,12 @@ composite weights all available indicators equally (1/7), so a single inflated v
 indicator is sufficient to lift a record into the upper tail. The justification for equal weighting
 follows the DIGIWHIST convention (§3.3).
 
-*Change.* §4.6; Table 12; Table 8.
+*Change.* §4.6; Table 9; Table 8.
 
 **R4.3 — More thorough engagement with established indicators (OpenTender portal, cited papers). Situate the framework within the broader landscape; ideally convergent/discriminant validity.**
 
 *Response.* A new subsection, §4.8 (Relation to Established Composite Indicators), was added. It maps
-the framework's indicators onto the DIGIWHIST CRI components (Table 13): the four core process
+the framework's indicators onto the DIGIWHIST CRI components (Table 12): the four core process
 indicators (single bidder, procedure type, no-call, decision period) are shared; the framework
 diverges by merging procedure type and no-call and by adding two extensions (repeat winner,
 contract splitting). The decisive distinction is value dependence — only price anomaly and contract
@@ -339,7 +347,7 @@ stable under placeholder removal (ρ = 0.995, §4.7), and a within-buyer compari
 that §4.8 is an approximation on the present data, not a formal discriminant-validity study against
 an external construct; this is stated as a limitation.
 
-*Change.* New §4.8; Tables 13, 14; §4.7.
+*Change.* New §4.8; Tables 12, 13; §4.7.
 
 **R4.4 — Are placeholder-value contracts included in or excluded from existing calculations (CRI, OpenTender)? Selection of comparator countries and the large discrepancy in totals (Italy, Spain) — to what does this relate? Include the different country thresholds.**
 
@@ -353,7 +361,7 @@ largest EU construction markets were chosen; the large N discrepancy (Italy 9,09
 France 149,228) reflects that the country samples are TED-observed populations, not harmonized
 national universes — the EU construction threshold (~5.4M EUR) is common, but national sub-threshold
 publication regimes differ, so fewer above-threshold notices reach TED from some member states. This
-caveat is stated in §4.2 and the Table 14 notes.
+caveat is stated in §4.2 and the Table 13 notes.
 
 *Change.* §4.8; §4.2 (sample-size caveat); §5.5.
 

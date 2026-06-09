@@ -29,9 +29,12 @@ FIGURE_SCRIPTS = [
 # Figure-Zuordnung: Section-Marker -> (Figure-ID, Dateiname, Caption)
 FIGURE_MAP = {
     "4.2": ("F2", "fig2_country_comparison.png",
-            "Figure 2: Placeholder prevalence by EU member state (CPV 45, construction)."),
+            "Figure 2: Placeholder prevalence by EU member state (CPV 45, construction, < 100 EUR threshold). "
+            "Factor labels are relative to Germany; Spain is omitted because its < 100 EUR rate (6.5%) reflects "
+            "framework-contract unit prices rather than the bimodal 0.01/1.00 EUR spike (1.6% at < 2 EUR)."),
     "4.3": ("F4", "fig4_ph_timeseries.png",
-            "Figure 4: Placeholder rate over time - TED (2018-2023) and DOE (2023-2024)."),
+            "Figure 4: German placeholder rate over time, TED CPV 45 (2018-2023). "
+            "The DOE series is not shown as a trend (ramp-up artifact of staggered eForms-DE adoption, Section 5.2)."),
     "4.4": ("F3", "fig3_sector_comparison.png",
             "Figure 3: Placeholder prevalence by CPV division (DOE 2023-2024)."),
     "4.5": ("F1", "fig1_cascade_flowchart.png",
