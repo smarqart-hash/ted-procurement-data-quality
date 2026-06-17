@@ -590,7 +590,7 @@ Additional quality checks performed but not pre-registered:
 
 ## Data Availability Statement
 
-The TED CSV Bulk Download data is publicly available under CC BY 4.0 license from the EU Publications Office (https://data.europa.eu/datasets/ted-csv). DÖE data is available under dl-de/by-2-0 license from https://oeffentlichevergabe.de/api/notice-exports. All analysis code, scoring configuration, entity resolution algorithms, validation scripts, and Jupyter notebooks are available at https://github.com/smarqart-hash/ted-procurement-data-quality (MIT License), archived on Zenodo with DOI: 10.5281/zenodo.19071393. The repository is already public and will remain publicly available after publication. It includes SHA-256 checksums for raw data verification, a complete test suite (573 tests), and step-by-step reproduction instructions. Raw TED XML files can be retrieved via the TED API using the notice IDs provided in the repository.
+The TED CSV Bulk Download data is publicly available under CC BY 4.0 license from the EU Publications Office (https://ted.europa.eu/en/web/pages/api/api-with-data-and-file-downloads). DÖE data is available under dl-de/by-2-0 license from https://oeffentlichevergabe.de/api/notice-exports. All analysis code, scoring configuration, entity resolution algorithms, validation scripts, and Jupyter notebooks are available at https://github.com/smarqart-hash/ted-procurement-data-quality (MIT License), archived on Zenodo (DOI: 10.5281/zenodo.19071393; https://zenodo.org/records/19071393). The repository is already public and will remain publicly available after publication. It includes SHA-256 checksums for raw data verification, a complete test suite (573 tests), and step-by-step reproduction instructions. Raw TED XML files can be retrieved via the TED API (https://ted.europa.eu/en/web/pages/api/api-with-data-and-file-downloads) using the notice IDs provided in the repository.
 
 ## Ethics Statement
 
@@ -614,7 +614,7 @@ The author declares no conflicts of interest.
 
 ## Supplementary Materials
 
-- Analysis code: https://github.com/smarqart-hash/ted-procurement-data-quality (MIT License, archived on Zenodo: 10.5281/zenodo.19071393)
+- Analysis code: https://github.com/smarqart-hash/ted-procurement-data-quality (MIT License, archived on Zenodo: DOI 10.5281/zenodo.19071393, https://zenodo.org/records/19071393)
 - Scoring configuration: `config/scoring_v1.2.yaml`
 - Entity resolution validation data: `data/processed/er_validation_*_classified.csv`
 - Figure generation scripts: `paper/figures/fig*.py`
