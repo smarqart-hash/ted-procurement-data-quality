@@ -148,7 +148,14 @@ def build_pdf(md_text: str, output_path: Path):
         section_html = md_to_html_clean(section_md)
 
         try:
-            pdf.write_html(section_html)
+            # fpdf2 2.8.x: Tabellenzellen ohne eigenes Style erben den zuletzt aktiven
+            # Font-Style des Textstroms (z.B. <em>Notes:</em> vor der Tabelle -> ganze
+            # Tabelle kursiv). Daher vor jeder <table> den Font explizit zuruecksetzen.
+            for piece in re.split(r"(?=<table>)", section_html):
+                if not piece.strip():
+                    continue
+                pdf.set_font("TNR", "", 11)
+                pdf.write_html(piece)
         except Exception as e:
             print(f"  HTML-Warnung in Section {section_id}: {str(e)[:100]}")
             # Fallback: Plain-Text rendern
