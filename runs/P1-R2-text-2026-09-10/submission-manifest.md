@@ -56,3 +56,16 @@ Frischer R6-Durchlauf auf HEAD 2c95639 + Letter-Fix (Z.15 "12,820" → "12,850",
 | DAS-Links live (curl -L, UA Mozilla, 2026-09-10 ~12:45) | data.europa.eu/ted-csv 200 · docs.ted.europa.eu 200 · SIMAP developers-corner 200 · oeffentlichevergabe.de/api/notice-exports **400** (Endpoint ohne Query; Root → /ui/ 200) · GitHub-Repo 200 · doi.org/10.5281/zenodo.19071393 → zenodo.org/records/19071393 200 · zenodo-URL 200 · opentender.eu/de/download **403** `Cf-Mitigated: challenge` (Cloudflare, ganze Domain) · OCP-2024-PDF 200 (2,08 MB) | PASS (2 eingeordnete 4xx, unveraendert zu R6 vormittags) |
 
 **Verdict R6 (final, Session 3): PASS.** Upload-Schritte fuer Stefan: `upload-checklist.md` (gleicher Ordner).
+
+## Nachtrag Headline-Kanal-Pass (2026-09-10 nachmittags, Run `runs/P1-R2-headline-2026-09-10/`)
+Textaenderungen (§4.3 CI, §4.5 + Tab. 7, §4.7/§4.8/§5.5 + Tab. 11 ρ-Attribution, Tab. 14 Caption, §4.8 Halbsatz, App. B G1) → Neubuild.
+| Pruefpunkt | Ist | Status |
+|---|---|---|
+| Manuskript-PDF | `Marquart_2026_PlaceholderContaminationTED.pdf` MD5 **bfd19f1d89e68b23b41e6223e44e824c** == draft.pdf, 35 Seiten (Tab. 11 +2 Zeilen → Umbruch S. 29/30); Tab. 11/14-Seiten angesehen | PASS |
+| Body-Wordcount | 12,972 (`wc -w` §1–§6; +122 durch Pass); Letter Z.15 → "10,760 → 12,970" | PASS (weich, Stufe 0) |
+| Letter .md | MD5 bf0fac8ae41c35c2ede7949c625e7952 (neuer Abschnitt "Additional verification", Summary-Zeile, R3.2c-Satz, Intro-Satz) | PASS |
+| Letter .docx | MD5 **5e18fb0778a7ed79cea17a3d43929c55**, Roundtrip 3,808 == 3,808 IDENTICAL, 5 Probes gefunden | PASS |
+| Figures | unveraendert (kein Figure-Edit) | PASS |
+| DAS-Links | keine neuen Links; Live-Check ~12:45 gilt | PASS |
+| Neues Script | `scripts/analysis/run_core_rank_stability.py` (ruff/black clean) → `runs/P1-R2-headline-2026-09-10/h7_core_rank_stability.json` | PASS |
+**R6 nach Headline-Pass: PASS.** `upload-checklist.md` MD5-Zeilen aktualisiert.

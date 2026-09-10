@@ -1,4 +1,4 @@
-# HANDOVER — Minor Revision R2, Stand nach Session 3 (2026-09-10 nachmittags)
+# HANDOVER — Minor Revision R2, Stand nach Session 3 + Headline-Kanal-Pass (2026-09-10 nachmittags)
 
 **Arbeitsort:** Haupt-Checkout `C:/Users/stefa/Documents/Claude Code Test/osint vergabe`, Branch
 `revision/paper1-minor-r2`, Tree clean nach Commit dieser Session, KEIN Push. Agent-Worktrees ungeeignet
@@ -24,6 +24,13 @@ Loop 2 + finale R3-Akzeptanz-Linse (ACCEPT ~78 %). Gate-Stand `harden-decision.m
 - Separater Slice companion-Repo: Persona `personas/reviewer-datapolicy.md` v1.2 — Linse 5 (Zirkularitaet
   wertabgeleiteter Indikatoren) + Linse 6 (externe Validitaet, improves/replicates/degrades, candid added value),
   Kalibrierungstabelle um R3 Runde 2 ergaenzt.
+
+**Erledigt (Session 3, Teil 2 — Stefan-Freigabe fuer Risiko-Mitigation 1 + 2A):** Headline-Kanal-Pass
+`runs/P1-R2-headline-2026-09-10/` (STRICT, V1–V5 blind + Faithfulness): alle 7 Headline-Zahlen reproduziert; gefixt: ρ-0,995-
+Attribution (6er-Set → wertfreie Subsets separat berechnet, `scripts/analysis/run_core_rank_stability.py`, Tab. 11 +2 Zeilen),
+CEM-Wert-Kovariate offengelegt (§4.5, Tab. 7), App. B G1 FR 2,2 %, DÖE-CI 9,6 %; Tab.-14-Caption "not comparable" + §4.8
+Halbsatz. Letter-Abschnitt "Additional verification" (dritte Offenlegung als gleichartig benannt). Neubuild: PDF MD5
+**bfd19f1d…** (35 S.), .docx MD5 **5e18fb07…**, Body 12.972, Letter-Note 12,970. Manifest/Checkliste nachgezogen.
 
 **Offen (nur noch Stefan, manuell):** Portal-Upload nach `upload-checklist.md`. Danach Memory auf SUBMITTED setzen.
 Due 2026-10-09; Verlaengerung nicht noetig.

@@ -1,0 +1,44 @@
+{
+  "test": "core_rank_stability_under_value_unusable_removal",
+  "inputs": [
+    "integrity_scores.parquet",
+    "integrity_scores_without_ph.parquet"
+  ],
+  "method": "equal-weight mean per notice (skip-NaN), inner join on ID_NOTICE_CAN, spearmanr",
+  "sets": {
+    "core3_process": {
+      "indicators": [
+        "ind_1_single_bidder",
+        "ind_2_short_deadline",
+        "ind_3_procedure_transparency"
+      ],
+      "n_common_notices": 73651,
+      "spearman_rho": 0.9956363749004419,
+      "top1pct_overlap": 0.898236092265943
+    },
+    "core4_value_free": {
+      "indicators": [
+        "ind_1_single_bidder",
+        "ind_2_short_deadline",
+        "ind_3_procedure_transparency",
+        "ind_8_contract_amendments"
+      ],
+      "n_common_notices": 73651,
+      "spearman_rho": 0.9952128309796032,
+      "top1pct_overlap": 0.9443690637720489
+    },
+    "six_excluding_ind4": {
+      "indicators": [
+        "ind_1_single_bidder",
+        "ind_2_short_deadline",
+        "ind_3_procedure_transparency",
+        "ind_5_price_anomaly",
+        "ind_6_contract_splitting",
+        "ind_8_contract_amendments"
+      ],
+      "n_common_notices": 73651,
+      "spearman_rho": 0.9950144872423011,
+      "top1pct_overlap": 0.9565807327001357
+    }
+  }
+}

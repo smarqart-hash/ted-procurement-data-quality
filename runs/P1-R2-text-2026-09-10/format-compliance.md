@@ -26,3 +26,4 @@ und `.../author-instructions`. Ist-Werte per `wc -w` (Whitespace-Split, portal-r
 ## Verdict R5
 - Harte Vorgaben: Abstract 250 ✔, PSS 118 ✔, Pflichtsektionen ✔, CRediT ✔, Abkuerzungen ✔ → **PASS**.
 - Weiche Vorgabe Body-Laenge: FAIL (weich), durch Response-Letter-Begruendung gedeckt; Budget-Ueberschreitung gegenueber Plan §6 E3 (~700) als offene Stefan-Entscheidung markiert.
+- Headline-Kanal-Pass (nachmittags, Stefan-Freigabe): +122 → 12,972 final; Letter Z.15 auf 12,970.
