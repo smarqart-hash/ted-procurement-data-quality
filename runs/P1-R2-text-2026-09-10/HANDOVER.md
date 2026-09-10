@@ -30,7 +30,10 @@ Loop 2 + finale R3-Akzeptanz-Linse (ACCEPT ~78 %). Gate-Stand `harden-decision.m
 Attribution (6er-Set → wertfreie Subsets separat berechnet, `scripts/analysis/run_core_rank_stability.py`, Tab. 11 +2 Zeilen),
 CEM-Wert-Kovariate offengelegt (§4.5, Tab. 7), App. B G1 FR 2,2 %, DÖE-CI 9,6 %; Tab.-14-Caption "not comparable" + §4.8
 Halbsatz. Letter-Abschnitt "Additional verification" (dritte Offenlegung als gleichartig benannt). Neubuild: PDF MD5
-**bfd19f1d…** (35 S.), .docx MD5 **5e18fb07…**, Body 12.972, Letter-Note 12,970. Manifest/Checkliste nachgezogen.
+**10895a81…** (35 S., nach Abstract-Qualifier), .docx MD5 **5e18fb07…**, Body 12.972, Letter-Note 12,970. Manifest/Checkliste nachgezogen.
+
+**Erledigt (Session 3, Teil 3):** Abstract-Qualifier "framework, used as the audit instrument" (Massnahme 3; 250/250, blinder
+Faithfulness-Review PASS); paper-cos Pattern v1.8 + Skill v1.3 (R3 Attributions-Kanal) im companion-Repo (Commit 15e05a0).
 
 **Offen (nur noch Stefan, manuell):** Portal-Upload nach `upload-checklist.md`. Danach Memory auf SUBMITTED setzen.
 Due 2026-10-09; Verlaengerung nicht noetig.

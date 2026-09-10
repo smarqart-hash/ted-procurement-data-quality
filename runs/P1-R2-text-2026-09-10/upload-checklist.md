@@ -3,12 +3,12 @@
 Portal: https://mc.manuscriptcentral.com/dataandpolicy → Author Center → "Manuscripts with Decisions" → **Create a Revision** fuer DAP-2026-0083.R1. Due 2026-10-09.
 
 ## Vorab (lokal, Repo-Stand `revision/paper1-minor-r2`)
-- [ ] Manuskript-PDF: `paper/submission/Marquart_2026_PlaceholderContaminationTED.pdf` — MD5 `bfd19f1d89e68b23b41e6223e44e824c` (35 Seiten). Vor Upload einmal `md5sum` gegen diese Zeile.
+- [ ] Manuskript-PDF: `paper/submission/Marquart_2026_PlaceholderContaminationTED.pdf` — MD5 `10895a81e33dbc2dd0146e082db38d54` (35 Seiten). Vor Upload einmal `md5sum` gegen diese Zeile.
 - [ ] Response-Letter: `paper/submission/response-to-reviewers-R2.docx` — MD5 `5e18fb0778a7ed79cea17a3d43929c55`. (.md ist SSOT; .docx textidentisch, Roundtrip-Check im Manifest.)
 - [ ] Figures: `paper/submission/Figure_1..4.png` (MD5 unveraendert seit R1-Resubmit). **Nur hochladen, falls das Portal die R1-Figures nicht in die Revision uebernimmt** — beim "Create a Revision"-Schritt pruefen, ob Figure 1–4 bereits als Files gelistet sind.
 
 ## Portal-Schritte
-1. **Step 1 (Title/Abstract/Keywords):** Abstract aus `paper/draft.md` Z.17–23 einfuegen (248 W, Limit 250) — Portal-Feld gegen PDF-Abstract lesen, nicht den R1-Text stehen lassen (CPV/DÖE jetzt im Abstract expandiert, R1-Punkt).
+1. **Step 1 (Title/Abstract/Keywords):** Abstract aus `paper/draft.md` Z.17 einfuegen (exakt 250 W, Limit 250 — Portal-Zaehler pruefen) — Portal-Feld gegen PDF-Abstract lesen, nicht den R1-Text stehen lassen (CPV/DÖE jetzt im Abstract expandiert, R1-Punkt).
 2. **Step 2 (Authors & Institutions):** Affiliation **"IndependAnt Scholar" → "Independent Scholar"** korrigieren (Typo nur im Portal-Feld, Manuskript korrekt).
 3. **Step 3 (Details/Comments):**
    - **Response to Reviewers:** `response-to-reviewers-R2.docx` hochladen (Feld "Response to Decision Letter" o. ae.).

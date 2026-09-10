@@ -38,3 +38,9 @@ unverified_claims: 0
 ungemappte_saetze: 0
 scope_drift: 0
 gesamt: **STEHT** (STRICT). Dritte Offenlegung im Letter als gleichartiger Fehler benannt; Headline-Werte alle reproduziert.
+
+## Nachtrag: Abstract-Qualifier (Massnahme 3, Stefan-Freigabe 2026-09-10)
+- Aenderung Abstract Satz 7: "in a seven-indicator integrity framework they compromise" → "in the seven-indicator framework, used as the audit instrument, they compromise"; Satz 2 "entered instead of" → "instead of"; "a measured confounder effect size" → "a confounder effect size". Abstract exakt 250 (`wc -w` Z.17, hart).
+- Evidenz: §4.8 "it is the vehicle for the audit", §6 "The framework is the vehicle for that audit, not its contribution", §4.9 "does not endorse its inclusion or equal weighting" (Ledger P1-HL-A1, SUPPORTS_EXACT, Paraphrase-aequivalent).
+- Blinder Faithfulness-Review (Sonnet, nur ALT/NEU-Saetze + Body-Zitate): PASS-WITH-FIXES — Qualifier gedeckt, beide Streichungen ohne Scope-Verlust ("instead of" traegt Ersetzungslogik; "in a sensitivity check" traegt Messwert-Qualifier); Fix = Kommas um den Einschub (0 Woerter) **uebernommen**.
+- Neubuild: PDF MD5 **10895a81e33dbc2dd0146e082db38d54** == draft.pdf (35 S.), Qualifier auf S. 1 im PDF-Text bestaetigt. Letter unveraendert (Aussage "abstract remains within the 250-word limit" gilt). Verdict bleibt **STEHT**.

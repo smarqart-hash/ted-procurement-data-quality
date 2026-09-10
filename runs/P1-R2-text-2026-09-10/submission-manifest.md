@@ -69,3 +69,6 @@ Textaenderungen (§4.3 CI, §4.5 + Tab. 7, §4.7/§4.8/§5.5 + Tab. 11 ρ-Attrib
 | DAS-Links | keine neuen Links; Live-Check ~12:45 gilt | PASS |
 | Neues Script | `scripts/analysis/run_core_rank_stability.py` (ruff/black clean) → `runs/P1-R2-headline-2026-09-10/h7_core_rank_stability.json` | PASS |
 **R6 nach Headline-Pass: PASS.** `upload-checklist.md` MD5-Zeilen aktualisiert.
+
+## Nachtrag Abstract-Qualifier (2026-09-10, Massnahme 3)
+Abstract 250/250 (hart PASS); PDF MD5 **10895a81e33dbc2dd0146e082db38d54** == draft.pdf (35 S.), Qualifier S. 1 bestaetigt. Letter/.docx unveraendert (MD5 5e18fb07…). **R6: PASS.**
