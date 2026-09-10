@@ -7,7 +7,7 @@ Build: `python paper/build_pdf.py` (fpdf2 2.8.7; schreibt nur `paper/draft.pdf` 
 
 | Datei | Rolle | erwarteter Name | Ist-Name | frischer Build? | Status |
 |---|---|---|---|---|---|
-| paper/submission/Marquart_2026_PlaceholderContaminationTED.pdf | Manuskript (einziges PDF im Ordner) | Marquart_2026_PlaceholderContaminationTED.pdf | identisch | MD5 4c4bcaebf8d74eda1999e7aa4ef69ba4 == draft.pdf 4c4bcaebf8d74eda1999e7aa4ef69ba4 (Build 2026-09-10 10:47, 34 Seiten) | PASS |
+| paper/submission/Marquart_2026_PlaceholderContaminationTED.pdf | Manuskript (einziges PDF im Ordner) | Marquart_2026_PlaceholderContaminationTED.pdf | identisch | MD5 e0334ab755ce89b5d293aab207dcd639 == draft.pdf e0334ab755ce89b5d293aab207dcd639 (Build 2026-09-10 10:47, 34 Seiten) | PASS |
 | paper/submission/_archive/Marquart_2026_PlaceholderContaminationTED_R1-resubmit-2026-06-17.pdf | alter Stand (R1-Resubmit), archiviert | _archive/ | identisch (MD5 15543d50…) | – | PASS (kein Stale-Duplikat im Hauptordner) |
 | paper/submission/_archive/Marquart_2026_Silent_Placeholder_Contamination_EU_Procurement_Data_.pdf | Erstsubmit-Stand (Maerz) | _archive/ | identisch | – | PASS |
 | paper/submission/response-to-reviewers-R2.md | Response Letter R2 (separat) | response-to-reviewers-R2.md | identisch (3.198 Woerter) | – | PASS (Portal-Upload als .docx/.pdf: Stefan konvertiert wie R1) |
@@ -31,6 +31,9 @@ Build: `python paper/build_pdf.py` (fpdf2 2.8.7; schreibt nur `paper/draft.pdf` 
 | OCP alte URL (entfernt) | – | https://www.open-contracting.org/resources/red-flags-for-integrity/ | 404 | korrekt entfernt |
 
 Checksums: `data/checksums.sha256` enthaelt 7 `opentender/`-Zeilen (Zip + 6 Jahresdateien), im DAS referenziert.
+
+## Loop-2-Nachtrag (2026-09-10 nachmittags)
+Neubuild nach Loop-2-Fixes; MD5 e0334ab7… == draft.pdf; Links unveraendert.
 
 ## Verdict R6
 Alle Zeilen PASS (zwei 4xx eingeordnet: DÖE-API-Endpoint 400 ohne Query, OpenTender 403 Cloudflare-Challenge). Manuskript-PDF = frischer Build (2026-09-10 10:47), MD5 identisch; alter Stand archiviert; Letter separat; Figures unveraendert. **R6: PASS.**
