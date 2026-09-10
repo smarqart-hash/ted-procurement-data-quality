@@ -40,3 +40,19 @@ Neubuild nach zwei MINOR-Clauses (Schwellenwert-Kohorte, Bias-Richtung Singleton
 
 ## Verdict R6
 Alle Zeilen PASS (zwei 4xx eingeordnet: DÖE-API-Endpoint 400 ohne Query, OpenTender 403 Cloudflare-Challenge). Manuskript-PDF = frischer Build (2026-09-10 10:47), MD5 identisch; alter Stand archiviert; Letter separat; Figures unveraendert. **R6: PASS.**
+
+## Final-Nachtrag Session 3 (2026-09-10, nach Stefan-Entscheidung Wordcount = Stufe 0)
+
+Frischer R6-Durchlauf auf HEAD 2c95639 + Letter-Fix (Z.15 "12,820" → "12,850", weil `wc -w` §1–§6 = 12.850 nach den R3-Linsen-Halbsaetzen).
+
+| Pruefpunkt | Ist | Status |
+|---|---|---|
+| Genau ein Manuskript-PDF im Ordner | `paper/submission/Marquart_2026_PlaceholderContaminationTED.pdf` (34 Seiten); alte Staende in `_archive/` (R1-Resubmit 2026-06-17, Erstsubmit Maerz) | PASS |
+| MD5 == frischer Build | 9e321a86880b3b5dfea296ce78199745 == `paper/draft.pdf` (Build 12:25:35, 24 s nach letzter `draft.md`-Aenderung 12:25:11; `draft.md` seither unveraendert gegen HEAD) | PASS |
+| Body-Wordcount | 12.850 (Zeilen 25–313 von `paper/draft.md`, `wc -w`) vs R1-HEAD 6c1aec9 10.759 → +2.091; Entscheidung Stefan 2026-09-10: **Stufe 0** (Letter-Note + Supplement-Angebot, kein Appendix E) | PASS (weich, gedeckt) |
+| Figures unveraendert | MD5 `paper/figures/fig{1..4}_*.png` == `paper/submission/Figure_{1..4}.png` (b7962b3b…, 73308a96…, eb2d08cd…, cd40ee9e…) | PASS |
+| Letter .md | `response-to-reviewers-R2.md` MD5 fb5af0741f668167c1911cb1e8c7532d (3.214 Woerter normalisiert) | PASS |
+| **Letter .docx (NEU)** | `response-to-reviewers-R2.docx` MD5 e0c56965b2af7e4b32a2c49b959367ad; erzeugt per `python paper/build_letter_docx.py <md> <docx>` (python-docx 1.2.0; pandoc nicht installiert); Format wie R1-.docx (US Letter, 1,25"/1,0", Calibri 11, Heading 1/2, Tabelle "Light Grid Accent 1", Spalten 0,9/1,6/2,6/0,9"). Roundtrip-Check: Wortfolge .md (ohne Markup) == Wortfolge .docx, 3.214 == 3.214, IDENTICAL. Wortlaut-Stichprobe (6 Probes, alle gefunden): "10,760 → 12,850 words", "5/46 in top 50, 38/46 in top 1%", "98.2% match", "Minor Revisions (9 September 2026)", "ρ = −0.036", "Cohen's kappa". LibreOffice-Render 8 Seiten, S.1–3 angesehen (Heading, Tabelle, Kursiv/Fett korrekt). | PASS |
+| DAS-Links live (curl -L, UA Mozilla, 2026-09-10 ~12:45) | data.europa.eu/ted-csv 200 · docs.ted.europa.eu 200 · SIMAP developers-corner 200 · oeffentlichevergabe.de/api/notice-exports **400** (Endpoint ohne Query; Root → /ui/ 200) · GitHub-Repo 200 · doi.org/10.5281/zenodo.19071393 → zenodo.org/records/19071393 200 · zenodo-URL 200 · opentender.eu/de/download **403** `Cf-Mitigated: challenge` (Cloudflare, ganze Domain) · OCP-2024-PDF 200 (2,08 MB) | PASS (2 eingeordnete 4xx, unveraendert zu R6 vormittags) |
+
+**Verdict R6 (final, Session 3): PASS.** Upload-Schritte fuer Stefan: `upload-checklist.md` (gleicher Ordner).

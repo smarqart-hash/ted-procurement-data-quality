@@ -19,6 +19,7 @@ und `.../author-instructions`. Ist-Werte per `wc -w` (Whitespace-Split, portal-r
 
 ## Wordcount-Detail (Body §1–§6, `wc -w`)
 - R1-HEAD 6c1aec9: 10,759 · R2-Draft final (Loop 2): 12,823 · Delta +2,064.
+- Nach R3-Akzeptanz-Linse (zwei Halbsaetze, HEAD 2c95639): 12,850 · Delta +2,091 — final. Stefan-Entscheidung 2026-09-10: Stufe 0; Letter Z.15 auf 12,850 nachgezogen.
 - Verteilung des Zuwachses (grob): §4.9 neu ≈ 470; §4.8 (i)–(iv) ≈ 700 (abzgl. 40 gestrichen); §4.6 ≈ +300; §5.5 ≈ +130 (nach Kuerzung des alten Absatzes); §5.3 +70; §6 +110; §3.3 +45.
 - Bereits gestrafft: zweite Fassung (−195), Codex-Fixes (±0), Dedupe C020 (−25). Weitere Kuerzung ohne Verlust R3-mandatierter Inhalte nicht moeglich; Lever = Appendix E / Supplement (Stefan-Entscheidung).
 
