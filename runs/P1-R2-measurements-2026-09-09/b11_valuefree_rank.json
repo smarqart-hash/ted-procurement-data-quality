@@ -1,0 +1,234 @@
+{
+  "n_orig": 50,
+  "n_ph_orig": 46,
+  "n_nonph_orig": 4,
+  "n_null_orig": 1,
+  "n_ope": 93619,
+  "n_scores": 98563,
+  "n_clean_rows": 115494,
+  "n_clean_notices": 104477,
+  "budget_thresholds": {
+    "top_50": 50,
+    "top_100": 100,
+    "top_500": 500,
+    "top_1pct": 936,
+    "top_5pct": 4680,
+    "top_10pct": 9361
+  },
+  "rank_convention": "rank 1 = highest score; ties: average; percentile = (n + 1 - rank) / n * 100 (100 = top of the open-procedure universe); budgets count rank <= threshold; relative budgets floor(n * pct / 100)",
+  "score_definitions": {
+    "score_5_valuefree": "mean over ['ind_1_single_bidder', 'ind_2_short_deadline', 'ind_3_procedure_transparency', 'ind_4_repeat_winner', 'ind_8_contract_amendments'] (skipna); excludes ind_5 AND ind_6",
+    "score_6_wo_ind5": "mean over ['ind_1_single_bidder', 'ind_2_short_deadline', 'ind_3_procedure_transparency', 'ind_4_repeat_winner', 'ind_6_contract_splitting', 'ind_8_contract_amendments'] (skipna); excludes ind_5 only (ind_6 still value-dependent in v1.1)"
+  },
+  "score_5_valuefree": {
+    "placeholder": {
+      "n": 46,
+      "percentile_distribution": {
+        "min": 69.3599,
+        "p25": 99.716,
+        "median": 99.8387,
+        "p75": 99.9041,
+        "max": 99.9786
+      },
+      "rank_distribution": {
+        "min": 21.0,
+        "p25": 90.75,
+        "median": 152.0,
+        "p75": 266.875,
+        "max": 28686.0
+      },
+      "budget_counts": {
+        "top_50": 5,
+        "top_100": 14,
+        "top_500": 38,
+        "top_1pct": 38,
+        "top_5pct": 41,
+        "top_10pct": 42
+      },
+      "tie_sensitivity": {
+        "min": {
+          "top_50": 5,
+          "top_100": 15,
+          "top_500": 38,
+          "top_1pct": 38,
+          "top_5pct": 41,
+          "top_10pct": 42
+        },
+        "max": {
+          "top_50": 5,
+          "top_100": 14,
+          "top_500": 38,
+          "top_1pct": 38,
+          "top_5pct": 41,
+          "top_10pct": 42
+        }
+      }
+    },
+    "non_placeholder": {
+      "n": 4,
+      "percentile_distribution": {
+        "min": 99.5482,
+        "p25": 99.6599,
+        "median": 99.8483,
+        "p75": 99.9995,
+        "max": 99.9995
+      },
+      "rank_distribution": {
+        "min": 1.5,
+        "p25": 1.5,
+        "median": 143.0,
+        "p75": 319.375,
+        "max": 424.0
+      },
+      "budget_counts": {
+        "top_50": 2,
+        "top_100": 2,
+        "top_500": 4,
+        "top_1pct": 4,
+        "top_5pct": 4,
+        "top_10pct": 4
+      },
+      "tie_sensitivity": {
+        "min": {
+          "top_50": 2,
+          "top_100": 2,
+          "top_500": 4,
+          "top_1pct": 4,
+          "top_5pct": 4,
+          "top_10pct": 4
+        },
+        "max": {
+          "top_50": 2,
+          "top_100": 2,
+          "top_500": 4,
+          "top_1pct": 4,
+          "top_5pct": 4,
+          "top_10pct": 4
+        }
+      }
+    }
+  },
+  "score_6_wo_ind5": {
+    "placeholder": {
+      "n": 46,
+      "percentile_distribution": {
+        "min": 99.2411,
+        "p25": 99.354,
+        "median": 99.4571,
+        "p75": 99.5813,
+        "max": 99.9615
+      },
+      "rank_distribution": {
+        "min": 37.0,
+        "p25": 393.0,
+        "median": 509.25,
+        "p75": 605.75,
+        "max": 711.5
+      },
+      "budget_counts": {
+        "top_50": 1,
+        "top_100": 1,
+        "top_500": 22,
+        "top_1pct": 46,
+        "top_5pct": 46,
+        "top_10pct": 46
+      },
+      "tie_sensitivity": {
+        "min": {
+          "top_50": 1,
+          "top_100": 1,
+          "top_500": 22,
+          "top_1pct": 46,
+          "top_5pct": 46,
+          "top_10pct": 46
+        },
+        "max": {
+          "top_50": 1,
+          "top_100": 1,
+          "top_500": 22,
+          "top_1pct": 46,
+          "top_5pct": 46,
+          "top_10pct": 46
+        }
+      }
+    },
+    "non_placeholder": {
+      "n": 4,
+      "percentile_distribution": {
+        "min": 99.976,
+        "p25": 99.976,
+        "median": 99.9869,
+        "p75": 99.9984,
+        "max": 100.0
+      },
+      "rank_distribution": {
+        "min": 1.0,
+        "p25": 2.5,
+        "median": 13.25,
+        "p75": 23.5,
+        "max": 23.5
+      },
+      "budget_counts": {
+        "top_50": 4,
+        "top_100": 4,
+        "top_500": 4,
+        "top_1pct": 4,
+        "top_5pct": 4,
+        "top_10pct": 4
+      },
+      "tie_sensitivity": {
+        "min": {
+          "top_50": 4,
+          "top_100": 4,
+          "top_500": 4,
+          "top_1pct": 4,
+          "top_5pct": 4,
+          "top_10pct": 4
+        },
+        "max": {
+          "top_50": 4,
+          "top_100": 4,
+          "top_500": 4,
+          "top_1pct": 4,
+          "top_5pct": 4,
+          "top_10pct": 4
+        }
+      }
+    }
+  },
+  "value_channel_diagnostics": {
+    "indicator_means": {
+      "ind_1_single_bidder": 0.9177,
+      "ind_2_short_deadline": 0.5194,
+      "ind_3_procedure_transparency": 0.0,
+      "ind_4_repeat_winner": 0.9239,
+      "ind_5_price_anomaly": 0.9986,
+      "ind_6_contract_splitting": 0.1256,
+      "ind_8_contract_amendments": 0.0182
+    },
+    "ope_ind6_mean": 0.036,
+    "n_ind6_dilutes": 41,
+    "n_ind6_lifts": 5,
+    "n_ind6_neutral": 0,
+    "n_ind6_nan": 0,
+    "n_outside_5er_top1pct": 8,
+    "n_outside_5er_top1pct_inside_6er_top1pct": 8,
+    "outside_5er_top1pct_ind6_min": 0.1239,
+    "outside_5er_top1pct_ind6_max": 0.9901
+  },
+  "sanity_six_score_top50": 1,
+  "sanity_six_score_top50_rank_method": 1,
+  "data_sources": {
+    "scores": "C:\\Users\\stefa\\Documents\\Claude Code Test\\osint vergabe\\data\\processed\\integrity_scores_v1.1.parquet",
+    "clean": "C:\\Users\\stefa\\Documents\\Claude Code Test\\osint vergabe\\data\\processed\\ted_cpv45_de_2018_2023_clean.parquet",
+    "placeholder_definition": "VALUE_EURO < 100 AND notna (NULL = separate bucket)",
+    "open_procedure_definition": "TOP_TYPE == 'OPE'"
+  },
+  "sanity_six_score_check": {
+    "ok": true,
+    "expected": 1,
+    "found": 1,
+    "message": "6er-Score reproduziert 1/46 (Paper Z.184)."
+  },
+  "stamp": "2026-09-09"
+}

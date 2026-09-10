@@ -1,0 +1,350 @@
+{
+  "measurement": "C1_cri_convergence",
+  "meta": {
+    "date": "2026-09-09",
+    "n_lots_clean": 115494,
+    "n_notices_aggregated": 98563,
+    "n_scores_total": 98563,
+    "n_scores_reliable": 97406,
+    "n_joined_reliable": 97406,
+    "n_placeholder_in_join": 14379,
+    "integrity_index_max_abs_diff": 1.1102230246251565e-16,
+    "placeholder_definition": "VALUE_EURO < 100 & notna, erstes Los je Notice (deduplicate_clean)",
+    "cri_proxy": "compute_cri_proxy: mean skipna(single_bidder, procedure_type, no_call, decision_period), use_temporal=False",
+    "cumulative_sequence": [
+      "core_3",
+      "+ind_8",
+      "+ind_4",
+      "+ind_6",
+      "+ind_5"
+    ]
+  },
+  "populations": {
+    "all_reliable": {
+      "n_notices": 97406,
+      "n_cri_composite_available": 97406,
+      "component_pairs": [
+        {
+          "pair": "single_bidder",
+          "cri_component": "cri_single_bidder",
+          "framework_indicator": "ind_1_single_bidder",
+          "n_pairs": 88154,
+          "spearman_rho": 0.9700931902544144,
+          "share_identical": 0.0008507838555255575
+        },
+        {
+          "pair": "decision_period",
+          "cri_component": "cri_decision_period",
+          "framework_indicator": "ind_2_short_deadline",
+          "n_pairs": 85355,
+          "spearman_rho": 0.906367360262309,
+          "share_identical": 0.015019623923613145
+        },
+        {
+          "pair": "procedure_transparency",
+          "cri_component": "cri_procedure_max",
+          "framework_indicator": "ind_3_procedure_transparency",
+          "n_pairs": 97406,
+          "spearman_rho": 1.0,
+          "share_identical": 1.0
+        }
+      ],
+      "composites": [
+        {
+          "composite": "integrity_index_7",
+          "definition": "integrity_index aus integrity_scores.parquet (v1.2, 7 Indikatoren)",
+          "n_pairs": 97406,
+          "spearman_rho": 0.7481719809847479,
+          "kendall_tau": 0.5703200865754811,
+          "top_1pct_overlap": 0.5195071868583162,
+          "top_1pct_k": 974,
+          "top_5pct_overlap": 0.5406570841889117,
+          "top_5pct_k": 4870
+        },
+        {
+          "composite": "process_composite_5",
+          "definition": "mean skipna(ind_1, ind_2, ind_3, ind_4, ind_8)",
+          "n_pairs": 97406,
+          "spearman_rho": 0.7887138376780488,
+          "kendall_tau": 0.6328880220373962,
+          "top_1pct_overlap": 0.580082135523614,
+          "top_1pct_k": 974,
+          "top_5pct_overlap": 0.5568788501026694,
+          "top_5pct_k": 4870
+        },
+        {
+          "composite": "core_composite_3",
+          "definition": "mean skipna(ind_1, ind_2, ind_3) — Konstruktions-Check",
+          "n_pairs": 97406,
+          "spearman_rho": 0.9667976096223367,
+          "kendall_tau": 0.8653183085725593,
+          "top_1pct_overlap": 0.6909650924024641,
+          "top_1pct_k": 974,
+          "top_5pct_overlap": 0.8531827515400411,
+          "top_5pct_k": 4870
+        }
+      ],
+      "cumulative_sequence": [
+        {
+          "step": "core_3",
+          "columns": [
+            "ind_1_single_bidder",
+            "ind_2_short_deadline",
+            "ind_3_procedure_transparency"
+          ],
+          "n_indicators": 3,
+          "delta_rho_vs_previous": NaN,
+          "n_pairs": 97406,
+          "spearman_rho": 0.9667976096223367,
+          "kendall_tau": 0.8653183085725593,
+          "top_1pct_overlap": 0.6909650924024641,
+          "top_1pct_k": 974,
+          "top_5pct_overlap": 0.8531827515400411,
+          "top_5pct_k": 4870
+        },
+        {
+          "step": "+ind_8",
+          "columns": [
+            "ind_1_single_bidder",
+            "ind_2_short_deadline",
+            "ind_3_procedure_transparency",
+            "ind_8_contract_amendments"
+          ],
+          "n_indicators": 4,
+          "delta_rho_vs_previous": 0.002423804992923717,
+          "n_pairs": 97406,
+          "spearman_rho": 0.9692214146152605,
+          "kendall_tau": 0.8694310152703083,
+          "top_1pct_overlap": 0.7186858316221766,
+          "top_1pct_k": 974,
+          "top_5pct_overlap": 0.871047227926078,
+          "top_5pct_k": 4870
+        },
+        {
+          "step": "+ind_4",
+          "columns": [
+            "ind_1_single_bidder",
+            "ind_2_short_deadline",
+            "ind_3_procedure_transparency",
+            "ind_8_contract_amendments",
+            "ind_4_repeat_winner"
+          ],
+          "n_indicators": 5,
+          "delta_rho_vs_previous": -0.18050757523321026,
+          "n_pairs": 97406,
+          "spearman_rho": 0.7887138393820502,
+          "kendall_tau": 0.6328880079847958,
+          "top_1pct_overlap": 0.580082135523614,
+          "top_1pct_k": 974,
+          "top_5pct_overlap": 0.5568788501026694,
+          "top_5pct_k": 4870
+        },
+        {
+          "step": "+ind_6",
+          "columns": [
+            "ind_1_single_bidder",
+            "ind_2_short_deadline",
+            "ind_3_procedure_transparency",
+            "ind_4_repeat_winner",
+            "ind_8_contract_amendments",
+            "ind_6_contract_splitting"
+          ],
+          "n_indicators": 6,
+          "delta_rho_vs_previous": -0.0006394565792560147,
+          "n_pairs": 97406,
+          "spearman_rho": 0.7880743828027942,
+          "kendall_tau": 0.619625195431882,
+          "top_1pct_overlap": 0.5349075975359343,
+          "top_1pct_k": 974,
+          "top_5pct_overlap": 0.5238193018480493,
+          "top_5pct_k": 4870
+        },
+        {
+          "step": "+ind_5",
+          "columns": [
+            "ind_1_single_bidder",
+            "ind_2_short_deadline",
+            "ind_3_procedure_transparency",
+            "ind_4_repeat_winner",
+            "ind_8_contract_amendments",
+            "ind_6_contract_splitting",
+            "ind_5_price_anomaly"
+          ],
+          "n_indicators": 7,
+          "delta_rho_vs_previous": -0.039902401818046274,
+          "n_pairs": 97406,
+          "spearman_rho": 0.7481719809847479,
+          "kendall_tau": 0.5703200865754811,
+          "top_1pct_overlap": 0.5195071868583162,
+          "top_1pct_k": 974,
+          "top_5pct_overlap": 0.5406570841889117,
+          "top_5pct_k": 4870
+        }
+      ]
+    },
+    "non_placeholder": {
+      "n_placeholder_removed": 14379,
+      "n_notices": 83027,
+      "n_cri_composite_available": 83027,
+      "component_pairs": [
+        {
+          "pair": "single_bidder",
+          "cri_component": "cri_single_bidder",
+          "framework_indicator": "ind_1_single_bidder",
+          "n_pairs": 73775,
+          "spearman_rho": 0.9698312803107461,
+          "share_identical": 0.0007997289054557777
+        },
+        {
+          "pair": "decision_period",
+          "cri_component": "cri_decision_period",
+          "framework_indicator": "ind_2_short_deadline",
+          "n_pairs": 71492,
+          "spearman_rho": 0.9081944084788067,
+          "share_identical": 0.015036647457058133
+        },
+        {
+          "pair": "procedure_transparency",
+          "cri_component": "cri_procedure_max",
+          "framework_indicator": "ind_3_procedure_transparency",
+          "n_pairs": 83027,
+          "spearman_rho": 1.0,
+          "share_identical": 1.0
+        }
+      ],
+      "composites": [
+        {
+          "composite": "integrity_index_7",
+          "definition": "integrity_index aus integrity_scores.parquet (v1.2, 7 Indikatoren)",
+          "n_pairs": 83027,
+          "spearman_rho": 0.7380924788112965,
+          "kendall_tau": 0.559901264314888,
+          "top_1pct_overlap": 0.4771084337349398,
+          "top_1pct_k": 830,
+          "top_5pct_overlap": 0.4806070826306914,
+          "top_5pct_k": 4151
+        },
+        {
+          "composite": "process_composite_5",
+          "definition": "mean skipna(ind_1, ind_2, ind_3, ind_4, ind_8)",
+          "n_pairs": 83027,
+          "spearman_rho": 0.7836612622837819,
+          "kendall_tau": 0.6290767424503126,
+          "top_1pct_overlap": 0.6759036144578313,
+          "top_1pct_k": 830,
+          "top_5pct_overlap": 0.5095157793302819,
+          "top_5pct_k": 4151
+        },
+        {
+          "composite": "core_composite_3",
+          "definition": "mean skipna(ind_1, ind_2, ind_3) — Konstruktions-Check",
+          "n_pairs": 83027,
+          "spearman_rho": 0.9669697560316324,
+          "kendall_tau": 0.8665177341600792,
+          "top_1pct_overlap": 0.8180722891566266,
+          "top_1pct_k": 830,
+          "top_5pct_overlap": 0.8171524933750903,
+          "top_5pct_k": 4151
+        }
+      ],
+      "cumulative_sequence": [
+        {
+          "step": "core_3",
+          "columns": [
+            "ind_1_single_bidder",
+            "ind_2_short_deadline",
+            "ind_3_procedure_transparency"
+          ],
+          "n_indicators": 3,
+          "delta_rho_vs_previous": NaN,
+          "n_pairs": 83027,
+          "spearman_rho": 0.9669697560316324,
+          "kendall_tau": 0.8665177341600792,
+          "top_1pct_overlap": 0.8180722891566266,
+          "top_1pct_k": 830,
+          "top_5pct_overlap": 0.8171524933750903,
+          "top_5pct_k": 4151
+        },
+        {
+          "step": "+ind_8",
+          "columns": [
+            "ind_1_single_bidder",
+            "ind_2_short_deadline",
+            "ind_3_procedure_transparency",
+            "ind_8_contract_amendments"
+          ],
+          "n_indicators": 4,
+          "delta_rho_vs_previous": 0.0030826410433711926,
+          "n_pairs": 83027,
+          "spearman_rho": 0.9700523970750036,
+          "kendall_tau": 0.8718821419317732,
+          "top_1pct_overlap": 0.7831325301204819,
+          "top_1pct_k": 830,
+          "top_5pct_overlap": 0.8508793061912792,
+          "top_5pct_k": 4151
+        },
+        {
+          "step": "+ind_4",
+          "columns": [
+            "ind_1_single_bidder",
+            "ind_2_short_deadline",
+            "ind_3_procedure_transparency",
+            "ind_8_contract_amendments",
+            "ind_4_repeat_winner"
+          ],
+          "n_indicators": 5,
+          "delta_rho_vs_previous": -0.1863911337608074,
+          "n_pairs": 83027,
+          "spearman_rho": 0.7836612633141962,
+          "kendall_tau": 0.629076722140849,
+          "top_1pct_overlap": 0.6759036144578313,
+          "top_1pct_k": 830,
+          "top_5pct_overlap": 0.5095157793302819,
+          "top_5pct_k": 4151
+        },
+        {
+          "step": "+ind_6",
+          "columns": [
+            "ind_1_single_bidder",
+            "ind_2_short_deadline",
+            "ind_3_procedure_transparency",
+            "ind_4_repeat_winner",
+            "ind_8_contract_amendments",
+            "ind_6_contract_splitting"
+          ],
+          "n_indicators": 6,
+          "delta_rho_vs_previous": 0.001773159333992247,
+          "n_pairs": 83027,
+          "spearman_rho": 0.7854344226481884,
+          "kendall_tau": 0.6166413366424197,
+          "top_1pct_overlap": 0.5819277108433735,
+          "top_1pct_k": 830,
+          "top_5pct_overlap": 0.4651891110575765,
+          "top_5pct_k": 4151
+        },
+        {
+          "step": "+ind_5",
+          "columns": [
+            "ind_1_single_bidder",
+            "ind_2_short_deadline",
+            "ind_3_procedure_transparency",
+            "ind_4_repeat_winner",
+            "ind_8_contract_amendments",
+            "ind_6_contract_splitting",
+            "ind_5_price_anomaly"
+          ],
+          "n_indicators": 7,
+          "delta_rho_vs_previous": -0.04734194383689194,
+          "n_pairs": 83027,
+          "spearman_rho": 0.7380924788112965,
+          "kendall_tau": 0.559901264314888,
+          "top_1pct_overlap": 0.4771084337349398,
+          "top_1pct_k": 830,
+          "top_5pct_overlap": 0.4806070826306914,
+          "top_5pct_k": 4151
+        }
+      ]
+    }
+  },
+  "interpretation": "Der 3-Kern-Composite korreliert mit dem CRI-Proxy mit rho = 0.967, der 7er-Composite mit rho = 0.748; die Differenz entsteht vollstaendig entlang der Erweiterungssequenz, groesster Einzelschritt +ind_4 (Delta rho = -0.181). Diese Konvergenz ist konstruktionsbedingt (geteilte Komponenten ind_1/ind_2/ind_3 bzw. deren CRI-Gegenstuecke) und liefert KEINE Evidenz fuer Validitaet des Frameworks oder des Proxys; ob das Framework den CRI verbessert, repliziert oder verschlechtert, bleibt damit unbeantwortet. Die Messung quantifiziert lediglich, welcher Anteil der Divergenz zum CRI-Kern aus welcher Erweiterung (ind_8, ind_4, ind_6, ind_5) stammt; die Nicht-Platzhalter-Population dient als Sensitivitaetscheck, nicht als Validierung."
+}
