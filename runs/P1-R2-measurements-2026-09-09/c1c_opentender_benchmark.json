@@ -1,0 +1,886 @@
+{
+  "measurement": "C1c_opentender_benchmark",
+  "meta": {
+    "date": "2026-09-10",
+    "ot_parquet": "data\\processed\\opentender_de_cpv45_2018_2023.parquet",
+    "n_ot_rows": 103602,
+    "n_ot_notice_ids": 103602,
+    "n_ot_tenders": 91919,
+    "extraction_per_year": {
+      "2018": {
+        "n_cpv45_tenders": 12945,
+        "n_cpv45_with_tender_indicators": 8729,
+        "n_cpv45_with_award_notice_id": 10154,
+        "n_notice_id_rows": 13029,
+        "n_award_refs_unparsed": 14,
+        "elapsed_s": 13,
+        "file_bytes": 610850885
+      },
+      "2019": {
+        "n_cpv45_tenders": 15766,
+        "n_cpv45_with_tender_indicators": 11780,
+        "n_cpv45_with_award_notice_id": 13705,
+        "n_notice_id_rows": 16464,
+        "n_award_refs_unparsed": 40,
+        "elapsed_s": 10,
+        "file_bytes": 716717852
+      },
+      "2020": {
+        "n_cpv45_tenders": 19388,
+        "n_cpv45_with_tender_indicators": 15303,
+        "n_cpv45_with_award_notice_id": 17053,
+        "n_notice_id_rows": 19185,
+        "n_award_refs_unparsed": 76,
+        "elapsed_s": 11,
+        "file_bytes": 824467727
+      },
+      "2021": {
+        "n_cpv45_tenders": 20342,
+        "n_cpv45_with_tender_indicators": 15472,
+        "n_cpv45_with_award_notice_id": 17148,
+        "n_notice_id_rows": 18949,
+        "n_award_refs_unparsed": 55,
+        "elapsed_s": 10,
+        "file_bytes": 889649128
+      },
+      "2022": {
+        "n_cpv45_tenders": 21161,
+        "n_award_refs_unparsed": 76,
+        "n_cpv45_with_tender_indicators": 14930,
+        "n_cpv45_with_award_notice_id": 17230,
+        "n_notice_id_rows": 18593,
+        "elapsed_s": 9,
+        "file_bytes": 918917073
+      },
+      "2023": {
+        "n_cpv45_tenders": 26266,
+        "n_award_refs_unparsed": 2917,
+        "n_cpv45_with_tender_indicators": 16463,
+        "n_cpv45_with_award_notice_id": 16629,
+        "n_notice_id_rows": 17382,
+        "elapsed_s": 11,
+        "file_bytes": 1030820936
+      }
+    },
+    "extraction_elapsed_s": 103.5,
+    "sha256": {
+      "data-de-2018.ndjson": "3035466d6d01726374701a2d079597a7139a8067fd45db39c15f70c3ef68e585",
+      "data-de-2019.ndjson": "85bdf6ff5af5e32137b71ba33f048da87c938645163f662d6af55b6c9d4e0b10",
+      "data-de-2020.ndjson": "b6ac695877636959ad022db016d850abd5731ab0d4f49bb883fb7faf1326b22b",
+      "data-de-2021.ndjson": "fdd1de6ee0c2df9b41ac0b2f99fff85fcbadaea36143180302732ee37e5cb620",
+      "data-de-2022.ndjson": "7c15d26bf7b6e7e103b040cc0b233b9971828bc36e7c466ead4060a30145dec7",
+      "data-de-2023.ndjson": "6137ac31faded54644724f1994d32ac0aab0c4940d26ff4678e11572c9b22d86",
+      "data-de-ndjson.zip": "568996880583c57215319e3c3a6af28664050c8319f78083dbc3c2a9db7916f2"
+    },
+    "tender_selection": {
+      "n_rows_in": 103602,
+      "n_notices": 103602,
+      "n_notices_multi_tender": 0,
+      "max_tenders_per_notice": 1,
+      "n_rows_dropped": 0,
+      "rule": "je notice_id Tender mit den meisten CALCULATED-INTEGRITY-Indikatoren, Tiebreak persistent_id aufsteigend"
+    },
+    "n_lots_clean": 115494,
+    "n_notices_aggregated": 98563,
+    "n_scores_total": 98563,
+    "n_scores_reliable": 97406,
+    "n_joined_all": 96814,
+    "n_joined_reliable": 95659,
+    "n_placeholder_in_join": 14276,
+    "placeholder_definition": "VALUE_EURO < 100 & notna, erstes Los (deduplicate_clean)",
+    "license": "OpenTender.eu / DIGIWHIST, CC BY-NC-SA 4.0 — nur Validierungszweck",
+    "elapsed_s": 7.1
+  },
+  "match": {
+    "per_year": [
+      {
+        "year": 2018,
+        "n_framework_notices": 11972,
+        "n_matched": 10810,
+        "match_rate": 0.9029401937854995,
+        "n_framework_reliable": 11972,
+        "n_matched_reliable": 10810,
+        "match_rate_reliable": 0.9029401937854995
+      },
+      {
+        "year": 2019,
+        "n_framework_notices": 15614,
+        "n_matched": 15270,
+        "match_rate": 0.977968489816831,
+        "n_framework_reliable": 15614,
+        "n_matched_reliable": 15270,
+        "match_rate_reliable": 0.977968489816831
+      },
+      {
+        "year": 2020,
+        "n_framework_notices": 18275,
+        "n_matched": 18128,
+        "match_rate": 0.9919562243502053,
+        "n_framework_reliable": 18275,
+        "n_matched_reliable": 18128,
+        "match_rate_reliable": 0.9919562243502053
+      },
+      {
+        "year": 2021,
+        "n_framework_notices": 18047,
+        "n_matched": 17995,
+        "match_rate": 0.9971186346761235,
+        "n_framework_reliable": 18047,
+        "n_matched_reliable": 17995,
+        "match_rate_reliable": 0.9971186346761235
+      },
+      {
+        "year": 2022,
+        "n_framework_notices": 17661,
+        "n_matched": 17639,
+        "match_rate": 0.9987543174225695,
+        "n_framework_reliable": 17661,
+        "n_matched_reliable": 17639,
+        "match_rate_reliable": 0.9987543174225695
+      },
+      {
+        "year": 2023,
+        "n_framework_notices": 16994,
+        "n_matched": 16972,
+        "match_rate": 0.9987054254442744,
+        "n_framework_reliable": 15837,
+        "n_matched_reliable": 15817,
+        "match_rate_reliable": 0.9987371345583128
+      }
+    ],
+    "n_framework_total": 98563,
+    "n_matched_total": 96814,
+    "match_rate_total": 0.9822550044134208,
+    "n_matched_reliable_total": 95659,
+    "ot_side": {
+      "n_ot_award_notices": 103602,
+      "n_ot_award_notices_2018_2023": 89057,
+      "n_ot_in_framework_2018_2023": 83275,
+      "share_ot_in_framework_2018_2023": 0.9350752888599436
+    },
+    "min_year_match_rate_reliable": 0.9029401937854995
+  },
+  "scale_verification": {
+    "single_bid": {
+      "n_single": 10522,
+      "n_multi": 74641,
+      "mean_value_bids_min_1": 4.536319396505613,
+      "mean_value_bids_min_ge2": 100.0,
+      "share_value_0_bids_min_1": 0.9284356586200342,
+      "share_value_100_bids_min_ge2": 1.0,
+      "verified_100_is_no_risk": true
+    },
+    "procedure_type": {
+      "mean_value_by_procedure_type": {
+        "COMPETITIVE_DIALOG": 100.0,
+        "INOVATION_PARTNERSHIP": 100.0,
+        "NEGOTIATED": 50.0,
+        "NEGOTIATED_WITHOUT_PUBLICATION": 0.0,
+        "NEGOTIATED_WITH_PUBLICATION": 50.0,
+        "OPEN": 100.0,
+        "RESTRICTED": 50.0
+      },
+      "n_by_procedure_type": {
+        "OPEN": 96866,
+        "NEGOTIATED_WITH_PUBLICATION": 3455,
+        "NEGOTIATED_WITHOUT_PUBLICATION": 2181,
+        "RESTRICTED": 1047,
+        "NEGOTIATED": 24,
+        "COMPETITIVE_DIALOG": 20,
+        "INOVATION_PARTNERSHIP": 8
+      },
+      "verified_100_is_no_risk": true
+    },
+    "call_for_tender_publication": {
+      "n_with_contract_notice": 81237,
+      "n_without_contract_notice": 6021,
+      "mean_value_with_contract_notice": 100.0,
+      "mean_value_without_contract_notice": 2.325195150307258,
+      "verified_100_is_no_risk": true
+    },
+    "value_missing": {
+      "n_price_present": 66390,
+      "n_price_absent": 20868,
+      "mean_value_price_present": 98.10752719022035,
+      "mean_value_price_absent": 23.108873892666136,
+      "verified_100_is_present": true
+    },
+    "decision_period": {
+      "value_distribution": {
+        "0.0": 8269,
+        "10.0": 1,
+        "12.5": 2,
+        "16.666666666666668": 6,
+        "22.22222222222222": 1,
+        "25.0": 50,
+        "28.571428571428573": 1,
+        "33.333333333333336": 5,
+        "35.0": 8,
+        "37.5": 10,
+        "44.23076923076923": 26,
+        "44.44444444444444": 5,
+        "50.0": 62946,
+        "52.77777777777778": 2,
+        "56.25": 3,
+        "57.142857142857146": 3,
+        "58.333333333333336": 1,
+        "60.0": 14,
+        "62.5": 9,
+        "65.0": 2,
+        "66.66666666666667": 40,
+        "70.0": 3,
+        "75.0": 75,
+        "80.0": 4,
+        "83.33333333333333": 16,
+        "85.71428571428571": 6,
+        "87.5": 3,
+        "90.0": 1,
+        "96.66666666666667": 1,
+        "99.07063197026022": 2,
+        "100.0": 15743
+      },
+      "note": "kein Rohwert-Anker im Export; Richtung per Systemkonvention der uebrigen Indikatoren angenommen"
+    },
+    "all_verified": true,
+    "n_criteria_undecidable": 0,
+    "risk_transform": "risk = (100 - value) / 100"
+  },
+  "ot_composite_variants": {
+    "ot_integrity_all6": [
+      "single_bid",
+      "procedure_type",
+      "advertisement_period",
+      "call_for_tender_publication",
+      "decision_period",
+      "multiple_valid_bids"
+    ],
+    "ot_integrity_core4": [
+      "single_bid",
+      "procedure_type",
+      "call_for_tender_publication",
+      "decision_period"
+    ]
+  },
+  "populations": {
+    "all_reliable": {
+      "n_notices": 95659,
+      "components": {
+        "spearman": [
+          {
+            "pair": "single_bid_vs_ind_1",
+            "ot_indicator": "INTEGRITY_SINGLE_BID",
+            "our_column": "ind_1_single_bidder",
+            "n_pairs": 82263,
+            "spearman_rho": 0.49709095408955,
+            "spearman_p": 0.0
+          },
+          {
+            "pair": "single_bid_vs_cri_single_bidder",
+            "ot_indicator": "INTEGRITY_SINGLE_BID",
+            "our_column": "cri_single_bidder",
+            "n_pairs": 82263,
+            "spearman_rho": 0.5048139608714333,
+            "spearman_p": 0.0
+          },
+          {
+            "pair": "procedure_type_vs_cri_procedure_type",
+            "ot_indicator": "INTEGRITY_PROCEDURE_TYPE",
+            "our_column": "cri_procedure_type",
+            "n_pairs": 82579,
+            "spearman_rho": 0.9344260701019363,
+            "spearman_p": 0.0
+          },
+          {
+            "pair": "call_for_tender_vs_cri_no_call",
+            "ot_indicator": "INTEGRITY_CALL_FOR_TENDER_PUBLICATION",
+            "our_column": "cri_no_call",
+            "n_pairs": 82579,
+            "spearman_rho": 0.5021422603001561,
+            "spearman_p": 0.0
+          },
+          {
+            "pair": "decision_period_vs_ind_2",
+            "ot_indicator": "INTEGRITY_DECISION_PERIOD",
+            "our_column": "ind_2_short_deadline",
+            "n_pairs": 80016,
+            "spearman_rho": -0.03649556741618187,
+            "spearman_p": 5.330040776682306e-25
+          },
+          {
+            "pair": "decision_period_vs_cri_decision_period",
+            "ot_indicator": "INTEGRITY_DECISION_PERIOD",
+            "our_column": "cri_decision_period",
+            "n_pairs": 81719,
+            "spearman_rho": -0.03409251040784747,
+            "spearman_p": 1.8711793519246707e-22
+          }
+        ],
+        "binary": [
+          {
+            "pair": "single_bid_binary_vs_number_offers_eq_1",
+            "definition": "OT risk >= 0.5 vs. NUMBER_OFFERS(min) == 1",
+            "n": 82263,
+            "agreement": 0.9814618965999294,
+            "kappa": 0.9085754147970214,
+            "both_true": 8656,
+            "ot_only": 830,
+            "ours_only": 695,
+            "both_false": 72082,
+            "share_ot_true": 0.1153130812151271,
+            "share_ours_true": 0.1136720032092192
+          },
+          {
+            "pair": "procedure_type_binary_vs_cri_procedure_type_gt_0",
+            "definition": "OT risk > 0 vs. cri_procedure_type > 0",
+            "n": 82579,
+            "agreement": 0.9946233303866601,
+            "kappa": 0.9325196158803277,
+            "both_true": 3210,
+            "ot_only": 23,
+            "ours_only": 421,
+            "both_false": 78925,
+            "share_ot_true": 0.039150389324162316,
+            "share_ours_true": 0.04397001659017426
+          },
+          {
+            "pair": "call_for_tender_binary_vs_cri_no_call",
+            "definition": "OT risk >= 0.5 vs. cri_no_call == 1",
+            "n": 82579,
+            "agreement": 0.955763571852408,
+            "kappa": 0.44034912641839263,
+            "both_true": 1545,
+            "ot_only": 3395,
+            "ours_only": 258,
+            "both_false": 77381,
+            "share_ot_true": 0.05982150425653011,
+            "share_ours_true": 0.021833638092008865
+          }
+        ],
+        "unmatched": [
+          {
+            "ot_indicator": "INTEGRITY_ADVERTISEMENT_PERIOD",
+            "n_calculated": 82579,
+            "mean_risk": 0.4259557514622362,
+            "risk_distribution": {
+              "0.0000": 47404,
+              "1.0000": 35175
+            },
+            "note": "kein Gegenstueck im Framework — nur Verteilung berichtet"
+          },
+          {
+            "ot_indicator": "INTEGRITY_MULTIPLE_VALID_BIDS",
+            "n_calculated": 0,
+            "mean_risk": NaN,
+            "risk_distribution": {},
+            "note": "kein Gegenstueck im Framework — nur Verteilung berichtet"
+          }
+        ]
+      },
+      "composites": [
+        {
+          "ot_composite": "ot_integrity_all6",
+          "ot_components_n_calculated": {
+            "single_bid": 82421,
+            "procedure_type": 82579,
+            "advertisement_period": 82579,
+            "call_for_tender_publication": 82579,
+            "decision_period": 82579,
+            "multiple_valid_bids": 0
+          },
+          "our_composite": "cri_composite_4",
+          "n_pairs": 82579,
+          "spearman_rho": 0.27899660219982864,
+          "kendall_tau": 0.21014144342167398,
+          "top_1pct_overlap": 0.5968523002421308,
+          "top_1pct_k": 826,
+          "top_5pct_overlap": 0.48825381448292565,
+          "top_5pct_k": 4129
+        },
+        {
+          "ot_composite": "ot_integrity_all6",
+          "ot_components_n_calculated": {
+            "single_bid": 82421,
+            "procedure_type": 82579,
+            "advertisement_period": 82579,
+            "call_for_tender_publication": 82579,
+            "decision_period": 82579,
+            "multiple_valid_bids": 0
+          },
+          "our_composite": "process_composite_5",
+          "n_pairs": 82579,
+          "spearman_rho": 0.21549507594092682,
+          "kendall_tau": 0.1612514909995622,
+          "top_1pct_overlap": 0.49031476997578693,
+          "top_1pct_k": 826,
+          "top_5pct_overlap": 0.42673770888835066,
+          "top_5pct_k": 4129
+        },
+        {
+          "ot_composite": "ot_integrity_all6",
+          "ot_components_n_calculated": {
+            "single_bid": 82421,
+            "procedure_type": 82579,
+            "advertisement_period": 82579,
+            "call_for_tender_publication": 82579,
+            "decision_period": 82579,
+            "multiple_valid_bids": 0
+          },
+          "our_composite": "integrity_index_7",
+          "n_pairs": 82579,
+          "spearman_rho": 0.19091153499588942,
+          "kendall_tau": 0.14237236962639002,
+          "top_1pct_overlap": 0.48062953995157387,
+          "top_1pct_k": 826,
+          "top_5pct_overlap": 0.39379995156212155,
+          "top_5pct_k": 4129
+        },
+        {
+          "ot_composite": "ot_integrity_core4",
+          "ot_components_n_calculated": {
+            "single_bid": 82421,
+            "procedure_type": 82579,
+            "call_for_tender_publication": 82579,
+            "decision_period": 82579
+          },
+          "our_composite": "cri_composite_4",
+          "n_pairs": 82579,
+          "spearman_rho": 0.34065832963411713,
+          "kendall_tau": 0.2658672309482844,
+          "top_1pct_overlap": 0.5968523002421308,
+          "top_1pct_k": 826,
+          "top_5pct_overlap": 0.5173165415354808,
+          "top_5pct_k": 4129
+        },
+        {
+          "ot_composite": "ot_integrity_core4",
+          "ot_components_n_calculated": {
+            "single_bid": 82421,
+            "procedure_type": 82579,
+            "call_for_tender_publication": 82579,
+            "decision_period": 82579
+          },
+          "our_composite": "process_composite_5",
+          "n_pairs": 82579,
+          "spearman_rho": 0.27797275428458934,
+          "kendall_tau": 0.2157203711680301,
+          "top_1pct_overlap": 0.49031476997578693,
+          "top_1pct_k": 826,
+          "top_5pct_overlap": 0.45192540566723177,
+          "top_5pct_k": 4129
+        },
+        {
+          "ot_composite": "ot_integrity_core4",
+          "ot_components_n_calculated": {
+            "single_bid": 82421,
+            "procedure_type": 82579,
+            "call_for_tender_publication": 82579,
+            "decision_period": 82579
+          },
+          "our_composite": "integrity_index_7",
+          "n_pairs": 82579,
+          "spearman_rho": 0.25437263564812557,
+          "kendall_tau": 0.19681948342980674,
+          "top_1pct_overlap": 0.48062953995157387,
+          "top_1pct_k": 826,
+          "top_5pct_overlap": 0.4192298377331073,
+          "top_5pct_k": 4129
+        }
+      ]
+    },
+    "non_placeholder": {
+      "n_placeholder_removed": 14276,
+      "n_notices": 81383,
+      "components": {
+        "spearman": [
+          {
+            "pair": "single_bid_vs_ind_1",
+            "ot_indicator": "INTEGRITY_SINGLE_BID",
+            "our_column": "ind_1_single_bidder",
+            "n_pairs": 68495,
+            "spearman_rho": 0.48808728076918106,
+            "spearman_p": 0.0
+          },
+          {
+            "pair": "single_bid_vs_cri_single_bidder",
+            "ot_indicator": "INTEGRITY_SINGLE_BID",
+            "our_column": "cri_single_bidder",
+            "n_pairs": 68495,
+            "spearman_rho": 0.49539256054091996,
+            "spearman_p": 0.0
+          },
+          {
+            "pair": "procedure_type_vs_cri_procedure_type",
+            "ot_indicator": "INTEGRITY_PROCEDURE_TYPE",
+            "our_column": "cri_procedure_type",
+            "n_pairs": 68717,
+            "spearman_rho": 0.9231012152185211,
+            "spearman_p": 0.0
+          },
+          {
+            "pair": "call_for_tender_vs_cri_no_call",
+            "ot_indicator": "INTEGRITY_CALL_FOR_TENDER_PUBLICATION",
+            "our_column": "cri_no_call",
+            "n_pairs": 68717,
+            "spearman_rho": 0.42984279956311355,
+            "spearman_p": 0.0
+          },
+          {
+            "pair": "decision_period_vs_ind_2",
+            "ot_indicator": "INTEGRITY_DECISION_PERIOD",
+            "our_column": "ind_2_short_deadline",
+            "n_pairs": 66608,
+            "spearman_rho": -0.05856066951882883,
+            "spearman_p": 1.0856264176271126e-51
+          },
+          {
+            "pair": "decision_period_vs_cri_decision_period",
+            "ot_indicator": "INTEGRITY_DECISION_PERIOD",
+            "our_column": "cri_decision_period",
+            "n_pairs": 67925,
+            "spearman_rho": -0.05621505488272586,
+            "spearman_p": 1.123481346333556e-48
+          }
+        ],
+        "binary": [
+          {
+            "pair": "single_bid_binary_vs_number_offers_eq_1",
+            "definition": "OT risk >= 0.5 vs. NUMBER_OFFERS(min) == 1",
+            "n": 68495,
+            "agreement": 0.9800715380684721,
+            "kappa": 0.8997801429426587,
+            "both_true": 6986,
+            "ot_only": 752,
+            "ours_only": 613,
+            "both_false": 60144,
+            "share_ot_true": 0.11297174976275641,
+            "share_ours_true": 0.110942404555077
+          },
+          {
+            "pair": "procedure_type_binary_vs_cri_procedure_type_gt_0",
+            "definition": "OT risk > 0 vs. cri_procedure_type > 0",
+            "n": 68717,
+            "agreement": 0.9945573875460221,
+            "kappa": 0.9208028939689591,
+            "both_true": 2261,
+            "ot_only": 20,
+            "ours_only": 354,
+            "both_false": 66082,
+            "share_ot_true": 0.03319411499337864,
+            "share_ours_true": 0.03805462985869581
+          },
+          {
+            "pair": "call_for_tender_binary_vs_cri_no_call",
+            "definition": "OT risk >= 0.5 vs. cri_no_call == 1",
+            "n": 68717,
+            "agreement": 0.9534904026660069,
+            "kappa": 0.3576434537434153,
+            "both_true": 957,
+            "ot_only": 2978,
+            "ours_only": 218,
+            "both_false": 64564,
+            "share_ot_true": 0.0572638502845002,
+            "share_ours_true": 0.017099116666909206
+          }
+        ],
+        "unmatched": [
+          {
+            "ot_indicator": "INTEGRITY_ADVERTISEMENT_PERIOD",
+            "n_calculated": 68717,
+            "mean_risk": 0.42232635301308263,
+            "risk_distribution": {
+              "0.0000": 39696,
+              "1.0000": 29021
+            },
+            "note": "kein Gegenstueck im Framework — nur Verteilung berichtet"
+          },
+          {
+            "ot_indicator": "INTEGRITY_MULTIPLE_VALID_BIDS",
+            "n_calculated": 0,
+            "mean_risk": NaN,
+            "risk_distribution": {},
+            "note": "kein Gegenstueck im Framework — nur Verteilung berichtet"
+          }
+        ]
+      },
+      "composites": [
+        {
+          "ot_composite": "ot_integrity_all6",
+          "ot_components_n_calculated": {
+            "single_bid": 68653,
+            "procedure_type": 68717,
+            "advertisement_period": 68717,
+            "call_for_tender_publication": 68717,
+            "decision_period": 68717,
+            "multiple_valid_bids": 0
+          },
+          "our_composite": "cri_composite_4",
+          "n_pairs": 68717,
+          "spearman_rho": 0.2594597504349152,
+          "kendall_tau": 0.19478738128616144,
+          "top_1pct_overlap": 0.6157205240174672,
+          "top_1pct_k": 687,
+          "top_5pct_overlap": 0.40919674039580906,
+          "top_5pct_k": 3436
+        },
+        {
+          "ot_composite": "ot_integrity_all6",
+          "ot_components_n_calculated": {
+            "single_bid": 68653,
+            "procedure_type": 68717,
+            "advertisement_period": 68717,
+            "call_for_tender_publication": 68717,
+            "decision_period": 68717,
+            "multiple_valid_bids": 0
+          },
+          "our_composite": "process_composite_5",
+          "n_pairs": 68717,
+          "spearman_rho": 0.19482338726023188,
+          "kendall_tau": 0.1453623454617292,
+          "top_1pct_overlap": 0.5385735080058224,
+          "top_1pct_k": 687,
+          "top_5pct_overlap": 0.34313154831199066,
+          "top_5pct_k": 3436
+        },
+        {
+          "ot_composite": "ot_integrity_all6",
+          "ot_components_n_calculated": {
+            "single_bid": 68653,
+            "procedure_type": 68717,
+            "advertisement_period": 68717,
+            "call_for_tender_publication": 68717,
+            "decision_period": 68717,
+            "multiple_valid_bids": 0
+          },
+          "our_composite": "integrity_index_7",
+          "n_pairs": 68717,
+          "spearman_rho": 0.16565735996788797,
+          "kendall_tau": 0.123115473791149,
+          "top_1pct_overlap": 0.38427947598253276,
+          "top_1pct_k": 687,
+          "top_5pct_overlap": 0.3082072176949942,
+          "top_5pct_k": 3436
+        },
+        {
+          "ot_composite": "ot_integrity_core4",
+          "ot_components_n_calculated": {
+            "single_bid": 68653,
+            "procedure_type": 68717,
+            "call_for_tender_publication": 68717,
+            "decision_period": 68717
+          },
+          "our_composite": "cri_composite_4",
+          "n_pairs": 68717,
+          "spearman_rho": 0.3226785004836093,
+          "kendall_tau": 0.25076989545841327,
+          "top_1pct_overlap": 0.6157205240174672,
+          "top_1pct_k": 687,
+          "top_5pct_overlap": 0.4572176949941793,
+          "top_5pct_k": 3436
+        },
+        {
+          "ot_composite": "ot_integrity_core4",
+          "ot_components_n_calculated": {
+            "single_bid": 68653,
+            "procedure_type": 68717,
+            "call_for_tender_publication": 68717,
+            "decision_period": 68717
+          },
+          "our_composite": "process_composite_5",
+          "n_pairs": 68717,
+          "spearman_rho": 0.25879198439564777,
+          "kendall_tau": 0.20011898692190422,
+          "top_1pct_overlap": 0.5385735080058224,
+          "top_1pct_k": 687,
+          "top_5pct_overlap": 0.3713620488940629,
+          "top_5pct_k": 3436
+        },
+        {
+          "ot_composite": "ot_integrity_core4",
+          "ot_components_n_calculated": {
+            "single_bid": 68653,
+            "procedure_type": 68717,
+            "call_for_tender_publication": 68717,
+            "decision_period": 68717
+          },
+          "our_composite": "integrity_index_7",
+          "n_pairs": 68717,
+          "spearman_rho": 0.2303336337853957,
+          "kendall_tau": 0.17750179038742891,
+          "top_1pct_overlap": 0.38427947598253276,
+          "top_1pct_k": 687,
+          "top_5pct_overlap": 0.3381839348079162,
+          "top_5pct_k": 3436
+        }
+      ]
+    }
+  },
+  "placeholder_ingestion": {
+    "groups": {
+      "placeholder": {
+        "n": 14276,
+        "share_final_price_null": 0.9783552815914822,
+        "share_final_price_equals_ted_value": 0.0,
+        "final_price_net_amount": {
+          "n_present": 309,
+          "share_lt_100": 0.0,
+          "share_le_1": 0.0,
+          "median": 225133.0,
+          "p10": 87739.1,
+          "p90": 2294712.841999997,
+          "top_values": {
+            "93147.40": 35,
+            "785000.00": 16,
+            "134848.11": 11,
+            "203329.32": 10,
+            "87739.10": 10
+          }
+        },
+        "final_price_net_amount_eur": {
+          "n_present": 309,
+          "share_lt_100": 0.0,
+          "share_le_1": 0.0,
+          "median": 225091.93,
+          "p10": 87429.91,
+          "p90": 2294712.841999997,
+          "top_values": {
+            "93147.40": 35,
+            "785000.00": 16,
+            "134848.11": 11,
+            "203329.32": 10,
+            "87739.10": 10
+          }
+        },
+        "digiwhist_price_net_amount_eur": {
+          "n_present": 1655,
+          "share_lt_100": 0.0,
+          "share_le_1": 0.0,
+          "median": 371275.79,
+          "p10": 64825.76,
+          "p90": 8000000.0,
+          "top_values": {
+            "93147.40": 35,
+            "14200000.00": 22,
+            "1000000.00": 19,
+            "11000000.00": 17,
+            "785000.00": 16
+          }
+        },
+        "share_value_missing_flag": 0.9649401240802193,
+        "n_value_missing_calculated": 13862
+      },
+      "regular": {
+        "n": 72141,
+        "share_final_price_null": 0.05523904575761356,
+        "share_final_price_equals_ted_value": 0.8981014144022537,
+        "final_price_net_amount": {
+          "n_present": 68156,
+          "share_lt_100": 0.0,
+          "share_le_1": 0.0,
+          "median": 299604.595,
+          "p10": 55808.25,
+          "p90": 3934353.53,
+          "top_values": {
+            "7000000.00": 85,
+            "30000000.00": 72,
+            "15000000.00": 58,
+            "16074557.02": 49,
+            "35800000.00": 45
+          }
+        },
+        "final_price_net_amount_eur": {
+          "n_present": 68156,
+          "share_lt_100": 0.0,
+          "share_le_1": 0.0,
+          "median": 299336.5,
+          "p10": 55748.215,
+          "p90": 3917748.17,
+          "top_values": {
+            "7000000.00": 85,
+            "30000000.00": 72,
+            "15000000.00": 58,
+            "16074557.02": 49,
+            "35800000.00": 45
+          }
+        },
+        "digiwhist_price_net_amount_eur": {
+          "n_present": 72140,
+          "share_lt_100": 0.0,
+          "share_le_1": 0.0,
+          "median": 307137.945,
+          "p10": 57122.49500000001,
+          "p90": 3855323.558,
+          "top_values": {
+            "7000000.00": 85,
+            "30000000.00": 72,
+            "15000000.00": 58,
+            "16074557.02": 49,
+            "35800000.00": 45
+          }
+        },
+        "share_value_missing_flag": 0.014389751689040976,
+        "n_value_missing_calculated": 68382
+      },
+      "null": {
+        "n": 10397,
+        "share_final_price_null": 0.83899201692796,
+        "share_final_price_equals_ted_value": 0.0,
+        "final_price_net_amount": {
+          "n_present": 1674,
+          "share_lt_100": 0.0,
+          "share_le_1": 0.0,
+          "median": 309568.945,
+          "p10": 77622.44,
+          "p90": 3184919.7020000024,
+          "top_values": {
+            "340533.99": 13,
+            "65000.00": 12,
+            "93147.40": 10,
+            "15000000.00": 9,
+            "68997.78": 7
+          }
+        },
+        "final_price_net_amount_eur": {
+          "n_present": 1674,
+          "share_lt_100": 0.0,
+          "share_le_1": 0.0,
+          "median": 308676.66,
+          "p10": 77622.44,
+          "p90": 3093020.1810000013,
+          "top_values": {
+            "340533.99": 13,
+            "65000.00": 12,
+            "93147.40": 10,
+            "15000000.00": 9,
+            "68997.78": 7
+          }
+        },
+        "digiwhist_price_net_amount_eur": {
+          "n_present": 3152,
+          "share_lt_100": 0.0,
+          "share_le_1": 0.0,
+          "median": 323361.235,
+          "p10": 64709.6,
+          "p90": 7070748.862000001,
+          "top_values": {
+            "7300000.00": 14,
+            "971032.60": 13,
+            "340533.99": 13,
+            "65000.00": 13,
+            "200000.00": 11
+          }
+        },
+        "share_value_missing_flag": 0.40294117647058825,
+        "n_value_missing_calculated": 340
+      }
+    },
+    "overall": {
+      "n_matched": 96814,
+      "n_final_price_present": 70139,
+      "share_final_price_lt_100_of_present": 0.0,
+      "share_final_price_lt_100_of_all": 0.0,
+      "n_final_price_lt_100": 0,
+      "n_ted_placeholder": 14276
+    }
+  },
+  "interpretation": "Auf 95,659 gemeinsamen reliable Notices stimmen die publizierten OpenTender-Indikatoren mit unseren Gegenstuecken bei Verfahrenstyp (Spearman rho = 0.934, kappa = 0.933) und auf Rohdatenebene beim Einzelbieter-Status (kappa = 0.909) eng ueberein, waehrend die normalisierten Scores schwaecher korrelieren (Single Bid vs ind_1 rho = 0.497, Bekanntmachung vs cri_no_call rho = 0.502, kappa = 0.440). Die Entscheidungsdauer korreliert praktisch nicht (rho = -0.036 vs ind_2), weil der OT-Wert quasi-konstant ist (72.1% der CALCULATED-Werte liegen bei 50) und andere Zeitanker nutzt; der OT-Kern-Composite (4 Komponenten) erreicht gegen unseren CRI-Proxy rho = 0.341 (Top-5%-Overlap 0.517) und gegen den 7er-integrity_index rho = 0.254 (Top-5%-Overlap 0.419). Fuer unsere 14,276 Platzhalter-Notices ist der OpenTender-finalPrice in 97.8% der Faelle leer, kein einziger nicht-leerer Wert liegt unter 100 EUR oder entspricht dem TED-Scheinwert (Gleichheit mit TED-Wert: 0.0%, bei regulaeren Notices 89.8%) — das etablierte System ingestiert die Scheinwerte nicht als Betraege, sondern verliert sie als fehlende Werte. OpenTender rechnet auf derselben TED-Quelle; die Zahlen belegen konvergente Validitaet gegen das publizierte System, keine Ground-Truth-Validitaet, und die Skalenrichtung (100 = kein Risiko) wurde empirisch bestaetigt: True."
+}
