@@ -6,11 +6,11 @@ and their cascading effect on procurement integrity indicators.
 ## Key Findings
 
 - **115,494** German construction contracts (CPV 45), TED data 2018--2023
-- **19.7%** contain placeholder values (VALUE_EURO < 100 EUR for contracts > 5.35M EUR)
-- **99.4%** of placeholders are exactly 0.01 or 1.00 EUR -- system artifacts, not data
-- **Cross-country:** FR/IT/ES show 0% placeholders in random samples
-- **Cascade effect:** 1 broken field contaminates 4/7 integrity indicators
-- **92%** of initial statistical anomalies were data artifacts
+- **13.8%** of all lot records (16.5% of records with a non-null value) carry a placeholder contract value below 100 EUR; 99.4% of them are exactly 0.01 or 1.00 EUR
+- **Cross-country (population level, < 2 EUR):** Germany 13.8% vs France 2.2%, Italy 0.9%, Spain 1.6%
+- **Origin:** 20/20 sampled records carry the placeholder in the original TED XML notice (input artifact, not an export artifact)
+- **Cascade effect:** two of seven integrity indicators consume the value directly (price anomaly, contract splitting); composite coverage drops; a confounder effect size (CEM-ATE) shifts from -0.446 to -0.260 bids (42%) in a sensitivity check
+- **46 of 50** top-ranked open-procedure records carried placeholder values before filtering (scoring v1.1)
 - **Entity Resolution:** 39% buyer duplicates, 40% supplier duplicates in raw TED data
 - **Upstream triangulation** via DÖE (oeffentlichevergabe.de) confirms placeholder problem (10.5%) in newer eForms data
 
@@ -24,7 +24,7 @@ Seven integrity indicators based on the DIGIWHIST Composite Risk Indicator (CRI)
 4. **Repeat Winner** -- market-normalized, entity-resolved
 5. **Price Anomalies** -- with placeholder filter (min 100 EUR)
 6. **Contract Splitting** -- threshold proximity detection
-7. **Contract Amendments** -- based on Decarolis (2022)
+7. **Contract Amendments** -- following Decarolis et al. (2020) and Open Contracting Partnership (2024)
 
 Statistical hardening:
 
@@ -45,7 +45,7 @@ Scoring configuration: [`config/scoring_v1.2.yaml`](config/scoring_v1.2.yaml)
 
 ### Data
 
-1. Download TED CSV bulk data: <https://data.europa.eu/data/datasets/ted-csv>
+1. Download TED CSV bulk data: <https://ted.europa.eu/en/simap/developers-corner-for-reusers>
 2. Filter: CPV 45\*, Country DE, Period 2018--2023
 3. Place file in `data/raw/`
 4. Verify checksums: `sha256sum -c data/checksums.sha256`
@@ -78,7 +78,7 @@ config/         Scoring configuration (YAML, versioned)
 
 | Source | License | Usage |
 |--------|---------|-------|
-| [TED](https://data.europa.eu/data/datasets/ted-csv) (European Commission) | CC BY 4.0 | Primary data source |
+| [TED](https://ted.europa.eu/en/simap/developers-corner-for-reusers) (European Commission) | CC BY 4.0 | Primary data source |
 | [DÖE](https://oeffentlichevergabe.de) (Datenservice Öffentlicher Einkauf) | dl-de/by-2-0 | Upstream triangulation |
 
 ## Disclaimer

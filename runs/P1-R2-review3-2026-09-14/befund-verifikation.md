@@ -1,0 +1,26 @@
+# Review-Runde 3 (externer Codex-Gegencheck auf 4965de7) — Befund-Verifikation gegen Dateien
+
+Stand: HEAD 558c350 (== 4965de7 fuer paper/), 2026-09-14. Jeder Befund vor Aenderung gegen Datei/Code/Artefakt geprueft.
+Modus: STRICT (blinde Sonnet-Verifier fuer Zahlen, blinder Faithfulness-Reviewer fuer Textpaare).
+
+| # | Befund (Codex) | Ist (Datei:Zeile / Artefakt) | Urteil |
+|---|---|---|---|
+| 1 | §4.5: v1.1 "likewise scored 0" fuer ind_6 falsch | `paper/draft.md:170` sagt woertlich "in scoring v1.1 they entered the cluster sums with negligible weight and likewise scored 0". Code `scripts/scoring/indicators.py:327-400`: v1.1 (`min_value_eur` 0) laesst Platzhalter in `mask` (nur `notna`), Score = f(Cluster-Summe der Nachbarn im 60-Tage-Fenster), nicht vom eigenen Wert abhaengig → positiv moeglich. `runs/P1-R2-measurements-2026-09-09/b11_valuefree_rank.json` `value_channel_diagnostics.indicator_means.ind_6_contract_splitting` = 0.1256 (ueber die 46 PH-Records der Original-Top-50, Script `ph_top50_valuefree_rank.py:210-245`), `outside_5er_top1pct_ind6_max` 0.9901, `n_ind6_lifts` 5. Letter Z.34 sagt bereits "ind_6, which used the placeholder value in scoring v1.1" — Manuskript widersprach dem Letter. | **valide** (Ledger P1-HL-S45a war falsch: Code-Lesung uebersah, dass Nachbar-Summen den Score tragen) |
+| 2a | §3.3 "original DIGIWHIST index position" | `draft.md:108` woertlich vorhanden; Tabelle Z.84-92 nennt die Position als "Original eight-indicator design" DIESER Studie | **valide** |
+| 2b | §4.8 "two extensions" | `draft.md:206`: "adds two extensions beyond the core CRI—a frequency-based repeat-winner indicator and a contract-splitting indicator"; §3.3 Z.82 + Tab. 12 Z.603-605 nennen drei (repeat winner, price anomaly, contract splitting) | **valide** |
+| 3 | R1 Abkuerzungen unvollstaendig | Scan aller Grossbuchstaben-Token (`abbrev_scan.py`): API Erstauftreten Z.118 (Gate-G2-Ueberschrift), Expansion erst Z.132; OSF Z.114, GDPR Z.320, DIGIWHIST Z.29 ohne Expansion; EU Abstract Z.17 unexpandiert; weitere: VALUE_EURO Z.68 vor Definition Z.70, H4 Z.288 ohne Verweis, BT-195 Z.242, ER Z.428, PH Tab. 5/6, VALUE Z.410, DE/FR/IT/ES Z.426. Letter Z.46 behauptet "every abbreviation was checked" | **valide** (systematischer Pass noetig; Standard-Codes EUR/UK/DOI/ORCID/COVID/CC BY/MIT/SHA-256/AI als Standard belassen, EU trotzdem expandiert) |
+| 4 | "safe to discard"/"no independent integrity information" aus kleinen d-Werten | `draft.md:176` ("This confirms that the fabricated numeric value is safe to discard"), `:200` ("confirming that the fabricated value is safe to discard"), `:410` ("therefore carries no independent integrity information and is safe to discard"). Tab. 8 vergleicht Statusgruppen (PH vs Nicht-PH) auf Prozessindikatoren; das testet nicht den Informationsgehalt des nominalen Betrags | **valide** (Framing; Zahlen unveraendert) |
+| 5 | App. A Flank 5: Lead-Pair-Anreicherung als Nachweis Nicht-Zufall; Praemisse "random → no bias" | `draft.md:418` woertlich; Lead-Paare sind indikator-selektiert; §4.6 Z.184 behandelt Konditionierung auf den oberen Tail bereits; §4.7 Z.200 hat den within-buyer-Vergleich als explorativen Beleg | **valide** |
+| 6 | §4.8 "implication for established systems is direct" ueberdehnt Proxy | `draft.md:208` woertlich; gemessen: eigener Proxy 0.2312→0.2257; OpenTender-Export (Z.216, Tab. 14 Panel C): Platzhalter erscheinen als Missingness, Produktionsindex nicht mit/ohne Filter neu berechnet | **valide** |
+| 7 | Figure 1 zu klein | `fig1_cascade_flowchart.py:72` figsize (12, 7), Box-Font 8.5 (Z.83), Header 8.5, Legende 8; `build_pdf.py:186` img_w 150 mm = 5.91 in → Skalierung 0.49 → ~4.2 pt effektiv. Bild angesehen: viel Leerraum in Boxen | **valide** |
+| 8 | Upload-Checkliste widerspruechlich | `upload-checklist.md` Vorab-Zeile 3 + Schritt 4 "nur falls nicht uebernommen"; Nachtrag verlangt Figure 1 neu | **valide** |
+| 9 | Oeffentliche README stale; docs/review/ als Supplement | `README.md:9-12` (identisch origin/main, letzte Aenderung 3d225cc 2026-02-28): 19.7 %, "FR/IT/ES 0% in random samples", "4/7 indicators"; Manuskript 13.8 %/16.5 %, FR 2.2 / IT 0.9 / ES 1.6, 2 direkt + Coverage. README-Download-Link `data.europa.eu/data/datasets/ted-csv` = der im DAS bereits ersetzte tote Link. docs/review/ gitignored (Stefan-Punkt, bekannt) | **valide** (README auf Branch fixen; Sichtbarkeit erst mit Push = Stefan-Gate) |
+| 10 | App. B "pre-registered" vs §3.4 "version-controlled" | `draft.md:114` legt "version-controlled" explizit fest; `:422` "pre-registered pass/fail criteria", `:438` "not pre-registered" | **valide** |
+| 11 | CPV 85 "medical equipment" vs "Health" | `draft.md:158` "medical equipment (CPV 85)"; Tab. 6 Z.522 "Health"; `fig3_sector_comparison.py:32` "Health". CPV 85 = Health and social work services | **valide** |
+
+Nicht-Befunde (bestaetigt erledigt, keine Aktion): Figure-1-Inhalt, Author Contributions S. 22, KI-Erklaerung, Singleton-Satz, .docx-Roundtrip, 35 S./16 Tabellen, Selbstcheck.
+
+## Disposition
+Alle 11 Punkte valide → Fix-Runde (Ledger-IDs P1-R3-*). Punkt 9 docs/review-Zeile bleibt Stefan-Entscheidung.
+
+Ergebnis: alle 11 gefixt; Verifikation V7 (`verify-V7-ind6-v11-sonnet.md`), Faithfulness (`review-faithfulness-r3-sonnet.md`, `review-faithfulness-r3b-sonnet.md`), Entscheid `harden-decision.md`.

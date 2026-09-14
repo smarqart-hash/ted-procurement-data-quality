@@ -5,6 +5,7 @@ Einzelpfad "ind_5 → NaN → Composite → 92 % = artifacts / 42 % CEM", der (a
 mit dem ungefilterten v1.1-Befund verband, (b) "= artifacts" ueberclaimte und (c) die CEM-
 Sensitivitaet faelschlich aus dem Composite ableitete (Wert ist dort Matching-Kovariate).
 Drei getrennte Pfade: unfiltered scoring (v1.1) / filtered scoring (v1.2) / value-matched CEM.
+Version 2.1 (Runde 3, 2026-09-14): Druckgroesse (8 in breit, 9-pt-Schrift, Einbettung 160 mm).
 
 E2E-SELBSTCHECK (R4b): run_self_check() prueft, dass jede Kennzahl im Diagramm woertlich im
 Manuskript (paper/draft.md) steht und KEIN Ueberclaim-Fragment im Diagramm-Quelltext vorkommt.
@@ -68,10 +69,15 @@ plt.rcParams.update(
 
 
 def create_cascade_flowchart() -> None:
-    """Create Figure F1: three pathways (v1.1 scoring, v1.2 scoring, CEM confounder analysis)."""
-    fig, ax = plt.subplots(figsize=(12, 7))
-    ax.set_xlim(0, 12)
-    ax.set_ylim(0, 7)
+    """Create Figure F1: three pathways (v1.1 scoring, v1.2 scoring, CEM confounder analysis).
+
+    v2.1 (Runde 3, 2026-09-14): Druckgroesse. Die Figur ist 8 in breit und wird mit 160 mm
+    (6.3 in) eingebettet, Skalierung 0.79 -> Box-Schrift 9 pt erscheint mit ~7.1 pt (vorher
+    12 in / 150 mm = 0.49 -> ~4.2 pt). Zeilen sind auf <= 31 Zeichen umbrochen.
+    """
+    fig, ax = plt.subplots(figsize=(8.0, 7.4))
+    ax.set_xlim(0, 8.0)
+    ax.set_ylim(0, 7.4)
     ax.axis("off")
     fig.patch.set_facecolor("white")
 
@@ -79,16 +85,19 @@ def create_cascade_flowchart() -> None:
     c_direct = "#F57C00"  # orange — effect on an indicator or covariate
     c_stage = "#1976D2"  # blue — effect on composite or matching
     c_result = "#616161"  # gray — downstream impact
+    fs_box = 9.0
+    fs_head = 9.0
+    fs_legend = 8.5
 
-    def draw_box(x, y, w, h, text, color, fontsize=8.5):
+    def draw_box(x, y, w, h, text, color, fontsize=fs_box):
         box = mpatches.FancyBboxPatch(
             (x - w / 2, y - h / 2),
             w,
             h,
-            boxstyle="round,pad=0.12",
+            boxstyle="round,pad=0.08",
             facecolor=color,
             edgecolor="black",
-            linewidth=1.0,
+            linewidth=0.9,
             alpha=0.92,
         )
         ax.add_patch(box)
@@ -101,6 +110,7 @@ def create_cascade_flowchart() -> None:
             fontsize=fontsize,
             fontweight="bold",
             color="white",
+            linespacing=1.25,
         )
 
     def draw_arrow(x1, y1, x2, y2):
@@ -108,127 +118,131 @@ def create_cascade_flowchart() -> None:
             "",
             xy=(x2, y2),
             xytext=(x1, y1),
-            arrowprops={"arrowstyle": "->", "lw": 1.4, "color": "#333"},
+            arrowprops={"arrowstyle": "->", "lw": 1.2, "color": "#333"},
         )
 
     # Source
     draw_box(
-        6.0,
-        6.2,
-        5.0,
-        0.8,
-        "Placeholder contract values (VALUE_EURO < 100 EUR)\n"
+        4.0,
+        6.8,
+        5.6,
+        0.9,
+        "Placeholder contract values\n(VALUE_EURO < 100 EUR)\n"
         "13.8% of all lot records (16.5% of valued)",
         c_source,
-        9,
+        9.5,
     )
 
-    cols = {"A": 2.0, "B": 6.0, "C": 10.0}
+    cols = {"A": 1.33, "B": 4.0, "C": 6.67}
     headers = {
-        "A": "Pathway A — unfiltered scoring (v1.1)",
-        "B": "Pathway B — filtered scoring (v1.2)",
-        "C": "Pathway C — confounder analysis (CEM)",
+        "A": "Pathway A\nunfiltered scoring (v1.1)",
+        "B": "Pathway B\nfiltered scoring (v1.2)",
+        "C": "Pathway C\nconfounder analysis (CEM)",
     }
     # Bus line from the source to the three pathways (no diagonal arrows across labels)
-    ax.plot([6.0, 6.0], [5.8, 5.55], color="#333", lw=1.4)
-    ax.plot([cols["A"], cols["C"]], [5.55, 5.55], color="#333", lw=1.4)
+    ax.plot([4.0, 4.0], [6.35, 6.15], color="#333", lw=1.2)
+    ax.plot([cols["A"], cols["C"]], [6.15, 6.15], color="#333", lw=1.2)
     for k, x in cols.items():
-        draw_arrow(x, 5.55, x, 4.78)
+        draw_arrow(x, 6.15, x, 5.45)
         ax.text(
             x,
-            5.15,
+            5.82,
             headers[k],
             ha="center",
             va="center",
-            fontsize=8.5,
+            fontsize=fs_head,
             style="italic",
             zorder=5,
-            bbox={"facecolor": "white", "edgecolor": "none", "pad": 2.0},
+            linespacing=1.2,
+            bbox={"facecolor": "white", "edgecolor": "none", "pad": 1.5},
         )
 
-    bw, bh = 3.4, 0.9
+    bw = 2.4
     # Level 2: effect on indicator / covariate
+    y2, h2 = 4.9, 1.05
     draw_box(
         cols["A"],
-        4.3,
+        y2,
         bw,
-        bh,
-        "ind_5 = standardized log value\n→ extreme score by construction",
+        h2,
+        "ind_5 = standardized\nlog value → extreme\nscore by construction",
         c_direct,
     )
     draw_box(
         cols["B"],
-        4.3,
+        y2,
         bw,
-        bh,
-        "ind_5 → NaN (not comparable)\nind_6 → 0 (excluded by the placeholder filter)",
+        h2,
+        "ind_5 → NaN (not comparable)\nind_6 → 0 (excluded by the\nplaceholder filter)",
         c_direct,
     )
     draw_box(
         cols["C"],
-        4.3,
+        y2,
         bw,
-        bh,
-        "Log value (quartiles) is a matching\ncovariate; all placeholders in the\n"
+        h2,
+        "Log value (quartiles) is a\nmatching covariate; all\nplaceholders in the\n"
         "lowest value quartile",
         c_direct,
     )
     # Level 3: effect on composite / matching
+    y3, h3 = 3.45, 1.0
     draw_box(
         cols["A"],
-        2.9,
+        y3,
         bw,
-        bh,
+        h3,
         "Composite rank inflated\nthrough the value channel",
         c_stage,
     )
     draw_box(
         cols["B"],
-        2.9,
+        y3,
         bw,
-        bh,
-        "Composite uses available indicators only;\ncoverage and effective weights vary",
+        h3,
+        "Composite uses\navailable indicators only;\ncoverage and effective\nweights vary",
         c_stage,
     )
     draw_box(
         cols["C"],
-        2.9,
+        y3,
         bw,
-        bh,
-        "Strata re-cut when placeholder\nrecords are excluded",
+        h3,
+        "Strata re-cut when\nplaceholder records\nare excluded",
         c_stage,
     )
     # Level 4: downstream impact
+    y4, h4 = 1.95, 1.2
     draw_box(
         cols["A"],
-        1.4,
+        y4,
         bw,
-        1.0,
-        "46 of the open-procedure top 50 carry\nplaceholders; 5 of the 46 remain\n"
-        "in the value-free top 50 (§4.6)",
+        h4,
+        "46 of the open-procedure top 50\ncarry placeholders;\n5 of the 46 remain in the\n"
+        "value-free top 50 (§4.6)",
         c_result,
     )
     draw_box(
         cols["B"],
-        1.4,
+        y4,
         bw,
-        1.0,
-        "Placeholder notices in the open-procedure\ntop 50: 46/50 before filtering →\n"
+        h4,
+        "Placeholder notices in the\nopen-procedure top 50:\n46/50 before filtering →\n"
         "0/50 after filtering (Table 9)",
         c_result,
     )
     draw_box(
         cols["C"],
-        1.4,
+        y4,
         bw,
-        1.0,
-        "CEM-ATE −0.446 → −0.260 bids\n(42% shift; composition and\n"
-        "re-stratification combined, Table 7)",
+        h4,
+        "CEM-ATE −0.446 → −0.260 bids\n(42% shift; composition and\nre-stratification\n"
+        "combined, Table 7)",
         c_result,
     )
     for x in cols.values():
-        draw_arrow(x, 3.85, x, 3.35)
-        draw_arrow(x, 2.45, x, 1.9)
+        draw_arrow(x, y2 - h2 / 2, x, y3 + h3 / 2)
+        draw_arrow(x, y3 - h3 / 2, x, y4 + h4 / 2)
 
     legend_elements = [
         mpatches.Patch(facecolor=c_source, label="Data quality failure"),
@@ -239,10 +253,10 @@ def create_cascade_flowchart() -> None:
     ax.legend(
         handles=legend_elements,
         loc="lower center",
-        ncol=4,
-        fontsize=8,
+        ncol=2,
+        fontsize=fs_legend,
         frameon=False,
-        bbox_to_anchor=(0.5, -0.04),
+        bbox_to_anchor=(0.5, 0.0),
     )
 
     plt.tight_layout()

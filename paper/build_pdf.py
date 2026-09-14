@@ -184,7 +184,7 @@ def build_pdf(md_text: str, output_path: Path):
             fig_path = FIGURES_DIR / fig_file
             if fig_path.exists():
                 pdf.ln(5)
-                img_w = 150
+                img_w = 160 if fig_id == "F1" else 150  # F1: volle Textbreite (Lesbarkeit)
                 x_offset = (210 - img_w) / 2
                 pdf.image(str(fig_path), x=x_offset, w=img_w)
                 pdf.ln(3)

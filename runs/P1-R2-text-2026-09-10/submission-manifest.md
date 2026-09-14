@@ -83,3 +83,15 @@ Abstract 250/250 (hart PASS); PDF MD5 **10895a81e33dbc2dd0146e082db38d54** == dr
 | Reviewer-Report intern | AE-Platzierungsvorgabe wortlich ergaenzt | – |
 | Offen | Supplementary "All review documents: docs/review/" → Stefan-Entscheidung vor Upload | HOLD (nicht Gate) |
 **R6: PASS** (mit einem Stefan-Punkt).
+
+## Nachtrag Review-Runde 3 (2026-09-14, externer Codex-Gegencheck auf 4965de7; Verifikation `runs/P1-R2-review3-2026-09-14/`)
+| Pruefpunkt | Ist | Status |
+|---|---|---|
+| Manuskript-PDF | `Marquart_2026_PlaceholderContaminationTED.pdf` MD5 **e7e3a19072c3933d43051ddc1ddef497** == draft.pdf, **36 Seiten** (+1: Figure 1 jetzt 160 mm breit/hochformatiger), Tabellen 1–16 im PDF-Text vorhanden, 0 Build-Warnungen; Author Contributions + References S. 23 (Statements vor References) | PASS |
+| Figure 1 | v2.1 (8 in breit, 9-pt-Schrift, Einbettung 160 mm → ~7.1 pt effektiv; vorher ~4.2 pt); Selbstcheck 12 Kennzahlen == draft.md; `paper/submission/Figure_1.png` MD5 **c0cd499f970ca9fbd07ce03f8a04ca99** == figures-PNG; Figure_1.pdf cd6cfc79…; S. 12 im PDF angesehen | PASS |
+| Abstract / PSS / Body | 250 / 118 / 13,290 (`wc -w` §1–§6 bis DAS; +144 durch Runde 3); Letter-Note + Checkliste "10,760 → 13,290" | PASS (weich, Stufe 0) |
+| Letter .md / .docx | MD5 f75e919e2ba8 / **3d707558a5870be8045161d48a27ff63**, Roundtrip 4,685 == 4,685, 5 Probes gefunden | PASS |
+| README (oeffentlich nach Push) | Key Findings auf Manuskript-Stand (13.8 %/16.5 %, FR 2.2/IT 0.9/ES 1.6, 20/20 XML, 2 direkte Indikatoren + Coverage + CEM 42 %, 46/50 v1.1); TED-Link auf DAS-Link; Decarolis 2020 | PASS (sichtbar erst mit Push = Stefan-Gate) |
+| DAS-Links | unveraendert; README nutzt denselben, am 10.09. live geprueften TED-Link | PASS |
+| Offen | Supplementary "All review documents: docs/review/" → Stefan | HOLD (nicht Gate) |
+**R6 nach Runde 3: PASS** (mit einem Stefan-Punkt). `upload-checklist.md` MD5-Zeilen + Figure-1-Anweisung (immer ersetzen) aktualisiert.

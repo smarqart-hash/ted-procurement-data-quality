@@ -64,3 +64,6 @@ Review: `review-faithfulness-hold-round-sonnet.md` (blind) PASS-WITH-FIXES → P
 Stand: Body 13,146 (`wc -w` §1–§6 bis DAS), Abstract 250, PSS 117; PDF MD5 **2bfb928e00e1…**; .docx MD5 53d02a73… (Roundtrip 4,224 identisch). Verdict **STEHT** (STRICT).
 Offen (Stefan): Supplementary-Zeile "All review documents: docs/review/" verweist auf gitignorierten, nicht veroeffentlichten Ordner — vor Upload entscheiden (Zeile streichen oder veroeffentlichen).
 Prozesslehre: "Figures unveraendert (MD5 gleich)" wurde in R2 als R4-PASS gewertet; eine unveraenderte Grafik bei geaendertem Text ist ein Stale-Claim → Pattern R4 geschaerft (companion).
+
+## Review-Runde 3 (2026-09-14, externer Codex-Gegencheck auf 4965de7) — siehe `runs/P1-R2-review3-2026-09-14/harden-decision.md`
+11/11 Befunde valide und gefixt (§4.5 v1.1-Mechanik = REFUTES auf P1-HL-S45a → P1-R3-S45d via V7; Herkunft §3.3/§4.8; systematischer Abkuerzungs-Scan; "safe to discard"-Framing; App. A Flank 5; §4.8 Proxy-Reichweite; Figure 1 v2.1 druckgross; Checkliste; README; App. B "pre-registered"; CPV 85). PDF MD5 **e7e3a190…** (36 S.), .docx 3d707558…, Body 13,290, Abstract 250, PSS 118. Verdict **STEHT** (STRICT).

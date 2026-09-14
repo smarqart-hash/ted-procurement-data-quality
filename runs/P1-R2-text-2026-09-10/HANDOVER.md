@@ -1,4 +1,4 @@
-# HANDOVER — Minor Revision R2, Stand nach HOLD-Runde 2026-09-14 (HEAD 4965de7, Tree clean, kein Push)
+# HANDOVER — Minor Revision R2, Stand nach Review-Runde 3 2026-09-14 (Tree clean nach Commit dieser Session, kein Push)
 
 **Arbeitsort:** Haupt-Checkout `C:/Users/stefa/Documents/Claude Code Test/osint vergabe`, Branch
 `revision/paper1-minor-r2`, Tree clean nach Commit dieser Session, KEIN Push. Agent-Worktrees ungeeignet
@@ -46,7 +46,19 @@ Due 2026-10-09; Verlaengerung nicht noetig.
 **Tooling-Notiz:** Codex (`codex-review.sh`) lief am 10.09. 3× leer; Sonnet-Subagenten waren der verlaessliche separate
 Akteur. Letter-Konvertierung: python-docx (kein pandoc), Roundtrip-Check im Manifest dokumentiert.
 
-**Naechster Schritt (Stefan, 2026-09-14): frische externe Review-Runde** (Codex-Gegencheck wie am 14.09.) auf HEAD 4965de7.
+**Erledigt (2026-09-14, Review-Runde 3 nach zweitem externem Codex-Gegencheck auf 4965de7):** 11/11 Befunde valide (`runs/P1-R2-review3-2026-09-14/befund-verifikation.md`):
+§4.5 v1.1-Splitting-Satz war FALSCH ("likewise scored 0"; V7 blind: 46 PH mean 0.126 / max 0.990 → korrigiert, Ledger P1-R3-S45d ersetzt S45a),
+Herkunft §3.3/§4.8 (drei Extensions dieser Studie), systematischer Abkuerzungs-Token-Scan (EU/DIGIWHIST/API/OSF/GDPR/BT + PH/ER/Laendercodes;
+Abstract 250, PSS 118), "safe to discard"-Framing (§4.5/§4.7/App. A → Wert verworfen wegen fehlender Bedeutung, d-Vergleiche deskriptiv),
+App. A Flank 5 deskriptiv, §4.8 Proxy-Reichweite, Figure 1 v2.1 druckgross (8 in/9 pt/160 mm → ~7 pt), Upload-Checkliste (Figure 1 IMMER
+ersetzen), README Key Findings + TED-Link, App. B "version-controlled", CPV 85 "health services". Faithfulness blind PASS (39 Paare) +
+PASS-WITH-FIXES (4; CONCERN = Blind-Artefakt, begruendet verworfen). PDF MD5 **e7e3a190…** (36 S., Tabellen 1–16), .docx **3d707558…**
+(Roundtrip 4,685), Figure_1.png c0cd499f…, Body 13,290 (Letter-Note "10,760 → 13,290"). Details `runs/P1-R2-review3-2026-09-14/harden-decision.md`.
+
+**Naechster Schritt (Stefan): Portal-Upload** nach `upload-checklist.md` (Figure 1 ersetzen!), Supplementary-Zeile docs/review/ entscheiden,
+Public-Scope des Branches vor Push (README-Fix wird erst mit Push oeffentlich). Falls noch eine externe Runde: gleicher Ablauf wie Runde 3.
+
+**Historisch — Ablauf Runde 3 (war: Naechster Schritt 2026-09-14): frische externe Review-Runde** (Codex-Gegencheck wie am 14.09.) auf HEAD 4965de7.
 Koordinations-Session: Befunde gegen Dateien verifizieren (nicht glauben, nicht abwehren), valide Punkte fixen, paper-cos
 STRICT (blinde Verifier fuer Zahlen, blinder Faithfulness-Reviewer fuer Textpaare), nach jedem Build Seitenzahl + Tabellen-
 Praesenz pruefen (fpdf2-Fallback!), Figure-Selbstchecks laufen im Build, Commit ohne Push. Offene Stefan-Punkte unveraendert:
