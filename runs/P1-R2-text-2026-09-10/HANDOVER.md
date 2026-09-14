@@ -1,4 +1,4 @@
-# HANDOVER — Minor Revision R2, Stand nach Session 3 + Headline-Kanal-Pass (2026-09-10 nachmittags)
+# HANDOVER — Minor Revision R2, Stand nach HOLD-Runde 2026-09-14 (HEAD 4965de7, Tree clean, kein Push)
 
 **Arbeitsort:** Haupt-Checkout `C:/Users/stefa/Documents/Claude Code Test/osint vergabe`, Branch
 `revision/paper1-minor-r2`, Tree clean nach Commit dieser Session, KEIN Push. Agent-Worktrees ungeeignet
@@ -45,3 +45,9 @@ Due 2026-10-09; Verlaengerung nicht noetig.
 
 **Tooling-Notiz:** Codex (`codex-review.sh`) lief am 10.09. 3× leer; Sonnet-Subagenten waren der verlaessliche separate
 Akteur. Letter-Konvertierung: python-docx (kein pandoc), Roundtrip-Check im Manifest dokumentiert.
+
+**Naechster Schritt (Stefan, 2026-09-14): frische externe Review-Runde** (Codex-Gegencheck wie am 14.09.) auf HEAD 4965de7.
+Koordinations-Session: Befunde gegen Dateien verifizieren (nicht glauben, nicht abwehren), valide Punkte fixen, paper-cos
+STRICT (blinde Verifier fuer Zahlen, blinder Faithfulness-Reviewer fuer Textpaare), nach jedem Build Seitenzahl + Tabellen-
+Praesenz pruefen (fpdf2-Fallback!), Figure-Selbstchecks laufen im Build, Commit ohne Push. Offene Stefan-Punkte unveraendert:
+Supplementary "docs/review/"-Zeile, Portal-Upload inkl. Figure 1.
