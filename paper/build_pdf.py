@@ -38,7 +38,9 @@ FIGURE_MAP = {
     "4.4": ("F3", "fig3_sector_comparison.png",
             "Figure 3: Placeholder prevalence by CPV division (DOE 2023-2024)."),
     "4.5": ("F1", "fig1_cascade_flowchart.png",
-            "Figure 1: Cascade mechanism - how placeholder values propagate through the scoring framework."),
+            "Figure 1: Three pathways by which placeholder values (VALUE_EURO < 100 EUR) enter the "
+            "analysis: unfiltered scoring (v1.1), filtered scoring (v1.2), and contract value as a "
+            "matching covariate in the confounder analysis (CEM)."),
 }
 
 

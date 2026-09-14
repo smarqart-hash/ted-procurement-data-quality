@@ -35,7 +35,12 @@ Halbsatz. Letter-Abschnitt "Additional verification" (dritte Offenlegung als gle
 **Erledigt (Session 3, Teil 3):** Abstract-Qualifier "framework, used as the audit instrument" (Massnahme 3; 250/250, blinder
 Faithfulness-Review PASS); paper-cos Pattern v1.8 + Skill v1.3 (R3 Attributions-Kanal) im companion-Repo (Commit 15e05a0).
 
-**Offen (nur noch Stefan, manuell):** Portal-Upload nach `upload-checklist.md`. Danach Memory auf SUBMITTED setzen.
+**Erledigt (2026-09-14, HOLD-Runde nach externem Codex-Gegencheck):** Figure 1 neu (drei Pfade; Figure_1.png/.pdf im
+submission-Ordner ersetzt), §3.3 Herkunft je Indikator, §4.5 Wording, Statements vor References, 8 Abkuerzungen, Letter R3.1b,
+Abstract 46/50, Singleton-Satz (V6), App. B, Figures-Tabelle raus, KI-Erklaerung Voll-Offenlegung. PDF MD5 **2bfb928e…** (35 S.),
+.docx **53d02a73…**, Body 13,146. Faithfulness blind PASS-WITH-FIXES (1 Fix uebernommen). Details `runs/P1-R2-headline-2026-09-10/harden-decision.md`.
+
+**Offen (nur noch Stefan, manuell):** zusaetzlich: Supplementary-Zeile "All review documents: docs/review/" (nicht oeffentlich) streichen oder veroeffentlichen; Figure 1 im Portal hochladen (neu). Portal-Upload nach `upload-checklist.md`. Danach Memory auf SUBMITTED setzen.
 Due 2026-10-09; Verlaengerung nicht noetig.
 
 **Tooling-Notiz:** Codex (`codex-review.sh`) lief am 10.09. 3× leer; Sonnet-Subagenten waren der verlaessliche separate

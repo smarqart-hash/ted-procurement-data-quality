@@ -72,3 +72,14 @@ Textaenderungen (§4.3 CI, §4.5 + Tab. 7, §4.7/§4.8/§5.5 + Tab. 11 ρ-Attrib
 
 ## Nachtrag Abstract-Qualifier (2026-09-10, Massnahme 3)
 Abstract 250/250 (hart PASS); PDF MD5 **10895a81e33dbc2dd0146e082db38d54** == draft.pdf (35 S.), Qualifier S. 1 bestaetigt. Letter/.docx unveraendert (MD5 5e18fb07…). **R6: PASS.**
+
+## Nachtrag HOLD-Runde (2026-09-14)
+| Pruefpunkt | Ist | Status |
+|---|---|---|
+| Manuskript-PDF | MD5 **2bfb928e00e1** == draft.pdf, 35 Seiten, 0 Build-Warnungen; Statements vor References (S. 22/23); keine interne Figures-Tabelle mehr; Tabellen 1–16 auf S. 26–34 | PASS |
+| Figure 1 | `paper/figures/fig1_cascade_flowchart.png` MD5 c08151334bab == `paper/submission/Figure_1.png`; .pdf ebenfalls ersetzt; Figures 2–4 unveraendert | PASS |
+| Abstract / PSS / Body | 250 / 117 / 13,146; Letter-Note "10,760 → 13,140" | PASS (weich, Stufe 0) |
+| Letter .md / .docx | MD5 4930128e64d3 / **53d02a73f723**, Roundtrip 4,224 == 4,224 | PASS |
+| Reviewer-Report intern | AE-Platzierungsvorgabe wortlich ergaenzt | – |
+| Offen | Supplementary "All review documents: docs/review/" → Stefan-Entscheidung vor Upload | HOLD (nicht Gate) |
+**R6: PASS** (mit einem Stefan-Punkt).

@@ -1,8 +1,9 @@
 # Reviewer Reports — DAP-2026-0083.R1 (Decision: Minor Revisions, 09-Sep-2026)
 
 Source: ScholarOne decision e-mail, Data & Policy, Associate Editor Dr. David Love Opeyemi.
-Revision due: 09-Oct-2026. Additional requirement: Author Contributions section in CRediT format
-(taxonomy term first, then initials; 12 terms as declared in the portal, all Lead).
+Revision due: 09-Oct-2026. Additional requirement (decision letter, verbatim): "please include an Author Contributions section at the end of the
+main text of the article before the references", in CRediT format (taxonomy term first, then initials; 12 terms as
+declared in the portal, all Lead).
 
 ## Associate Editor comments
 

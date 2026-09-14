@@ -44,3 +44,23 @@ gesamt: **STEHT** (STRICT). Dritte Offenlegung im Letter als gleichartiger Fehle
 - Evidenz: §4.8 "it is the vehicle for the audit", §6 "The framework is the vehicle for that audit, not its contribution", §4.9 "does not endorse its inclusion or equal weighting" (Ledger P1-HL-A1, SUPPORTS_EXACT, Paraphrase-aequivalent).
 - Blinder Faithfulness-Review (Sonnet, nur ALT/NEU-Saetze + Body-Zitate): PASS-WITH-FIXES — Qualifier gedeckt, beide Streichungen ohne Scope-Verlust ("instead of" traegt Ersetzungslogik; "in a sensitivity check" traegt Messwert-Qualifier); Fix = Kommas um den Einschub (0 Woerter) **uebernommen**.
 - Neubuild: PDF MD5 **10895a81e33dbc2dd0146e082db38d54** == draft.pdf (35 S.), Qualifier auf S. 1 im PDF-Text bestaetigt. Letter unveraendert (Aussage "abstract remains within the 250-word limit" gilt). Verdict bleibt **STEHT**.
+
+## HOLD-Runde 2026-09-14 (externer Codex-Gegencheck auf 10895a81; Stefan: "erst Figure 1, dann alle Punkte")
+Ausloeser: Codex-Review (separater Akteur) mit HOLD — 6 Hauptpunkte + 5 Restpunkte, alle gegen Dateien verifiziert, alle valide (Tabelle in Chat-Protokoll; Entscheidungsmail bestaetigt "Author Contributions … at the end of the main text before the references").
+Disposition:
+| Punkt | Fix | Evidenz/Ledger |
+|---|---|---|
+| Figure 1 (stale seit R1: v1.2-Filter → v1.1-Befund, "= artifacts", Composite → CEM) | Neubau `fig1_cascade_flowchart.py` v2: drei Pfade A/B/C; Codex-Nachpraezisierung uebernommen (ind_6 "excluded by the placeholder filter" = Code Z.346; "available indicators only"; "13.8% of all lot records"; B-Ergebnis 46/50 → 0/50 Tab. 9 statt ρ 0.901; "open-procedure"; ATE in bids). Selbstcheck jetzt gegen draft.md (12 Kennzahlen), Bild 3× angesehen; Caption in build_pdf.py; Figure_1.png/.pdf im submission-Ordner ersetzt (MD5 c0815133…) | P1-HL-F1 |
+| §3.3 "eight-indicator DIGIWHIST scheme" | Herkunft je Komponente (4 CRI / 1 OpenTender modification / 3 extensions), Tabellenkopf + Zeilen; Satz 1 nach Reviewer-Fix auf "CRI and its OpenTender deployment … neither contains" | P1-HL-S33 |
+| §4.5 "false negatives / reliability / degradation" | auf Gemessenes begrenzt (ind_6 v1.1/v1.2-Mechanik aus Code; "fewer indicators and different effective weights"; Messqualitaet offen → §4.9/§5.5); §1 + §6 nachgezogen | S45a/b/c |
+| Author Contributions vor References | Statements-Block (DAS, Ethics, Author Contributions, Funding, AI, COI, Supplementary) hinter §6 vor References; interne Figures-Tabelle (Pfade/"DONE") entfernt | Mail + Journal-Seite |
+| Abkuerzungen (R1) | XML, CSV, API, CI, SD, NaN, FOPPA, OECD beim Erstauftreten expandiert; Abstract "confirmed in the source notices"; Letter-R1-Antwort korrigiert (XML war faelschlich als geprueft gelistet) | – |
+| Letter R3.1b Widerspruch / Abstract "owed their rank" | "38 of the 46 … 5 of the 46 … remaining 41 … leaves open"; Abstract "46 of the 50 top-ranked records carried placeholder values" (250/250); §1 "for 41 of the 46" | L31b, ABS2 |
+| Singleton "9 of the 46" | V6 REFUTES (0 der 46 in Singleton-Strata; 9 universumsweit) → "nine placeholder records but none of the 46 top-50 records" | S46 |
+| OpenTender-Vier-Komponenten-Mittel | §4.8 + Letter benannt | T1-Kontext |
+| App. B Tables 1–14 / 14 | → 1–16 / 16 (16 Tabellen gezaehlt) | – |
+| KI-Erklaerung | Voll-Offenlegung (Stefan-Entscheidung): Drafting/Editing unter Autor-Anleitung, Verifikationsklausel | – |
+Review: `review-faithfulness-hold-round-sonnet.md` (blind) PASS-WITH-FIXES → PROBLEM §3.3 Satz 1 (ind_8 fehlte in der Zaehlung) **gefixt**; CONCERN Bias-Halbsatz §4.6 belassen (Anker ausserhalb Top 50 → konservativ, logisch aus S46); "Tables 1–16" gegengezaehlt (16). Build-Defekt gefunden und behoben: fpdf2 wirft bei "•" der Supplementary-Liste nach Figure-Einfuegungen (zustandsabhaengig) → Section 6 fiel in Plain-Text-Fallback (29 S., Tabellen weg); Liste als Absaetze, Build sauber (35 S., 0 Warnungen).
+Stand: Body 13,146 (`wc -w` §1–§6 bis DAS), Abstract 250, PSS 117; PDF MD5 **2bfb928e00e1…**; .docx MD5 53d02a73… (Roundtrip 4,224 identisch). Verdict **STEHT** (STRICT).
+Offen (Stefan): Supplementary-Zeile "All review documents: docs/review/" verweist auf gitignorierten, nicht veroeffentlichten Ordner — vor Upload entscheiden (Zeile streichen oder veroeffentlichen).
+Prozesslehre: "Figures unveraendert (MD5 gleich)" wurde in R2 als R4-PASS gewertet; eine unveraenderte Grafik bei geaendertem Text ist ein Stale-Claim → Pattern R4 geschaerft (companion).
