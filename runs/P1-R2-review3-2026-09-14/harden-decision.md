@@ -35,3 +35,9 @@ Befund-Verifikation: `befund-verifikation.md` — 11/11 Punkte valide (Tabelle B
 unverified_claims: 0 · ungemappte_saetze: 0 · scope_drift: 0 · Grafik-Selbstcheck: PASS
 gesamt: **STEHT** (STRICT). Offen nur Stefan: Supplementary-Zeile docs/review/; Portal-Upload (Figure 1 ersetzen); Public-Scope des Branches vor Push (README-Fix wird erst mit Push sichtbar).
 Prozesslehre: (1) "likewise scored 0" ueberlebte Code-Lesung + Faithfulness — Code-Lesung ohne Datenprobe ist kein Zahlenbeleg; V7 haette schon in der HOLD-Runde laufen muessen. (2) Abkuerzungs-Check als Token-Scan, nicht als Liste aus dem Gedaechtnis.
+
+## Nachtrag Runde 3c (dritter Codex-Gegencheck auf 8ca4813: "wissenschaftlich APPROVE", 3 redaktionelle Restpunkte + 2 optionale)
+Alle gegen Dateien verifiziert, alle valide: IT (Z.57), AI (Z.332), ELViS (Z.238), BOAMP/PLACE/ANAC/Simog (Z.240) unexpandiert; README-Methodik ("Composite Risk Indicator" = falscher Name, "legal minimum thresholds" ohne Code-Grundlage — `indicators.py` compute_short_deadline = Tage DT_AWARD−DT_DISPATCH, Z-Score); optional "six instead of seven" → "at most six rather than seven", §5.5-Ueberschrift → "Limited direct test …". Fixes R3C-01…06, RM1…RM3 (+RM1b), L1 in `alt-neu-paare.md`.
+Blinder Faithfulness (`review-faithfulness-r3c-sonnet.md`, Sonnet mit Web-Verifikation der Plattformnamen): **PASS-WITH-FIXES** — 9/10 OK; CONCERN RM1 (4+1+3 ≠ 7 ohne Merge-Hinweis) **uebernommen** (RM1b: "three re-implement four red flags … merged into one").
+Stand: PDF MD5 **4533a4ea…** (36 S.), .docx **4e061b42…** (Roundtrip 4,707), Body 13,314, Abstract 250, PSS 118. Verdict **STEHT** (STRICT).
+Offen (Stefan): Supplementary-Zeile `docs/review/` (Z.348) — Codex empfiehlt streichen; Portal-Upload; Push-Scope.

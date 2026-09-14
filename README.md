@@ -16,10 +16,10 @@ and their cascading effect on procurement integrity indicators.
 
 ## Methodology
 
-Seven integrity indicators based on the DIGIWHIST Composite Risk Indicator (CRI):
+Seven integrity indicators: three re-implement four red flags of the DIGIWHIST Corruption Risk Index (CRI) (procedure type and no call for tenders are merged into one indicator), one follows the OpenTender contract-modification indicator, and three are extensions of this study (repeat winner, price anomaly, contract splitting):
 
 1. **Single Bidder** -- CPV-normalized Z-Score with temporal baseline
-2. **Short Deadlines** -- with legal minimum thresholds
+2. **Short Decision Period** -- days between notice dispatch and contract award, Z-scored within CPV group x procedure type
 3. **Procedure Transparency** -- procedure type + publication status
 4. **Repeat Winner** -- market-normalized, entity-resolved
 5. **Price Anomalies** -- with placeholder filter (min 100 EUR)
@@ -30,7 +30,7 @@ Statistical hardening:
 
 - Monte Carlo simulation (10,000 permutations)
 - Bonferroni correction for multiple comparisons
-- Coarsened Exact Matching (CEM) for causal inference
+- Coarsened Exact Matching (CEM) confounder analysis (sensitivity check; observed covariates only)
 - 9 hypotheses tested, 5 adversarial flanks resolved
 - 440 automated tests
 

@@ -228,3 +228,60 @@
 **ALT:** In neither version does the record's own contract value carry information into its score, so splitting cannot be assessed
 
 **NEU:** In neither version does the record's own contract value inform its score (in v1.1 it enters the cluster sum only as a negligible amount against a threshold above 5 million EUR), so splitting cannot be assessed
+
+# Nachtrag R3C (dritter Codex-Gegencheck auf 8ca4813)
+
+## R3C-01 (paper/draft.md)
+**ALT:** the growing literature on data quality in government IT systems (Janssen et al., 2020; Wirtz &
+
+**NEU:** the growing literature on data quality in government information technology (IT) systems (Janssen et al., 2020; Wirtz &
+
+## R3C-02 (paper/draft.md)
+**ALT:** The author used Claude Code (Anthropic) as an AI-assisted tool for
+
+**NEU:** The author used Claude Code (Anthropic) as an artificial intelligence (AI)-assisted tool for
+
+## R3C-03 (paper/draft.md)
+**ALT:** subreport (ELViS platform), and various Cosinex-based state solutions
+
+**NEU:** subreport (ELViS, Elektronisches Vergabeinformationssystem), and various Cosinex-based state solutions
+
+## R3C-04 (paper/draft.md)
+**ALT:** (BOAMP/PLACE in France, ANAC/Simog in Italy)
+
+**NEU:** (in France the official procurement bulletin BOAMP and the state purchasing platform PLACE; in Italy the tender-monitoring system Simog of the national anti-corruption authority ANAC)
+
+## R3C-05 (paper/draft.md)
+**ALT:** the composite score is computed from fewer indicators—six instead of seven.
+
+**NEU:** the composite score is computed from fewer indicators—at most six rather than seven.
+
+## R3C-06 (paper/draft.md)
+**ALT:** **No direct test against existing scoring systems.** The previous version
+
+**NEU:** **Limited direct test against existing scoring systems.** The previous version
+
+## R3C-RM1 (README.md)
+**ALT:** Seven integrity indicators based on the DIGIWHIST Composite Risk Indicator (CRI):
+
+**NEU:** Seven integrity indicators; four re-implement red flags of the DIGIWHIST Corruption Risk Index (CRI), one follows the OpenTender contract-modification indicator, and three are extensions of this study (repeat winner, price anomaly, contract splitting):
+
+## R3C-RM2 (README.md)
+**ALT:** 2. **Short Deadlines** -- with legal minimum thresholds
+
+**NEU:** 2. **Short Decision Period** -- days between notice dispatch and contract award, Z-scored within CPV group x procedure type
+
+## R3C-RM3 (README.md)
+**ALT:** - Coarsened Exact Matching (CEM) for causal inference
+
+**NEU:** - Coarsened Exact Matching (CEM) confounder analysis (sensitivity check; observed covariates only)
+
+## R3C-L1 (paper/submission/response-to-reviewers-R2.md)
+**ALT:** and replaces table and appendix shorthand ("PH", "ER", ISO country codes) with words; standard codes
+
+**NEU:** and replaces table and appendix shorthand ("PH", "ER", ISO country codes) with words; IT, AI and the e-procurement platform names in §5.2 (ELViS, BOAMP, PLACE, ANAC, Simog) are defined or described at first use; standard codes
+
+## R3C-RM1b (README.md, nach Faithfulness-CONCERN)
+**ALT:** Seven integrity indicators; four re-implement red flags of the DIGIWHIST Corruption Risk Index (CRI), one follows the OpenTender contract-modification indicator, and three are extensions of this study (repeat winner, price anomaly, contract splitting):
+
+**NEU:** Seven integrity indicators: three re-implement four red flags of the DIGIWHIST Corruption Risk Index (CRI) (procedure type and no call for tenders are merged into one indicator), one follows the OpenTender contract-modification indicator, and three are extensions of this study (repeat winner, price anomaly, contract splitting):

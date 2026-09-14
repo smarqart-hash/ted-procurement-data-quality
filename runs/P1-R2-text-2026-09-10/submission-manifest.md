@@ -95,3 +95,15 @@ Abstract 250/250 (hart PASS); PDF MD5 **10895a81e33dbc2dd0146e082db38d54** == dr
 | DAS-Links | unveraendert; README nutzt denselben, am 10.09. live geprueften TED-Link | PASS |
 | Offen | Supplementary "All review documents: docs/review/" → Stefan | HOLD (nicht Gate) |
 **R6 nach Runde 3: PASS** (mit einem Stefan-Punkt). `upload-checklist.md` MD5-Zeilen + Figure-1-Anweisung (immer ersetzen) aktualisiert.
+
+## Nachtrag Runde 3c (2026-09-14, dritter Codex-Gegencheck auf 8ca4813 — "wissenschaftlich APPROVE", redaktionelle Restpunkte)
+| Pruefpunkt | Ist | Status |
+|---|---|---|
+| Manuskript-PDF | MD5 **4533a4ea904a004a6fb39fe57c50ae29** == draft.pdf, 36 Seiten, Tabellen 1–16, 0 Warnungen | PASS |
+| Text | IT, AI, ELViS, BOAMP/PLACE/ANAC/Simog beim Erstauftreten definiert/beschrieben (Plattformnamen per Web-Quelle bestaetigt); "at most six rather than seven"; §5.5-Ueberschrift "Limited direct test …" | PASS |
+| Abstract / PSS / Body | 250 / 118 / 13,314; Letter-Note + Checkliste "10,760 → 13,310" | PASS (weich, Stufe 0) |
+| Letter .md / .docx | MD5 d3d6a18ad7a2 / **4e061b42769260b6ee8b54f487b9088b**, Roundtrip 4,707 == 4,707 | PASS |
+| Figures | unveraendert seit Runde 3 (Figure_1 c0cd499f…) | PASS |
+| README | Methodik: CRI-Name korrigiert (Corruption Risk Index), Herkunft 3+1+3 = 7, ind_2 als Entscheidungsdauer (Code: keine "legal minimum thresholds"), CEM als Sensitivitaetscheck | PASS (oeffentlich erst mit Push) |
+| Offen | Supplementary "All review documents: docs/review/" (Z.348) → Stefan; Codex-Empfehlung: streichen | HOLD (nicht Gate) |
+**R6 nach Runde 3c: PASS** (mit einem Stefan-Punkt).

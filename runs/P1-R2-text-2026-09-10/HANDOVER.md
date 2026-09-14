@@ -52,8 +52,13 @@ Herkunft §3.3/§4.8 (drei Extensions dieser Studie), systematischer Abkuerzungs
 Abstract 250, PSS 118), "safe to discard"-Framing (§4.5/§4.7/App. A → Wert verworfen wegen fehlender Bedeutung, d-Vergleiche deskriptiv),
 App. A Flank 5 deskriptiv, §4.8 Proxy-Reichweite, Figure 1 v2.1 druckgross (8 in/9 pt/160 mm → ~7 pt), Upload-Checkliste (Figure 1 IMMER
 ersetzen), README Key Findings + TED-Link, App. B "version-controlled", CPV 85 "health services". Faithfulness blind PASS (39 Paare) +
-PASS-WITH-FIXES (4; CONCERN = Blind-Artefakt, begruendet verworfen). PDF MD5 **e7e3a190…** (36 S., Tabellen 1–16), .docx **3d707558…**
-(Roundtrip 4,685), Figure_1.png c0cd499f…, Body 13,290 (Letter-Note "10,760 → 13,290"). Details `runs/P1-R2-review3-2026-09-14/harden-decision.md`.
+PASS-WITH-FIXES (4; CONCERN = Blind-Artefakt, begruendet verworfen). PDF MD5 e7e3a190… (36 S., Tabellen 1–16), .docx 3d707558…
+(Roundtrip 4,685), Figure_1.png c0cd499f…, Body 13,290 (Letter-Note "10,760 → 13,290") — durch Runde 3c ueberholt, s. u. Details `runs/P1-R2-review3-2026-09-14/harden-decision.md`.
+
+**Erledigt (2026-09-14, Runde 3c — dritter Codex-Gegencheck auf 8ca4813: "wissenschaftlich APPROVE"):** IT/AI/ELViS/BOAMP/PLACE/ANAC/Simog
+definiert (Plattformnamen per Web-Quelle bestaetigt), "at most six rather than seven", §5.5-Ueberschrift "Limited direct test", README-Methodik
+(CRI-Name, 3+1+3 = 7, ind_2 ohne "legal minimum thresholds", CEM = Sensitivitaetscheck), Letter R1 nachgezogen. Faithfulness blind PASS-WITH-FIXES
+(1 CONCERN uebernommen). PDF MD5 **4533a4ea…** (36 S.), .docx **4e061b42…** (Roundtrip 4,707), Body 13,314 (Letter-Note "10,760 → 13,310").
 
 **Naechster Schritt (Stefan): Portal-Upload** nach `upload-checklist.md` (Figure 1 ersetzen!), Supplementary-Zeile docs/review/ entscheiden,
 Public-Scope des Branches vor Push (README-Fix wird erst mit Push oeffentlich). Falls noch eine externe Runde: gleicher Ablauf wie Runde 3.
