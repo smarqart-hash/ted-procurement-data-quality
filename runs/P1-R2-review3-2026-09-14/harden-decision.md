@@ -41,3 +41,5 @@ Alle gegen Dateien verifiziert, alle valide: IT (Z.57), AI (Z.332), ELViS (Z.238
 Blinder Faithfulness (`review-faithfulness-r3c-sonnet.md`, Sonnet mit Web-Verifikation der Plattformnamen): **PASS-WITH-FIXES** — 9/10 OK; CONCERN RM1 (4+1+3 ≠ 7 ohne Merge-Hinweis) **uebernommen** (RM1b: "three re-implement four red flags … merged into one").
 Stand: PDF MD5 **4533a4ea…** (36 S.), .docx **4e061b42…** (Roundtrip 4,707), Body 13,314, Abstract 250, PSS 118. Verdict **STEHT** (STRICT).
 Offen (Stefan): Supplementary-Zeile `docs/review/` (Z.348) — Codex empfiehlt streichen; Portal-Upload; Push-Scope.
+
+## Nachtrag (2026-09-14): Supplementary-Zeile `docs/review/` auf Stefans Entscheidung gestrichen → PDF MD5 **737cf584…** (36 S.). Offen nur noch Portal-Upload + Push-Scope.

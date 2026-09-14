@@ -345,8 +345,6 @@ Entity resolution validation data: `data/processed/er_validation_*_classified.cs
 
 Figure generation scripts: `paper/figures/fig*.py`
 
-All review documents: `docs/review/`
-
 ---
 
 ## References

@@ -107,3 +107,6 @@ Abstract 250/250 (hart PASS); PDF MD5 **10895a81e33dbc2dd0146e082db38d54** == dr
 | README | Methodik: CRI-Name korrigiert (Corruption Risk Index), Herkunft 3+1+3 = 7, ind_2 als Entscheidungsdauer (Code: keine "legal minimum thresholds"), CEM als Sensitivitaetscheck | PASS (oeffentlich erst mit Push) |
 | Offen | Supplementary "All review documents: docs/review/" (Z.348) → Stefan; Codex-Empfehlung: streichen | HOLD (nicht Gate) |
 **R6 nach Runde 3c: PASS** (mit einem Stefan-Punkt).
+
+## Nachtrag Supplementary-Zeile (2026-09-14, Stefan: "streiche")
+"All review documents: `docs/review/`" aus dem Supplementary-Block entfernt (Ordner gitignored, nicht oeffentlich). Neubuild: PDF MD5 **737cf584131feafec846cf228d979900** == draft.pdf, 36 Seiten, Tabellen 1–16, "docs/review" nicht mehr im PDF-Text. Letter/.docx unveraendert (4e061b42…). **R6: PASS — kein offener Stefan-Punkt mehr ausser Portal-Upload und Push-Scope.**

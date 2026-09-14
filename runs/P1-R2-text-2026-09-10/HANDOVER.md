@@ -60,7 +60,9 @@ definiert (Plattformnamen per Web-Quelle bestaetigt), "at most six rather than s
 (CRI-Name, 3+1+3 = 7, ind_2 ohne "legal minimum thresholds", CEM = Sensitivitaetscheck), Letter R1 nachgezogen. Faithfulness blind PASS-WITH-FIXES
 (1 CONCERN uebernommen). PDF MD5 **4533a4ea…** (36 S.), .docx **4e061b42…** (Roundtrip 4,707), Body 13,314 (Letter-Note "10,760 → 13,310").
 
-**Naechster Schritt (Stefan): Portal-Upload** nach `upload-checklist.md` (Figure 1 ersetzen!), Supplementary-Zeile docs/review/ entscheiden,
+**Erledigt (2026-09-14):** Supplementary-Zeile `docs/review/` auf Stefans Entscheidung gestrichen → PDF MD5 **737cf584…** (36 S.).
+
+**Naechster Schritt (Stefan): Portal-Upload** nach `upload-checklist.md` (PDF 737cf584…, .docx 4e061b42…, Figure 1 ersetzen!),
 Public-Scope des Branches vor Push (README-Fix wird erst mit Push oeffentlich). Falls noch eine externe Runde: gleicher Ablauf wie Runde 3.
 
 **Historisch — Ablauf Runde 3 (war: Naechster Schritt 2026-09-14): frische externe Review-Runde** (Codex-Gegencheck wie am 14.09.) auf HEAD 4965de7.
