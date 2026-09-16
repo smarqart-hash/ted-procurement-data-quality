@@ -1,6 +1,6 @@
 """Runner fuer D1 — fuehrt build_breakdown aus und schreibt JSON + Markdown-Review.
 
-Daten liegen im Haupt-Repo (gitignored). Output ebenfalls ins Haupt-Repo docs/review/
+Reads data/processed/ (override with OSINT_DATA_ROOT); writes JSON + Markdown to runs/ (override with OSINT_OUT_ROOT).
 (gitignored, nicht committet — nur die Paper-Tabelle wird committet).
 
 Aufruf:
