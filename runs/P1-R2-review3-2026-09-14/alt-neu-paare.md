@@ -324,3 +324,8 @@ While preparing the replication package, a computational limitation of the entit
 **ALT:** archived on Zenodo (concept DOI 10.5281/zenodo.19071392, which resolves to the latest archived version; https://doi.org/10.5281/zenodo.19071392)
 
 **NEU:** archived on Zenodo (concept DOI 10.5281/zenodo.19071392, which resolves to the latest archived version; the version archived for this revision is 10.5281/zenodo.22793891, https://doi.org/10.5281/zenodo.22793891)
+
+## R3F-02 (Letter, Additional verification)
+**ALT:** The archived score files on which all reported figures rest are now part of the replication package, and the clustering has been made order-independent.
+
+**NEU:** The archived score files on which all reported figures rest are now part of the replication package, and the clustering has been made order-independent. The replication package has been updated accordingly and archived as a new Zenodo version (10.5281/zenodo.22793891; the version of the first submission remains available under 10.5281/zenodo.19071393); the Data Availability Statement cites both the concept DOI and this version.
