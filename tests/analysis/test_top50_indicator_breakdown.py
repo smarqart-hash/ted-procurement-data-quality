@@ -28,7 +28,7 @@ from scripts.analysis.top50_indicator_breakdown import (
     select_top_n_open_procedure,
 )
 
-# --- Pfad zu echten Daten (Haupt-Repo; gitignored, im Worktree nicht vorhanden) ---
+# --- Pfad zu den eingefrorenen Score-Dateien (data/processed/) ---
 _DATA_ROOT = Path(
     os.environ.get(
         "OSINT_DATA_ROOT",
