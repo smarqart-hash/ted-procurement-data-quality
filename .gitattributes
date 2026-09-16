@@ -1,0 +1,2 @@
+# Checksum lists must stay LF so that sha256sum -c works on every platform
+*.sha256 text eol=lf
