@@ -1,3 +1,75 @@
+# CONTINUATION 2026-09-16 — Stefans Durchsicht der heutigen Edits in Letter und Manuskript
+
+**Arbeitsort:** Haupt-Checkout `C:/Users/stefa/Documents/Claude Code Test/osint vergabe`, Branch `revision/paper1-minor-r2`,
+HEAD **1b6a3f3**, Tree clean. Agent-Worktrees ungeeignet (data/, docs/ nur hier); Subagenten schreiben per Bash-Heredoc mit
+absolutem Pfad in den Haupt-Checkout (Write-Tool blockt dort; Skript-Erfolgsmeldung ist kein Beleg — Dateizustand per grep pruefen).
+**Revisionsbranch NIE pushen:** Commit 4ee6ca3 enthaelt die unredigierten Entity-Mappings (Kontaktdaten). Public-Sync laeuft nur ueber
+kuratierte Branches (`public/sync-2026-09-16` = f2acd17, gepusht; Worktree `.claude/worktrees/public-sync`).
+
+**Aufgabe der Fortsetzung:** Stefan geht die heutigen Aenderungen in `paper/submission/response-to-reviewers-R2.md` und
+`paper/draft.md` noch einmal durch. Ziel ist Lesen/Freigeben, nicht Neuschreiben; bei jeder Textaenderung gilt der Build-Ablauf unten.
+
+## Diffs auf einen Blick
+- Manuskript (7 Stellen, 5+/9− Zeilen): `git diff b02af97 HEAD -- paper/draft.md`
+- Letter (Endredaktion −18 % + 3 Absaetze): `git diff 6a3baea HEAD -- paper/submission/response-to-reviewers-R2.md`;
+  ALT-Snapshot komplett: `runs/P1-R2-review3-2026-09-14/letter-ALT-6a3baea.md`
+- Alle ALT/NEU-Paare mit IDs: `runs/P1-R2-review3-2026-09-14/alt-neu-paare.md` (Abschnitte "Nachtrag Layout", "Nachtrag
+  Reproduzierbarkeit" R3E-01…03 inkl. b/c-Varianten, R3F-01/02)
+
+## Heutige Manuskript-Edits (draft.md)
+| Stelle | Aenderung | Grund | Evidenz / Review |
+|---|---|---|---|
+| App. C (Z.~437) | Markdown-Liste → Aufzaehlungssatz (a)–(d), Wortlaut unveraendert | Liste ohne Leerzeile renderte als " - "-Fliesstext; fpdf2-Bullet-Fallback vermeiden | Selbstreview, PDF S. 26 angesehen |
+| DAS (Z.316) | "573 tests" → "692 tests" | pytest --collect-only 692 | Codex-Punkt 5 |
+| DAS (Z.316) | Zenodo: Konzept-DOI 10.5281/zenodo.19071392 + Versions-DOI dieser Revision 10.5281/zenodo.22793891 | 19071393 war die Versions-DOI v1 (Zenodo-API geprueft); Release v1.1.0 am 16.09. | R3F-01 |
+| Supplementary (Z.340) | Versions-DOI 19071393 → Konzept-DOI | Konsistenz mit DAS | Codex-Punkt 4 |
+| §5.5 "Entity resolution precision" (Z.278) | neuer Absatzteil: Clustering war hash-seed-abhaengig (`list(set(names))`); Re-Runs: entity-unabhaengige Indikatoren exakt, je entity-basiertem Indikator 98.0–99.7 %, Composite 96–97 %, ρ ≥ 0.99, 46/50 in den zwei v1.1-Re-Runs; Score-Dateien archiviert; Clustering jetzt order-independent | Reproduktionslaeufe fuer das Public-Repo | `repro-entity-resolution-2026-09-16.md`; blind `review-faithfulness-r3e-sonnet.md` PASS-WITH-FIXES (Fixes uebernommen: ρ-Grenze 0.99, Scope "two v1.1 re-runs", sorted-Fix nachgewiesen) |
+| §4.5 (Z.170) | "mean splitting score **in the archived v1.1 scores** was 0.126 (maximum 0.990)" | Zahl ist realisierungsabhaengig (Re-Runs 0.144 / 0.094) | R3E-02 blind OK |
+| §3.4 (Z.114) | unveraendert: zitiert bewusst 19071393 (Gates sind in v1 archiviert) | – | – |
+
+Stand: Body 13,446 (`wc -w` §1–§6 bis DAS; Stufe 0, Letter-Note "10,760 → 13,440"), Abstract 250/250, PSS 118/120.
+PDF `paper/submission/Marquart_2026_PlaceholderContaminationTED.pdf` MD5 **ab170436ed3db3b9fe9d325444dc2519** == draft.pdf, 36 S., Tabellen 1–16.
+
+## Heutige Letter-Edits (response-to-reviewers-R2.md)
+1. **Endredaktion nach zwei externen Sprach-Reviews** (4,646 → ~3,700 W.): Selbstkommentierung ("candid", "sharpen rather than
+   weaken", "tested directly rather than argued against", "rather than claiming more than the evidence supports") raus; Prozess-Chronik
+   ("second/third/further pass", Abkuerzungslisten, 4-pt-Detail) raus; R2-Zusicherung auf "Thank you."; "consistent with the paper's
+   thesis"-Satz nach der OpenTender-Ruecknahme ersetzt durch "The earlier claim was unsupported and has been withdrawn."; Retentions-
+   Wiederholungen gestrichen; "the author" → "I" (bewusste Entscheidung fuer den Brief; Manuskript bleibt impersonal); Zaehlfehler
+   "three imprecisions" vs vier Bullets beseitigt; drei 60+-Wort-Saetze geteilt; Signatur "Stefan Marquart" (war beim Kuerzen verloren,
+   blind gefunden). Blind: `review-letter-cut-sonnet.md` — 0 Zahlen verloren, 0 neue Claims.
+2. **R1-Antwort** auf drei Ergebnissaetze gekuerzt (Abkuerzungen im Abstract/Body definiert; Tabellen-/Appendix-Kuerzel ausgeschrieben;
+   Standardcodes belassen). **Summary-Tabelle** gestrafft (Location-Zelle "Additional verification" vollstaendig).
+3. **"Additional verification"**: Struktur = Gap-Erklaerung, drei Bullets (ρ 0.995, CEM-Kovariate, zwei Berichtsfehler), dann ein
+   Absatz "Older passages and Figure 1" (jede Korrektur einmal, keine Prozesshistorie); neuer Absatz Reproduzierbarkeits-Limitation
+   (identisch zu §5.5 skaliert) + Satz zur neuen Zenodo-Version (R3F-02).
+4. Wordcount-Note Z.13: "10,760 → 13,440 words" (Checkliste Cover-Letter-Feld identisch).
+Stand: .docx `paper/submission/response-to-reviewers-R2.docx` MD5 **6c8ac887e260…**, Roundtrip 3,899 == 3,899 (Build
+`python paper/build_letter_docx.py <md> <docx>`).
+
+## Public-Repo / Archiv (erledigt 16.09.)
+origin/main = f2acd17 (63 Dateien; Code, Tests, README Path A/B, eingefrorene Score-Parquets, kontaktdaten-redigierte Mappings,
+v1.1-Config; kein paper/, runs/, docs/). Release v1.1.0 → Zenodo **10.5281/zenodo.22793891**. Freigabepruefung
+`review-public-sync-final-sonnet.md` FREIGABE; Tests 689 passed / 3 skipped. Rest: Notebook-Planpfad-Referenzen vor Push entfernt.
+
+## Falls Stefan Aenderungen wuenscht — Ablauf
+1. Edit in `paper/draft.md` bzw. Letter-.md (Python-Edit-Skript im Scratchpad; keine Bash-Heredocs mit Backslashes; danach grep-Verifikation).
+2. Textaenderung mit Zahl → blinder Sonnet-Verifier (Claim + Evidenzquelle, Set/Population aus dem Skript); Textaenderung ohne Zahl →
+   blinder Faithfulness-Review der ALT/NEU-Paare (`alt-neu-paare.md` fortschreiben, neue IDs R3G-…).
+3. Build `python paper/build_pdf.py` (fpdf2) → Seitenzahl (36) + "Table 1."…"Table 16." im PDF-Text pruefen → nach
+   `paper/submission/Marquart_2026_PlaceholderContaminationTED.pdf` kopieren (Viewer schliessen!) → MD5 abgleichen.
+   Letter: .docx neu bauen + Roundtrip. Abstract hart 250, PSS ≤ 120; Body = Stufe 0 (Letter-Note anpassen, wenn Body sich aendert).
+4. `upload-checklist.md` MD5-Zeilen, `submission-manifest.md` Nachtrag, dieses HANDOVER, Memory `paper1-minor-revision-r2`.
+5. Commit (Conventional, Trailer `Co-Authored-By: Claude Fable 5.1 <noreply@anthropic.com>`), `git diff --check`. KEIN Push des Revisionsbranches.
+   Aenderungen an Code/README, die oeffentlich werden sollen → in `.claude/worktrees/public-sync` per `git checkout revision/paper1-minor-r2 -- <pfad>`
+   uebernehmen, Scope pruefen, Push nur mit Stefans Wort; danach ggf. Release v1.1.1.
+
+## Offen (Stefan)
+Portal-Upload nach `upload-checklist.md`: PDF ab170436…, .docx 6c8ac887…, Figure_1.png ersetzen (c0cd499f…), Affiliation "Independent",
+Cover-Letter-Feld = Wordcount-Note. Danach Memory auf SUBMITTED setzen. Due 2026-10-09.
+
+---
+
 # HANDOVER — Minor Revision R2, Stand nach Review-Runde 3 2026-09-14 (Tree clean nach Commit dieser Session, kein Push)
 
 **Arbeitsort:** Haupt-Checkout `C:/Users/stefa/Documents/Claude Code Test/osint vergabe`, Branch
