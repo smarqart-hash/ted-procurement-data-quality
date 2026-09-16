@@ -48,7 +48,12 @@ Scoring configuration: [`config/scoring_v1.2.yaml`](config/scoring_v1.2.yaml)
 1. Download TED CSV bulk data: <https://data.europa.eu/data/datasets/ted-csv> (API and file downloads: <https://ted.europa.eu/en/simap/developers-corner-for-reusers>)
 2. Filter: CPV 45\*, Country DE, Period 2018--2023
 3. Place file in `data/raw/`
-4. Verify checksums: `sha256sum -c data/checksums.sha256`
+4. Verify checksums (entries are relative to `data/raw/` for inputs and to `data/` for derived files):
+
+   ```bash
+   (cd data/raw && sha256sum -c --ignore-missing ../checksums.sha256)
+   (cd data && sha256sum -c --ignore-missing checksums.sha256)
+   ```
 
 ### Pipeline (paper §4.1–§4.5, Tables 1–9)
 
