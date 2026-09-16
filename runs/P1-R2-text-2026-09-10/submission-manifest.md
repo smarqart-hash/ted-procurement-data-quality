@@ -161,3 +161,6 @@ Prozesslehre: Skript-Erfolgsmeldung ist kein Beleg — Datei-Zustand nach jedem 
 | §5.5 mischte Einzelindikator- und Composite-Uebereinstimmung; "every re-run" | je Indikator 98.0–99.7 %, Composite 96–97 %, ρ ≥ 0.99; "in the two v1.1 re-runs examined" (Manuskript + Letter) | PASS |
 | Supplementary Z.340 alte Versions-DOI; Reste "interner Review-Befund"/Plan-Pfad | Konzept-DOI; alle Reste neutralisiert (grep leer) | PASS |
 PDF MD5 **42c427c74830a8541c9f94f9231ee3dd** (36 S., Tabellen 1–16), .docx **e6b92c8c094ca1dacf29797f7751290b** (Roundtrip 3,862), Body 13,446. **R6: PASS.**
+
+## Public-Sync GEPUSHT (2026-09-16)
+`public/sync-2026-09-16` = f2acd17 → origin/main (ff von 3d225cc; 63 Dateien). Unabhaengige Freigabepruefung FREIGABE (`review-public-sync-final-sonnet.md`); Tests 689/3 skipped; Notebook-Planpfad-Referenzen vorher entfernt. Offen: Release v1.1.0 → Zenodo-Versions-DOI.
