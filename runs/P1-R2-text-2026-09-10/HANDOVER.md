@@ -62,7 +62,7 @@ definiert (Plattformnamen per Web-Quelle bestaetigt), "at most six rather than s
 
 **Erledigt (2026-09-14):** Supplementary-Zeile `docs/review/` auf Stefans Entscheidung gestrichen → PDF MD5 **737cf584…** (36 S.).
 
-**Erledigt (2026-09-16):** Tabellen-Layout (Zellen linksbuendig, Abstand vor/nach Tabellen), App.-C-Liste als Satz, README-TED-Link zurueck auf data.europa.eu (beide live). draft.pdf MD5 **224f0ed9d8e0…** (36 S.). **ACHTUNG: Kopie nach paper/submission/ war gesperrt (Viewer offen) — nach Schliessen `cp paper/draft.pdf paper/submission/Marquart_2026_PlaceholderContaminationTED.pdf` und MD5 abgleichen.**
+**Erledigt (2026-09-16):** Tabellen-Layout (Zellen linksbuendig, Abstand vor/nach Tabellen), App.-C-Liste als Satz, README-TED-Link zurueck auf data.europa.eu (beide live). draft.pdf MD5 **224f0ed9d8e0…** (36 S.). Submission-Kopie nachgeholt (Commit 83d4f65), MD5 identisch.
 
 **Naechster Schritt (Stefan): Portal-Upload** nach `upload-checklist.md` (PDF 224f0ed9d8e0…, .docx 4e061b42…, Figure 1 ersetzen!).
 **Public-Repo (Stefan-Entscheidung):** `origin/main` ist sauber (kein paper/, runs/, keine Reviewer-Texte) aber 57 Commits zurueck; DAS verspricht den Code.
