@@ -6,7 +6,7 @@ Prozess-Composite und (iii) dem 3-Kern-Composite rangkorreliert, und zerlegt die
 Divergenz entlang der kumulativen Erweiterungssequenz Kern(3) -> +ind_8 -> +ind_4
 -> +ind_6 -> +ind_5.
 
-WICHTIG (Grenze, interner Review-Befund b): Diese Messung ist KEINE Validierung. Die Konvergenz
+WICHTIG (Grenze): Diese Messung ist KEINE Validierung. Die Konvergenz
 ist konstruktionsbedingt, weil Proxy und Framework dieselben Kern-Komponenten teilen.
 Sie liefert keine Evidenz fuer Validitaet und beantwortet "improves/replicates/degrades"
 nicht. Sie zeigt nur, welcher Anteil der Divergenz aus welcher Erweiterung stammt.

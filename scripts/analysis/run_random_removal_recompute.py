@@ -46,7 +46,7 @@ def compute_composite_without_ind4_rho(
 ) -> float:
     """Spearman rho des Composite OHNE ind_4 (gleichgewichtet ueber 6 Indikatoren).
 
-    Interner Review-Befund 5: composite-ohne-ind_4 separat berichten — zeigt ob die
+    Composite ohne ind_4 separat berichten — zeigt, ob die
     Composite-Instabilitaet allein von ind_4 getrieben wird.
     """
     def comp6(df):
@@ -109,7 +109,7 @@ def main() -> None:
         progress=True,
     )
 
-    # --- Composite OHNE ind_4 (Interner Review-Befund 5: separat berichten) ---
+    # --- Composite OHNE ind_4 (separat berichten) ---
     ph_comp_no4 = compute_composite_without_ind4_rho(scores_with, scores_without_ph)
     print("\n--- PH-Removal: composite OHNE ind_4 ---")
     print(f"composite_rho (ohne ind_4) = {ph_comp_no4:.4f}")
@@ -178,7 +178,7 @@ def main() -> None:
     print("\n--- M3-FORMULIERUNGS-EMPFEHLUNG ---")
     print(m3_recommendation)
 
-    # --- Optional: Matched Non-PH Removal (kritischer interner Review-Befund 1) ---
+    # --- Optional: Matched Non-PH Removal (stratifizierte Kontrolle) ---
     matched_result = None
     if args.matched_iterations > 0:
         print(f"\n--- Matched Non-PH Removal ({args.matched_iterations} Iter, volle Neuberechnung) ---")

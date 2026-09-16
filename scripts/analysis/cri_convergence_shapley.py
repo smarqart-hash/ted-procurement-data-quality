@@ -1,6 +1,6 @@
 """C1b: Reihenfolgeabhaengigkeit der C1-Zerlegung (Shapley-Attribution, Nachtrag).
 
-Interne Messungs-Review (Befund 4) zur Messung C1: Die Deltas der
+Anlass zur Messung C1: Die Deltas der
 kumulativen Sequenz Kern(3) -> +ind_8 -> +ind_4 -> +ind_6 -> +ind_5 summieren sich nur
 entlang der gewaehlten Reihenfolge; wegen Rangbildung, Interaktionen und Umgewichtung
 sind sie keine intrinsischen (additiven) Anteile. Ausserdem ist ind_6 zwar rho-neutral,
@@ -15,7 +15,7 @@ Dieses Modul quantifiziert die Reihenfolgeabhaengigkeit:
       Beitrags ueber die Reihenfolgen (Interaktionsspanne),
   (c) die umgekehrte Sequenz (+ind_5 zuerst) als Kontrast zur C1-Sequenz,
   (d) Tie-Sensitivitaet der Top-k-Overlaps: C1-Methode (nlargest keep='first',
-      eingabereihenfolgeabhaengig) vs. rank(method='min') <= k (interner Review-Befund 1).
+      eingabereihenfolgeabhaengig) vs. rank(method='min') <= k (Reihenfolgeabhaengigkeit).
 
 Grenze wie C1: Keine Validierung. Die Konvergenz ist konstruktionsbedingt (geteilte
 Kernkomponenten). Shapley-Werte sind eine Attributionskonvention, keine kausalen oder

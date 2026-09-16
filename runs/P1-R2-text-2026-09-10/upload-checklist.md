@@ -3,8 +3,8 @@
 Portal: https://mc.manuscriptcentral.com/dataandpolicy → Author Center → "Manuscripts with Decisions" → **Create a Revision** fuer DAP-2026-0083.R1. Due 2026-10-09.
 
 ## Vorab (lokal, Repo-Stand `revision/paper1-minor-r2`)
-- [ ] Manuskript-PDF: `paper/submission/Marquart_2026_PlaceholderContaminationTED.pdf` — MD5 `28c8e3046fa1` (36 Seiten; `md5sum` gegen paper/draft.pdf pruefen). Vor Upload einmal `md5sum` gegen diese Zeile.
-- [ ] Response-Letter: `paper/submission/response-to-reviewers-R2.docx` — MD5 `b2cb314e288f`. (.md ist SSOT; .docx textidentisch, Roundtrip-Check im Manifest.)
+- [ ] Manuskript-PDF: `paper/submission/Marquart_2026_PlaceholderContaminationTED.pdf` — MD5 `42c427c74830` (36 Seiten; `md5sum` gegen paper/draft.pdf pruefen). Vor Upload einmal `md5sum` gegen diese Zeile.
+- [ ] Response-Letter: `paper/submission/response-to-reviewers-R2.docx` — MD5 `e6b92c8c094c`. (.md ist SSOT; .docx textidentisch, Roundtrip-Check im Manifest.)
 - [ ] Figures: `paper/submission/Figure_1..4.png`. **Figure_1.png IMMER hochladen und die Portal-Version ersetzen** (Figure 1 ist seit der HOLD-Runde neu gezeichnet und in Runde 3 druckgroesser gesetzt; MD5 c0cd499f970c). Figure 2–4 unveraendert: nur hochladen, falls das Portal die R1-Figures nicht in die Revision uebernimmt.
 
 ## Portal-Schritte

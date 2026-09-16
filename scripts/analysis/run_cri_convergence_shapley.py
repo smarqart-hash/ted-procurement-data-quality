@@ -255,7 +255,7 @@ def build_markdown(result: dict) -> str:
         f"Datum: {meta['date']} · Skript: "
         "`python -m scripts.analysis.run_cri_convergence_shapley`",
         "",
-        "**Anlass:** interne Messungs-Review, Befund 4: Die C1-Deltas sind "
+        "**Anlass:** Die C1-Deltas sind "
         "reihenfolgeabhaengig und keine additiven Anteile; ind_6 ist rho-neutral, senkt aber "
         "den Top-5%-Overlap. Befund 1: Top-k-Overlaps in C1 sind eingabereihenfolgeabhaengig "
         "bei Bindungen.",

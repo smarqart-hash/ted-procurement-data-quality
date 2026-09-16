@@ -152,3 +152,12 @@ Abstract 250/250 (hart PASS); PDF MD5 **10895a81e33dbc2dd0146e082db38d54** == dr
 ### Nachtrag nach blindem Check R3E (2026-09-16)
 Blind (`review-faithfulness-r3e-sonnet.md`) PASS-WITH-FIXES: **PROBLEM bestaetigt** — der `sorted(set(names))`-Fix fehlte in `entity_resolution.py`, obwohl das Edit-Skript Erfolg gemeldet hatte (Ursache unklar; erneut angewendet, grep + 119 Tests gruen). CONCERNs uebernommen: "ρ ≥ 0.994" → "ρ ≥ 0.99" (schliesst den 0.9939-Lauf der Re-Clustering-Variante ein); "in every re-run" → "in every re-run of the v1.1 scoring". R3E-02 OK. Final: PDF MD5 **28c8e3046fa1f7bfe635702e4e7f08c7** (36 S., Tabellen 1–16), .docx **b2cb314e288f38f2d2a0fc3eefa1a815** (Roundtrip 3,854), Body 13,438, Letter-Note 13,440. **R6: PASS.**
 Prozesslehre: Skript-Erfolgsmeldung ist kein Beleg — Datei-Zustand nach jedem Edit per grep verifizieren (der blinde Reviewer hat den fehlenden Fix gefunden, nicht der Autor).
+
+## Nachtrag Public-Sync Runde 3 (2026-09-16, Codex HOLD auf 7acb2d0 — 4 Punkte, alle valide)
+| Punkt | Fix | Status |
+|---|---|---|
+| Kontaktdaten in Mappings (E-Mail 2+3, Anrede 24+6, Telefon 3+2) — Widerspruch zur Ethics-Erklaerung | Redigierte Fassungen publiziert (`redact_contacts.py`, `publish_entity_mappings.py`), Lookup redigiert Eingangsnamen; without_ph bit-identisch reproduzierbar; Vollmappings lokal (`*_full.parquet`, ignoriert); Checksummen neu | PASS |
+| README ueberschreibt eingefrorene Dateien; `config/scoring_v1.1.yaml` fehlte (gitignored) | Path A (Replikation aus eingefrorenen Dateien) / Path B (Neuberechnung nach `data/processed/recompute/`, `resolve_entities --out-dir`); v1.1-Config getrackt (interne Referenzkommentare entfernt); `--matched-iterations 15` fuer Tabelle 11 | PASS |
+| §5.5 mischte Einzelindikator- und Composite-Uebereinstimmung; "every re-run" | je Indikator 98.0–99.7 %, Composite 96–97 %, ρ ≥ 0.99; "in the two v1.1 re-runs examined" (Manuskript + Letter) | PASS |
+| Supplementary Z.340 alte Versions-DOI; Reste "interner Review-Befund"/Plan-Pfad | Konzept-DOI; alle Reste neutralisiert (grep leer) | PASS |
+PDF MD5 **42c427c74830a8541c9f94f9231ee3dd** (36 S., Tabellen 1–16), .docx **e6b92c8c094ca1dacf29797f7751290b** (Roundtrip 3,862), Body 13,446. **R6: PASS.**

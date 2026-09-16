@@ -219,7 +219,7 @@ def render_markdown(result: dict, runtime_s: float) -> str:
     return f"""# B1.1b -- Selektionskorrigierter Permutationstest zu B1.1 (revision analysis)
 
 **Datum:** {STAMP}
-**Anlass:** interne Messungs-Review, Befunde 2 + 6: Die 46 Platzhalter-Records aus B1.1 wurden ueber den
+**Anlass:** Selektionseffekt: Die 46 Platzhalter-Records aus B1.1 wurden ueber den
 7er-Composite selektiert, der die Prozessindikatoren enthaelt. Ihre Prozess-Retention im
 wertfreien 5er-Score braucht eine auf dieselbe Selektion konditionierte Nullverteilung, keine
 unkonditionierte Basisrate.

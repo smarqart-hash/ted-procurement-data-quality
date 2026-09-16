@@ -1,6 +1,6 @@
 """B1.1b -- Selektionskorrigierter Permutationstest fuer B1.1 (revision analysis).
 
-Einwand (interne Messungs-Review, Befunde 2 + 6): Die 46 Platzhalter-Records aus B1.1 wurden ueber
+Einwand (Selektionseffekt): Die 46 Platzhalter-Records aus B1.1 wurden ueber
 den 7er-Composite selektiert, der die fuenf Prozessindikatoren bereits enthaelt. Ihre hohe
 Prozess-Retention im wertfreien 5er-Score (38/46 im Top-1%) ist deshalb zum Teil
 Konditionierungseffekt; eine unkonditionierte Basisrate (0,46 von 46) ist der falsche

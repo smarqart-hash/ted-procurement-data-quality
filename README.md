@@ -55,23 +55,45 @@ Scoring configuration: [`config/scoring_v1.2.yaml`](config/scoring_v1.2.yaml)
    (cd data && sha256sum -c --ignore-missing checksums.sha256)
    ```
 
-### Pipeline (paper §4.1–§4.5, Tables 1–9)
+### Path A — replicate the paper (frozen artifacts)
 
-All commands are run from the repository root.
+The score files on which every figure in the paper rests are shipped in `data/processed/`:
+`integrity_scores.parquet` (scoring v1.2), `integrity_scores_v1.1.parquet` (unfiltered v1.1) and
+`integrity_scores_without_ph.parquet` (recomputed without placeholder records), together with the
+entity mappings `entity_mapping_{buyers,suppliers}.parquet`; checksums are in `data/checksums.sha256`.
+The mappings are published with contact details redacted (e-mail addresses, phone numbers and named
+contact persons that occur inside some TED name strings are replaced by `<email>`, `<phone>`,
+`<contact>`; `scripts/etl/publish_entity_mappings.py`). Lookups redact the incoming name the same way,
+so cluster membership is preserved except for names whose redacted form is ambiguous: on the full dataset this
+affects 36 notices of one contracting authority; the `--exclude-placeholders` recomputation below is bit-identical to the
+archived file with the published mapping.
 
-The score files on which every figure in the paper rests are shipped as frozen artifacts in `data/processed/` (`integrity_scores.parquet` = scoring v1.2, `integrity_scores_v1.1.parquet` = unfiltered v1.1, `integrity_scores_without_ph.parquet` = recomputed without placeholder records) together with the entity mappings (`entity_mapping_{buyers,suppliers}.parquet`); checksums are in `data/checksums.sha256`. Recomputing the scores reproduces the four entity-independent indicators (single bidder, decision period, procedure transparency, price anomaly) exactly. The three entity-based indicators (repeat winner, contract splitting, amendments) depend on the fuzzy-clustering realization: the original runs iterated over an unordered name set, so their merge order varied with the Python hash seed. Re-runs agree with the archived scores for 96–99% of notices (composite Spearman ρ ≥ 0.994; 46 of the 50 top-scoring open-procedure records carry placeholders in every re-run). The clustering is now order-independent (`sorted` names), so future runs are deterministic; analyses in the paper use the archived files.
+Do **not** run the recomputation commands of Path B into `data/processed/` if you want to keep these
+files intact; the revision analyses below read the frozen files as they are.
+
+### Path B — recompute from the raw data
 
 ```bash
 python -m scripts.etl.prepare_clean_dataset        # data/processed/ted_cpv45_de_2018_2023_clean.parquet
-python -m scripts.etl.resolve_entities             # data/processed/entity_mapping_{buyers,suppliers}.parquet
-python -m scripts.scoring.compute_scores           # scoring v1.2 (placeholder filter) -> data/processed/integrity_scores.parquet
-python -m scripts.scoring.compute_scores --config config/scoring_v1.1.yaml \
-    --output data/processed/integrity_scores_v1.1.parquet     # unfiltered v1.1 scores (pre-filter diagnostic, §4.6)
-python -m scripts.scoring.compute_scores --exclude-placeholders \
-    --output data/processed/integrity_scores_without_ph.parquet  # recomputed without placeholder records, full-data entity mapping held fixed (Table 11)
+python -m scripts.etl.resolve_entities --out-dir data/processed/recompute   # entity mappings (fresh clustering)
+python -m scripts.scoring.compute_scores --output data/processed/recompute/integrity_scores.parquet          # v1.2
+python -m scripts.scoring.compute_scores --config config/scoring_v1.1.yaml \\
+    --output data/processed/recompute/integrity_scores_v1.1.parquet                                          # unfiltered v1.1
+python -m scripts.scoring.compute_scores --exclude-placeholders \\
+    --output data/processed/recompute/integrity_scores_without_ph.parquet   # without placeholder records, published mapping held fixed
 python -m scripts.analysis.run_hardening           # statistical hardening (Monte Carlo, Bonferroni)
 pytest
 ```
+
+Recomputation reproduces the four entity-independent indicators (single bidder, decision period,
+procedure transparency, price anomaly) exactly. The three entity-based indicators (repeat winner,
+contract splitting, amendments) depend on the fuzzy-clustering realization: the original runs iterated
+over an unordered name set, so their merge order varied with the Python hash seed. Re-runs agree with
+the archived scores for 98.0–99.7% of notices per entity-based indicator and for 96–97% on the
+composite (composite Spearman ρ ≥ 0.99; 46 of the 50 top-scoring open-procedure records carry
+placeholders in the two v1.1 re-runs examined). The clustering is now order-independent (`sorted`
+names), so future runs are deterministic. The `--exclude-placeholders` run with the published mapping
+reproduces the archived file bit-identically.
 
 ### Revision analyses (paper §4.6–§4.9, Tables 11, 14, 15)
 
@@ -80,7 +102,7 @@ python -m scripts.analysis.run_top50_breakdown             # Table 9: per-indica
 python -m scripts.analysis.run_ph_top50_valuefree_rank     # §4.6: value-free ranking of the 46 placeholder records
 python -m scripts.analysis.run_ph_top50_permutation_null   # §4.6: stratified permutation null (1,000 draws)
 python -m scripts.analysis.run_composite_spec_variants     # §4.9 / Table 15: composite specification variants
-python -m scripts.analysis.run_random_removal_recompute    # §4.7 / Table 11: placeholder vs random vs matched removal
+python -m scripts.analysis.run_random_removal_recompute --matched-iterations 15   # §4.7 / Table 11 (paper: 15 matched draws)
 python -m scripts.analysis.run_core_rank_stability         # Table 11: value-free indicator subsets
 python -m scripts.analysis.run_cri_convergence             # §4.8: CRI proxy convergence
 python -m scripts.analysis.run_cri_convergence_shapley     # §4.8: Shapley attribution (reads the convergence JSON)

@@ -13,7 +13,7 @@ Composite-Spezifikationen auf dem v1.2-Stand (Platzhalter bereits gefiltert):
                                       fehlt eine Dimension, zaehlt nur die andere
 
 Composite ist jeweils das Mittel (skipna) der berechenbaren Indikatoren -- die publizierte
-Regel. Da damit die effektiven Gewichte je Record variieren (interner Review-Befund d), werden zwei
+Regel. Da damit die effektiven Gewichte je Record variieren (Nebeneffekt der Mittelung ueber verfuegbare Indikatoren), werden zwei
 Populationen unterschieden:
 
     P1 Complete-Case: alle 7 Indikatoren non-NaN (Gewichte identisch, echter Gewichtungstest)

@@ -64,7 +64,6 @@ supabase/
 
 # Superseded Configs
 config/scoring_v1.yaml
-config/scoring_v1.1.yaml
 
 # Nicht benoetigte Root-Files
 requirements-phase2.in

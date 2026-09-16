@@ -482,7 +482,7 @@ class TestRandomRemovalBenchmark:
 
 
 # ---------------------------------------------------------------------------
-# Matched Non-PH Removal (M0, kritischer interner Review-Befund 1)
+# Matched Non-PH Removal (M0, stratifizierte Kontrolle)
 # ---------------------------------------------------------------------------
 
 

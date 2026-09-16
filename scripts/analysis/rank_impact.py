@@ -715,7 +715,7 @@ def sample_matched_nonph_lots(
 ) -> tuple[np.ndarray, dict]:
     """Waehlt pro PH-Lot ein gematchtes Non-PH-Lot (gleicher Buyer/Jahr/CPV/Verfahren).
 
-    Adressiert den kritischen internen Review-Befund 1: unstratifiziertes Random loescht aus anderer
+    Adressiert die Stratifizierungsfrage: unstratifiziertes Random loescht aus anderer
     Verteilung als PH. Matched-Removal entfernt strukturell vergleichbare Non-PH-Records
     -> sauberer Kontrast. Wenn ind_4 dann NICHT kollabiert, ist der Kollaps eine
     Placeholder-Eigenschaft; kollabiert er weiter, ist er reine Deletion-Sensitivitaet.
@@ -799,7 +799,7 @@ def compute_matched_removal_recompute(
     min_value_eur: float = 100.0,
     progress: bool = True,
 ) -> dict:
-    """Matched Non-PH Removal MIT voller Neuberechnung (kritischer interner Review-Befund 1).
+    """Matched Non-PH Removal MIT voller Neuberechnung (stratifizierte Kontrolle).
 
     Entfernt pro Iteration fuer jedes PH-Lot ein strukturell gematchtes Non-PH-Lot
     (gleicher Buyer/Jahr/CPV/Verfahren), dann volle Score-Neuberechnung. Sauberster

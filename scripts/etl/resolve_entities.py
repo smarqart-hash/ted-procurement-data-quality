@@ -82,6 +82,20 @@ def resolve_suppliers(
 
 
 if __name__ == "__main__":
+    import argparse
+
+    parser = argparse.ArgumentParser(description="Entity resolution for buyer and supplier names.")
+    parser.add_argument(
+        "--out-dir",
+        type=Path,
+        default=BUYER_MAPPING_PATH.parent,
+        help="Output directory (default data/processed; use a separate directory to keep the "
+        "published mappings untouched)",
+    )
+    args = parser.parse_args()
+    BUYER_MAPPING_PATH = args.out_dir / BUYER_MAPPING_PATH.name
+    SUPPLIER_MAPPING_PATH = args.out_dir / SUPPLIER_MAPPING_PATH.name
+
     print(f"Lade {CLEAN_PATH}...")
     df = pd.read_parquet(CLEAN_PATH)
 
