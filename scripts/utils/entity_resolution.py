@@ -105,7 +105,9 @@ def cluster_names(
     Returns:
         ClusterResult mit Cluster-Zuordnung
     """
-    unique_names = list(set(names))
+    # Sortiert statt set-Reihenfolge: die Merge-Reihenfolge in Stufe 2 haengt sonst vom
+    # Python-Hash-Seed ab und das Clustering ist nicht lauf-uebergreifend reproduzierbar.
+    unique_names = sorted(set(names))
     normalized = {name: normalize_name(name) for name in unique_names}
 
     # Stufe 1: Exakte Gruppierung nach normalisiertem Namen

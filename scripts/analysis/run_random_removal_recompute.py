@@ -166,7 +166,7 @@ def main() -> None:
           f"-> {'ROBUST' if ph_comp_no4 >= STABLE else 'fragil'}")
 
     m3_recommendation = (
-        "DEFENSIV (Stefan-Entscheidung): 'ind_4_repeat_winner is not robust to sample "
+        "CONSERVATIVE WORDING: 'ind_4_repeat_winner is not robust to sample "
         "deletion of this magnitude. Placeholder removal exposes this fragility but does "
         "not by itself prove placeholder-specific causation; equal-size random removal "
         f"collapses ind_4 similarly (random rho={result['ind4_rho_mean']:.3f} vs "

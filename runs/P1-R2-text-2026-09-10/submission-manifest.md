@@ -123,3 +123,32 @@ Abstract 250/250 (hart PASS); PDF MD5 **10895a81e33dbc2dd0146e082db38d54** == dr
 | Bekannte Restgrenze | fpdf2 kennt kein keep-with-next: eine Tabellen-Caption kann am Seitenende stehen, die Tabelle auf der Folgeseite (z. B. Tab. 5, S. 28/29). Kosmetisch, kein Gate | INFO |
 | Public-Repo | `origin/main` = 3d225cc (28.02.): kein `paper/`, kein `runs/`, keine Reviewer-Texte → sauber, aber 57 Commits zurueck: README alt, 24 neue Analyse-Scripts + 13 Tests fehlen, Zenodo-Version ebenfalls aelter als §4.8/§4.9-Analysen. DAS verspricht "All analysis code … available" → vor/bei Einreichung kuratierter Push noetig (Stefan-Gate) | HOLD (Stefan) |
 **R6: PASS** (Public-Sync = offener Stefan-Punkt).
+
+## Nachtrag Letter-Endredaktion + Public-Sync Runde 2 (2026-09-16)
+| Pruefpunkt | Ist | Status |
+|---|---|---|
+| Response-Letter | Sprachliche Endredaktion nach zwei externen Reviews: 4,646 → 3,700 Woerter (−20 %); Selbstkommentierung ("candid", "sharpen rather than weaken", "tested directly rather than argued against", "rather than claiming more than the evidence supports"), Prozess-Chronik ("second/third/further pass", Abkuerzungslisten, 4-pt-Detail), R2-Zusicherung, "consistent with the paper's thesis"-Rettung und Retentions-Wiederholungen entfernt; "the author" → "I"; Zaehlfehler "three imprecisions"/vier Bullets beseitigt; drei 60+-Wort-Saetze geteilt (Mittel 34 → 30 Woerter). Blinder Substanz-Check (`review-letter-cut-sonnet.md`): 0 Zahlen verloren, 0 neue Claims; PROBLEM Signatur fehlte → ergaenzt; CONCERN Location-Zelle → ergaenzt | PASS |
+| Letter .md / .docx | MD5 abc653b2… / **933391ed21113aaf696ca09add5203b6**, Roundtrip 3,737 == 3,737, Signatur im .docx | PASS |
+| Manuskript-PDF | MD5 **2faa40fdfdd02e6d5a4e2ca2ceb63a6a** == draft.pdf, 36 Seiten, Tabellen 1–16. Aenderungen: DAS "573 tests" → "692 tests" (pytest --collect-only); DAS Zenodo-Verweis → **Konzept-DOI 10.5281/zenodo.19071392** (resolves to latest; 19071393 ist die Versions-DOI v1 = Commit 3d225cc — meine fruehere Aussage "19071393 bleibt Konzept-DOI" war falsch, per Zenodo-API korrigiert). §3.4 behaelt 19071393 bewusst (Gates sind in v1 archiviert) | PASS |
+| Body / Abstract / PSS | 13,314 / 250 / 118 | PASS |
+| Public-Sync Runde 2 (Codex HOLD auf f3a91ac, alle 5 Punkte valide) | (1) `scripts/utils/depersonalize_draft.py` (Manuskriptpassagen) aus dem Sync ausgeschlossen; Reste neutralisiert: Reviewer-Zitat in `ph_top50_valuefree_rank.py`/Runner, "Stefan-Entscheidung", "Minor Revision R2, R3" ×3, lokaler Download-Pfad, "R2 headline channel pass", "R2/D4". (2) v1.1 reproduzierbar: `compute_scores.py --config config/scoring_v1.1.yaml --output …` (neu; vorher kopierte `run_v12_reanalysis.py` nur v1.2 unter v1.1-Namen); `--exclude-placeholders` erzeugt `integrity_scores_without_ph.parquet` (vorher nur in Notebook 09). Reproduktionslaeufe gegen die archivierten Parquets: siehe Nachtrag unten. (3) requirements.in/.txt: pyarrow, PyYAML, networkx, scikit-learn, pytest ergaenzt; README-Reproduktionspfad vom frischen Checkout bis zu den Revisionsanalysen als `python -m`-Aufrufe (Import-Check aller 17 Module OK; `run_top50_breakdown` brauchte Pflicht-Env `OSINT_DATA_ROOT` → Default). (4) DOI korrigiert (s. o.). (5) Testzahl README/Manuskript vereinheitlicht: 692 | PASS (Push weiter Stefan-Gate) |
+
+### Reproduktionslaeufe Public-Sync (2026-09-16)
+| Artefakt | Befehl | Ergebnis gegen archiviertes Parquet |
+|---|---|---|
+| `integrity_scores_without_ph.parquet` (Tabelle 11) | `python -m scripts.scoring.compute_scores --exclude-placeholders --output …` | **bit-identisch**: 73,651 Notices, 0 abweichende Zeilen in allen 7 Indikatoren + Composite, Spearman 1.0. Erster Versuch mit Re-Clustering auf der Teilmenge wich bei ind_4/6/8 ab (1–2 % der Records, ρ 0.994) → Flag wendet jetzt das Gesamtdaten-Entity-Mapping an (wie Notebook 09, das die Datei urspruenglich erzeugte) |
+| `integrity_scores_v1.1.parquet` (§4.6, Tab. 9) | `python -m scripts.scoring.compute_scores --config config/scoring_v1.1.yaml --output …` | Lauf gestartet 16.09.; Ergebnis s. u. |
+
+## Nachtrag Reproduzierbarkeit Entity Resolution (2026-09-16)
+| Pruefpunkt | Ist | Status |
+|---|---|---|
+| Befund | `cluster_names` iterierte ueber `list(set(names))` → Merge-Reihenfolge hash-seed-abhaengig → ind_4/6/8 lauf-abhaengig. Vier Vergleichslaeufe (`repro-entity-resolution-2026-09-16.md`): entity-unabhaengige Indikatoren exakt; entity-basierte fuer 98.0–99.7 % der Notices identisch; Composite ρ 0.9943–0.9949; 46/50 in jeder v1.1-Realisierung. without_ph mit festem Mapping bit-identisch | dokumentiert |
+| Fix Code | `sorted(set(names))` (deterministisch; tests/utils + tests/scoring 119/119); `compute_scores.py --entity-mapping` | PASS |
+| Fix Replikationspaket | fuenf eingefrorene Artefakte (3 Score-Parquets + 2 Mappings, ~10 MB) via .gitignore-Ausnahmen + SHA-256 in `data/checksums.sha256`; README-Absatz | PASS (oeffentlich erst mit Push) |
+| Fix Manuskript | §5.5 Limitation (R3E-01), §4.5 Qualifier "in the archived v1.1 scores" (R3E-02); Letter "Additional verification" Absatz (R3E-03); Body 13,438; Letter-Note "10,760 → 13,440" | blind Check laeuft |
+| Manuskript-PDF | MD5 **07796ad3bf34e5f07a6e09f777be4121** == draft.pdf, 36 S., Tabellen 1–16 | PASS |
+| Letter .md / .docx | MD5 96635665… / **862157a3e17918cc360838293ae36462**, Roundtrip 3,850 == 3,850 | PASS |
+
+### Nachtrag nach blindem Check R3E (2026-09-16)
+Blind (`review-faithfulness-r3e-sonnet.md`) PASS-WITH-FIXES: **PROBLEM bestaetigt** — der `sorted(set(names))`-Fix fehlte in `entity_resolution.py`, obwohl das Edit-Skript Erfolg gemeldet hatte (Ursache unklar; erneut angewendet, grep + 119 Tests gruen). CONCERNs uebernommen: "ρ ≥ 0.994" → "ρ ≥ 0.99" (schliesst den 0.9939-Lauf der Re-Clustering-Variante ein); "in every re-run" → "in every re-run of the v1.1 scoring". R3E-02 OK. Final: PDF MD5 **28c8e3046fa1f7bfe635702e4e7f08c7** (36 S., Tabellen 1–16), .docx **b2cb314e288f38f2d2a0fc3eefa1a815** (Roundtrip 3,854), Body 13,438, Letter-Note 13,440. **R6: PASS.**
+Prozesslehre: Skript-Erfolgsmeldung ist kein Beleg — Datei-Zustand nach jedem Edit per grep verifizieren (der blinde Reviewer hat den fehlenden Fix gefunden, nicht der Autor).

@@ -56,7 +56,7 @@ def main() -> None:
     if rho >= 0.95:
         verdict = ("Der ind_3/ind_7-Merge aendert das Ranking praktisch nicht "
                    f"(rho={rho:.3f}). Die Design-Entscheidung ist eine reine "
-                   "Redundanz-Bereinigung ohne Ranking-Effekt — bestaetigt R2-Antwort.")
+                   "Redundanz-Bereinigung ohne Ranking-Effekt — bestaetigt.")
     elif rho >= 0.85:
         verdict = (f"Der Merge hat einen kleinen Ranking-Effekt (rho={rho:.3f}). "
                    "Vertretbar, aber im Text als Sensitivitaet ausweisen.")

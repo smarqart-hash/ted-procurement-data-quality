@@ -297,3 +297,23 @@
 
 
 **NEU:** Additional quality checks performed outside the version-controlled gates: (a) lot-vs-notice robustness check—99.4% of placeholder values are exactly 0.01 or 1.00 at both lot and notice level, confirming consistency; (b) DÖE upstream triangulation—independent confirmation of placeholder persistence in the eForms era; (c) threshold sensitivity analysis—entity resolution precision at thresholds 80/85/90/95 confirms 85 as a balanced choice; (d) H4 placeholder sensitivity—CEM-ATE with and without placeholders leads to the same qualitative conclusion.
+
+# Nachtrag Reproduzierbarkeit 2026-09-16
+
+## R3E-01 (draft.md §5.5, Anhang an 'Entity resolution precision')
+**ALT:** The bias direction inflates rather than deflates scores, which is problematic because it generates false anomaly signals rather than suppressing real ones.
+
+**NEU:** The bias direction inflates rather than deflates scores, which is problematic because it generates false anomaly signals rather than suppressing real ones. A second, computational limitation was found while preparing the replication package: the fuzzy-clustering stage iterated over an unordered set of names, so the merge order—and with it the canonical entities behind the three entity-based indicators (repeat winner, contract splitting, amendments)—varied with the hash seed of the run. Re-running the scoring pipeline reproduces the four entity-independent indicators exactly and the entity-based indicators for 96–99% of notices (composite Spearman ρ ≥ 0.994 against the archived scores; 46 of the 50 top-scoring open-procedure records carry placeholders in every re-run), but individual entity-based values differ for the remaining notices. All figures reported here rest on the archived score files, which are part of the replication package; the clustering has since been made order-independent.
+
+## R3E-02 (draft.md §4.5)
+**ALT:** among the 46 placeholder records in the open-procedure top 50, the mean splitting score was 0.126 (maximum 0.990).
+
+**NEU:** among the 46 placeholder records in the open-procedure top 50, the mean splitting score in the archived v1.1 scores was 0.126 (maximum 0.990).
+
+## R3E-03 (Letter, Additional verification, neuer Absatz)
+**ALT:** –
+
+**NEU:**
+While preparing the replication package, a computational limitation of the entity resolution was found and is disclosed in §5.5: the fuzzy-clustering stage iterated over an unordered set of names, so the canonical entities behind the three entity-based indicators varied with the hash seed of the run. Re-running the pipeline reproduces the four entity-independent indicators exactly and the entity-based indicators for 96–99% of notices (composite Spearman ρ ≥ 0.994; 46 of the 50 top-scoring open-procedure records carry placeholders in every re-run). The archived score files on which all reported figures rest are now part of the replication package, and the clustering has been made order-independent.
+
+## R3E-01b/03b (nach blindem Check): 'ρ ≥ 0.994' → 'ρ ≥ 0.99' (0.9939-Lauf der Re-Clustering-Variante eingeschlossen); 'in every re-run' → 'in every re-run of the v1.1 scoring' (Top-50-Metrik nur dort gemessen). PROBLEM des Reviewers bestaetigt: sorted()-Fix fehlte trotz Skript-Meldung in der Datei → erneut angewendet, grep-verifiziert.

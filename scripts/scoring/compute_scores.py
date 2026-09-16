@@ -3,24 +3,26 @@
 Verwendung:
     python scripts/scoring/compute_scores.py
 """
+
+import sys
 from pathlib import Path
 
-import numpy as np
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent))
+
 import pandas as pd
 
-from scripts.scoring.config_loader import load_scoring_config, TED_FIELD_MAP
+from scripts.scoring.config_loader import load_scoring_config
 from scripts.scoring.indicators import (
     assign_temporal_cohort,
-    compute_single_bidder,
-    compute_procedure_transparency,
     compute_contract_amendments,
+    compute_contract_splitting,
+    compute_price_anomaly,
+    compute_procedure_transparency,
     compute_repeat_winner,
     compute_short_deadline,
-    compute_price_anomaly,
-    compute_contract_splitting,
+    compute_single_bidder,
 )
 from scripts.scoring.resolve_entities import resolve_scoring_entities
-
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 CLEAN_PATH = PROJECT_ROOT / "data" / "processed" / "ted_cpv45_de_2018_2023_clean.parquet"
@@ -52,9 +54,9 @@ def aggregate_to_notice_level(df: pd.DataFrame) -> pd.DataFrame:
         return df.drop_duplicates(subset=["ID_NOTICE_CAN"])
 
     agg_rules = {
-        "NUMBER_OFFERS": "min",     # Konservativ: wenigste Bieter
-        "VALUE_EURO": "sum",        # Gesamt-Auftragswert
-        "TOP_TYPE": "first",        # Verfahrensart der Notice
+        "NUMBER_OFFERS": "min",  # Konservativ: wenigste Bieter
+        "VALUE_EURO": "sum",  # Gesamt-Auftragswert
+        "TOP_TYPE": "first",  # Verfahrensart der Notice
         "CPV": "first",
         "CAE_NAME": "first",
         "WIN_NAME": "first",
@@ -93,7 +95,9 @@ def compute_all_indicators(
     result["ind_2_short_deadline"] = compute_short_deadline(df, use_temporal=True).values
     result["ind_3_procedure_transparency"] = compute_procedure_transparency(df).values
     result["ind_5_price_anomaly"] = compute_price_anomaly(
-        df, use_temporal=True, min_value_eur=min_value_eur,
+        df,
+        use_temporal=True,
+        min_value_eur=min_value_eur,
     ).values
 
     # Ind 4, 6, 8: nutze resolved-Spalten wenn vorhanden
@@ -110,7 +114,8 @@ def compute_all_indicators(
 
     # Ind 6: Contract Splitting — mit resolved Buyer-Namen
     result["ind_6_contract_splitting"] = compute_contract_splitting(
-        df_resolved, min_value_eur=min_value_eur,
+        df_resolved,
+        min_value_eur=min_value_eur,
     ).values
 
     # Indikator 8: braucht vollstaendigen DataFrame (mit Modifications)
@@ -151,25 +156,80 @@ def compute_composite_score(scores_df: pd.DataFrame) -> pd.DataFrame:
 
 
 if __name__ == "__main__":
-    config = load_scoring_config()
+    import argparse
+
+    parser = argparse.ArgumentParser(
+        description="Compute the seven integrity indicators and the composite score."
+    )
+    parser.add_argument(
+        "--config",
+        type=Path,
+        default=None,
+        help="Scoring config YAML (default: config/scoring_v1.2.yaml; "
+        "use config/scoring_v1.1.yaml to reproduce the unfiltered v1.1 scores)",
+    )
+    parser.add_argument(
+        "--exclude-placeholders",
+        action="store_true",
+        help="Remove records with VALUE_EURO < 100 EUR before scoring and apply the "
+        "full-data entity mapping (recomputed pipeline of the placeholder-removal "
+        "comparison, Table 11; requires entity_mapping_*.parquet)",
+    )
+    parser.add_argument(
+        "--entity-mapping",
+        action="store_true",
+        help="Resolve buyer/supplier names via the precomputed full-data mapping "
+        "(data/processed/entity_mapping_*.parquet) instead of re-clustering",
+    )
+    parser.add_argument(
+        "--output",
+        type=Path,
+        default=SCORES_PATH,
+        help="Output parquet (default: data/processed/integrity_scores.parquet)",
+    )
+    args = parser.parse_args()
+    SCORES_PATH = args.output
+    config = load_scoring_config(args.config) if args.config else load_scoring_config()
     print(f"Scoring-Config: v{config.version}, {len(config.indicators)} Indikatoren")
 
     print(f"\nLade {CLEAN_PATH}...")
     df_full = pd.read_parquet(CLEAN_PATH)
     print(f"Records geladen: {len(df_full):,}")
+    if args.exclude_placeholders:
+        keep = df_full["VALUE_EURO"].notna() & (df_full["VALUE_EURO"] >= 100.0)
+        df_full = df_full[keep].copy().reset_index(drop=True)
+        n_left = len(df_full)
+        print(f"Platzhalter-Records (VALUE_EURO < 100 EUR oder null) entfernt; {n_left:,} bleiben")
 
     print("Aggregiere auf Notice-Ebene...")
     df_notices = aggregate_to_notice_level(df_full)
     print(f"Notices: {len(df_notices):,}")
 
-    print("Entity Resolution...")
-    df_notices = resolve_scoring_entities(df_notices, threshold=85)
-    df_full = resolve_scoring_entities(df_full, threshold=85)
+    if args.exclude_placeholders or args.entity_mapping:
+        # Entity-Mapping des Gesamtdatensatzes anwenden (Cluster fest halten), damit der
+        # Vergleich mit/ohne Platzhalter nicht durch Re-Clustering auf der Teilmenge verzerrt wird.
+        from scripts.analysis.deepdive import apply_entity_mapping
+
+        buyer_map = CLEAN_PATH.parent / "entity_mapping_buyers.parquet"
+        supplier_map = CLEAN_PATH.parent / "entity_mapping_suppliers.parquet"
+        if not (buyer_map.exists() and supplier_map.exists()):
+            raise SystemExit(
+                "Entity-Mappings fehlen; zuerst python -m scripts.etl.resolve_entities ausfuehren."
+            )
+        print("Entity Resolution (Mapping des Gesamtdatensatzes)...")
+        df_notices = apply_entity_mapping(df_notices, str(buyer_map), str(supplier_map))
+        df_full = apply_entity_mapping(df_full, str(buyer_map), str(supplier_map))
+    else:
+        print("Entity Resolution...")
+        df_notices = resolve_scoring_entities(df_notices, threshold=85)
+        df_full = resolve_scoring_entities(df_full, threshold=85)
     print("  Resolved-Spalten hinzugefuegt")
 
     print(f"Berechne Indikatoren (min_value_eur={config.min_value_eur})...")
     scores = compute_all_indicators(
-        df_notices, df_full, min_value_eur=config.min_value_eur,
+        df_notices,
+        df_full,
+        min_value_eur=config.min_value_eur,
     )
 
     # COVID-Flag hinzufuegen

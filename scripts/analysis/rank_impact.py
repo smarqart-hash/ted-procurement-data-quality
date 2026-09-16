@@ -628,7 +628,7 @@ def compute_indicator_spec_sensitivity(
     scores_7spec: pd.DataFrame,
     df_notices: pd.DataFrame,
 ) -> dict:
-    """R2/D4: Aendert der ind_3/ind_7-Merge das Ranking? (7- vs 8-Indikator-Spec)
+    """Spec-Sensitivitaet: Aendert der ind_3/ind_7-Merge das Ranking? (7- vs 8-Indikator-Spec)
 
     Das publizierte Framework merged ind_3 (Verfahrenstyp) und ind_7 (keine
     Bekanntmachung) zu procedure_transparency = max(ind_3, ind_7), um Doppelzaehlung

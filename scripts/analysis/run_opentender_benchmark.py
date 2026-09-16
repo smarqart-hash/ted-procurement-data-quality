@@ -1,4 +1,4 @@
-"""C1c-Runner: Konvergente Validitaet gegen OpenTender/DIGIWHIST (Minor Revision R2, R3).
+"""C1c-Runner: Konvergente Validitaet gegen OpenTender/DIGIWHIST (revision analysis).
 
 Pfad: opentender_de_cpv45_2018_2023.parquet (extract_opentender_de.py) -> ein Tender je
 Notice -> Risiko-Skalierung -> Inner Join mit integrity_scores.parquet (v1.2) und dem

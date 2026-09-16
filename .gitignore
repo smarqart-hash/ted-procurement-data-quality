@@ -81,3 +81,13 @@ paper/figures/*.pdf
 
 # Word-Lock-Dateien (geoeffnete .docx)
 ~$*
+
+# Eingefrorene Score-/Mapping-Artefakte des Papers (Replikationspaket; Organisationsnamen aus TED).
+# Muss NACH data/processed/ und *.parquet stehen (spaetere Regel gewinnt).
+!data/processed/
+data/processed/*
+!data/processed/integrity_scores.parquet
+!data/processed/integrity_scores_v1.1.parquet
+!data/processed/integrity_scores_without_ph.parquet
+!data/processed/entity_mapping_buyers.parquet
+!data/processed/entity_mapping_suppliers.parquet

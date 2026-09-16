@@ -4,8 +4,8 @@ Daten liegen im Haupt-Repo (gitignored). Output ebenfalls ins Haupt-Repo docs/re
 (gitignored, nicht committet — nur die Paper-Tabelle wird committet).
 
 Aufruf:
-    OSINT_DATA_ROOT=<...>/data/processed \\
-    OSINT_OUT_ROOT=<...>  python -m scripts.analysis.run_top50_breakdown
+    python -m scripts.analysis.run_top50_breakdown
+    (optional: OSINT_DATA_ROOT / OSINT_OUT_ROOT override data/processed and the output root)
 """
 
 from __future__ import annotations
@@ -21,9 +21,10 @@ from scripts.analysis.top50_indicator_breakdown import (
     build_breakdown,
 )
 
-DATA_ROOT = Path(os.environ["OSINT_DATA_ROOT"])
-OUT_ROOT = Path(os.environ.get("OSINT_OUT_ROOT", "."))
-OUT_DIR = OUT_ROOT / "docs" / "review"
+REPO_ROOT = Path(__file__).resolve().parents[2]
+DATA_ROOT = Path(os.environ.get("OSINT_DATA_ROOT", REPO_ROOT / "data" / "processed"))
+OUT_ROOT = Path(os.environ.get("OSINT_OUT_ROOT", REPO_ROOT))
+OUT_DIR = OUT_ROOT / "runs"
 STAMP = "2026-06-04"
 
 
@@ -36,9 +37,7 @@ def _md_table(headers: list[str], rows: list[list]) -> str:
 
 def render_markdown(result: dict) -> str:
     """Baut das Review-Doc (Quelle fuer die Paper-Tabelle)."""
-    per_ind_sorted = sorted(
-        result["per_indicator"], key=lambda r: r["mean"], reverse=True
-    )
+    per_ind_sorted = sorted(result["per_indicator"], key=lambda r: r["mean"], reverse=True)
     per_ind_rows = [
         [
             r["indicator"],

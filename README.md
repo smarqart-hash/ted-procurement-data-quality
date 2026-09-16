@@ -32,7 +32,7 @@ Statistical hardening:
 - Bonferroni correction for multiple comparisons
 - Coarsened Exact Matching (CEM) confounder analysis (sensitivity check; observed covariates only)
 - 9 hypotheses tested, 5 adversarial flanks resolved
-- 690+ automated tests (pytest)
+- 692 automated tests (pytest)
 
 Scoring configuration: [`config/scoring_v1.2.yaml`](config/scoring_v1.2.yaml)
 
@@ -50,15 +50,48 @@ Scoring configuration: [`config/scoring_v1.2.yaml`](config/scoring_v1.2.yaml)
 3. Place file in `data/raw/`
 4. Verify checksums: `sha256sum -c data/checksums.sha256`
 
-### Pipeline
+### Pipeline (paper §4.1–§4.5, Tables 1–9)
+
+All commands are run from the repository root.
+
+The score files on which every figure in the paper rests are shipped as frozen artifacts in `data/processed/` (`integrity_scores.parquet` = scoring v1.2, `integrity_scores_v1.1.parquet` = unfiltered v1.1, `integrity_scores_without_ph.parquet` = recomputed without placeholder records) together with the entity mappings (`entity_mapping_{buyers,suppliers}.parquet`); checksums are in `data/checksums.sha256`. Recomputing the scores reproduces the four entity-independent indicators (single bidder, decision period, procedure transparency, price anomaly) exactly. The three entity-based indicators (repeat winner, contract splitting, amendments) depend on the fuzzy-clustering realization: the original runs iterated over an unordered name set, so their merge order varied with the Python hash seed. Re-runs agree with the archived scores for 96–99% of notices (composite Spearman ρ ≥ 0.994; 46 of the 50 top-scoring open-procedure records carry placeholders in every re-run). The clustering is now order-independent (`sorted` names), so future runs are deterministic; analyses in the paper use the archived files.
 
 ```bash
-python scripts/etl/prepare_clean_dataset.py
-python scripts/scoring/compute_scores.py
+python -m scripts.etl.prepare_clean_dataset        # data/processed/ted_cpv45_de_2018_2023_clean.parquet
+python -m scripts.etl.resolve_entities             # data/processed/entity_mapping_{buyers,suppliers}.parquet
+python -m scripts.scoring.compute_scores           # scoring v1.2 (placeholder filter) -> data/processed/integrity_scores.parquet
+python -m scripts.scoring.compute_scores --config config/scoring_v1.1.yaml \
+    --output data/processed/integrity_scores_v1.1.parquet     # unfiltered v1.1 scores (pre-filter diagnostic, §4.6)
+python -m scripts.scoring.compute_scores --exclude-placeholders \
+    --output data/processed/integrity_scores_without_ph.parquet  # recomputed without placeholder records, full-data entity mapping held fixed (Table 11)
+python -m scripts.analysis.run_hardening           # statistical hardening (Monte Carlo, Bonferroni)
 pytest
 ```
 
-Notebooks in `notebooks/` (01--09) reproduce the exploratory analyses and figures; the revision analyses (§4.6–§4.9 of the paper) run from `scripts/analysis/run_*.py`.
+### Revision analyses (paper §4.6–§4.9, Tables 11, 14, 15)
+
+```bash
+python -m scripts.analysis.run_top50_breakdown             # Table 9: per-indicator decomposition of the v1.1 top 50
+python -m scripts.analysis.run_ph_top50_valuefree_rank     # §4.6: value-free ranking of the 46 placeholder records
+python -m scripts.analysis.run_ph_top50_permutation_null   # §4.6: stratified permutation null (1,000 draws)
+python -m scripts.analysis.run_composite_spec_variants     # §4.9 / Table 15: composite specification variants
+python -m scripts.analysis.run_random_removal_recompute    # §4.7 / Table 11: placeholder vs random vs matched removal
+python -m scripts.analysis.run_core_rank_stability         # Table 11: value-free indicator subsets
+python -m scripts.analysis.run_cri_convergence             # §4.8: CRI proxy convergence
+python -m scripts.analysis.run_cri_convergence_shapley     # §4.8: Shapley attribution (reads the convergence JSON)
+```
+
+OpenTender benchmark (§4.8, Table 14): download the German bulk export from <https://opentender.eu/de/download> (CC BY-NC-SA 4.0; not redistributed), then
+
+```bash
+python -m scripts.analysis.extract_opentender_de --src-dir <download-dir>/data-de-ndjson --years 2018-2023 \
+    --out data/processed/opentender_de_cpv45_2018_2023.parquet
+python -m scripts.analysis.run_opentender_benchmark
+```
+
+The cross-country comparison (`country_comparison.py`), the DÖE upstream validation (`doe_crosscheck.py`; exports from <https://oeffentlichevergabe.de/api/notice-exports>), the TED API sample (`api_sample_check.py`) and the CEM confounder analysis (`h4_causal.py`) are library modules; they are exercised by `doe_live_analysis.py`, `h4_live_analysis.py`, `full_sweep.py` and notebook 08, and each documents its inputs in its docstring. Runner outputs are written to `runs/`.
+
+Notebooks in `notebooks/` (01--09) reproduce the exploratory analyses and figures.
 
 ## Project Structure
 
@@ -69,7 +102,7 @@ scripts/
   analysis/     Statistical analysis, hypothesis testing, validation
   enrichment/   TED API client, text similarity
   utils/        Validation, schemas, helpers
-tests/          690+ automated tests
+tests/          692 automated tests
 notebooks/      9 Jupyter notebooks, 35+ figures
 config/         Scoring configuration (YAML, versioned)
 ```

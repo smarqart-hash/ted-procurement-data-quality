@@ -544,7 +544,7 @@ class TestSampleMatchedNonphLots:
 
 
 # ---------------------------------------------------------------------------
-# 7- vs 8-Indikator-Spec Sensitivity (H1/D4, R2)
+# 7- vs 8-Indikator-Spec Sensitivity (H1/D4)
 # ---------------------------------------------------------------------------
 
 

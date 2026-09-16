@@ -1,4 +1,4 @@
-"""C1c: Konvergente Validitaet gegen OpenTender/DIGIWHIST-Indikatoren (Minor Revision R2, R3).
+"""C1c: Konvergente Validitaet gegen OpenTender/DIGIWHIST-Indikatoren (revision analysis).
 
 Vergleicht auf denselben DE-CPV-45-Notices die publizierten OpenTender-Integritaets-
 indikatoren (INTEGRITY_*, Skala 0–100, 100 = kein Risiko) mit (i) unseren v1.2-Indikatoren,

@@ -1,7 +1,7 @@
 """B1.1 -- Perzentil-Test der Alternativhypothese (revision analysis).
 
-R3 behauptet: Die 46 Platzhalter-Records unter den Top-50 Open-Procedure-Records
-(Scoring v1.1, Section 4.6 des Papers) "merited attention on process grounds alone" --
+Alternativhypothese: Die 46 Platzhalter-Records unter den Top-50 Open-Procedure-Records
+(Scoring v1.1, Section 4.6 des Papers) verdienten Aufmerksamkeit allein aus Prozessgruenden --
 ind_5 (Preisanomalie) habe nur Rauschen addiert. Das ist eine testbare Alternativ-
 hypothese: Wenn die 46 Records auch OHNE den Wertkanal (ind_5 UND ind_6, beide nutzen
 in v1.1 den Platzhalterwert -- interner Review-Befund e) hoch ranken, haelt die Alternativlesart.

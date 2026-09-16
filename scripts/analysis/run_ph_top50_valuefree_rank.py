@@ -129,7 +129,7 @@ def _diagnostics_bullets(result: dict) -> str:
 
 
 def _interpretation(result: dict) -> str:
-    """Drei nuechterne Saetze: haelt 'merited attention on process grounds alone'?"""
+    """Drei nuechterne Saetze: haelt die Prozess-Lesart?"""
     ph5 = result[SCORE_5_COL]["placeholder"]
     ph6 = result[SCORE_6_COL]["placeholder"]
     diag = result["value_channel_diagnostics"]
@@ -156,7 +156,7 @@ def _interpretation(result: dict) -> str:
         f"{diag['n_outside_5er_top1pct']} zurueck ins obere Prozent (6er-Rangspanne "
         f"{r6['min']:.0f}-{r6['max']:.0f}, {b6['top_1pct']}/{n_ph} in Top-1%) -- der "
         f"1/{n_ph}-Befund aus Z.184 traegt den Platzhalterwert also ueber ind_6 weiter. "
-        f"Die Lesart 'merited attention on process grounds alone' haelt damit fuer ein "
+        f"Die Prozess-Lesart (Aufmerksamkeit allein aus Prozessgruenden) haelt damit fuer ein "
         f"Top-500-/Top-1%-Budget ({b5['top_1pct']}/{n_ph} im wertfreien Score), nicht fuer die "
         f"im Paper berichteten Top-50 ({b5['top_50']}/{n_ph}): Die Prozess-Indikatoren tragen "
         f"die Records an die Spitze des oberen Prozents, ind_5 von dort in die Top-50."

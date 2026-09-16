@@ -1,4 +1,4 @@
-"""Extraktion des OpenTender.eu-Bulk-Exports (DE) auf CPV-45-Tender (Minor Revision R2, R3).
+"""Extraktion des OpenTender.eu-Bulk-Exports (DE) auf CPV-45-Tender (revision analysis).
 
 Streamt die NDJSON-Jahresdateien (eine Zeile = ein Tender) und behaelt nur Tender mit
 mindestens einem CPV-Code beginnend "45". Je Tender werden Stammdaten, Preise,
@@ -12,7 +12,7 @@ data_source-Tracking pflicht. Rohdaten werden ausschliesslich gelesen.
 
 Aufruf:
     python scripts/analysis/extract_opentender_de.py \
-        --src-dir "C:/Users/stefa/Downloads/data-de-ndjson" --years 2018-2023 \
+        --src-dir "<download-dir>/data-de-ndjson" --years 2018-2023 \
         --out data/processed/opentender_de_cpv45_2018_2023.parquet
 """
 

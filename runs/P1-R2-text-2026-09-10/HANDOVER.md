@@ -64,10 +64,12 @@ definiert (Plattformnamen per Web-Quelle bestaetigt), "at most six rather than s
 
 **Erledigt (2026-09-16):** Tabellen-Layout (Zellen linksbuendig, Abstand vor/nach Tabellen), App.-C-Liste als Satz, README-TED-Link zurueck auf data.europa.eu (beide live). draft.pdf MD5 **224f0ed9d8e0…** (36 S.). Submission-Kopie nachgeholt (Commit 83d4f65), MD5 identisch.
 
-**Naechster Schritt (Stefan): Portal-Upload** nach `upload-checklist.md` (PDF 224f0ed9d8e0…, .docx 4e061b42…, Figure 1 ersetzen!).
+**Erledigt (2026-09-16, Teil 2):** Letter-Endredaktion (−20 %, "I", Selbstkommentierung/Prozess-Chronik raus, blind PASS-WITH-FIXES umgesetzt) → .docx **933391ed2111…**; DAS: 692 Tests, Konzept-DOI 10.5281/zenodo.19071392 → PDF **2faa40fdfdd0…** (36 S.). Public-Sync Runde 2: depersonalize_draft.py ausgeschlossen, Reste neutralisiert, `compute_scores.py --config/--exclude-placeholders/--output`, Requirements + README-Reproduktionspfad (`python -m`), Testzahl 692.
+
+**Naechster Schritt (Stefan): Portal-Upload** nach `upload-checklist.md` (PDF 28c8e3046fa1…, .docx b2cb314e288f…, Figure 1 ersetzen!).
+**Erledigt (2026-09-16, Teil 3):** Reproduzierbarkeit Entity Resolution: `list(set)`-Reihenfolge → ind_4/6/8 lauf-abhaengig; Fix `sorted()`, `--entity-mapping`, fuenf eingefrorene Artefakte (Score-Parquets + Mappings) im Replikationspaket, §5.5-Limitation + Letter-Absatz; Evidenz `runs/P1-R2-review3-2026-09-14/repro-entity-resolution-2026-09-16.md`.
 **Public-Repo (Stefan-Entscheidung):** `origin/main` ist sauber (kein paper/, runs/, keine Reviewer-Texte) aber 57 Commits zurueck; DAS verspricht den Code.
-Vorschlag kuratierter Sync: neuer Branch von origin/main, `git checkout revision/paper1-minor-r2 -- README.md scripts/ tests/ config/ pyproject.toml requirements*.txt .gitignore`,
-NICHT: `paper/submission/reviewer-reports*`, `paper/submission/response-to-reviewers*`, `runs/`, `paper/draft*` (Manuskript erst nach Annahme), dann Push + neue Zenodo-Version. Kein Push ohne Stefans Wort. Falls noch eine externe Runde: gleicher Ablauf wie Runde 3.
+Sync-Branch `public/sync-2026-09-16` (Worktree `.claude/worktrees/public-sync`, von origin/main): README, scripts/ (ohne `scripts/utils/depersonalize_draft.py`), tests/, config/, pyproject, requirements, .gitignore, data/checksums.sha256, notebooks/09. NICHT: paper/, runs/, docs/, Reviewer-Texte. Nach Push: GitHub-Release v1.1.0 → Zenodo neue Versions-DOI (Konzept-DOI 19071392 bleibt im DAS gueltig; Versions-DOI optional nachtragen). Kein Push ohne Stefans Wort. Falls noch eine externe Runde: gleicher Ablauf wie Runde 3.
 
 **Historisch — Ablauf Runde 3 (war: Naechster Schritt 2026-09-14): frische externe Review-Runde** (Codex-Gegencheck wie am 14.09.) auf HEAD 4965de7.
 Koordinations-Session: Befunde gegen Dateien verifizieren (nicht glauben, nicht abwehren), valide Punkte fixen, paper-cos

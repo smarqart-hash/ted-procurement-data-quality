@@ -3,7 +3,7 @@
 Companion to run_random_removal_recompute.py, whose "composite excluding ind_4" uses
 six indicators INCLUDING the value-dependent ind_5 (price anomaly) and ind_6 (contract
 splitting). This script reports the same Spearman rho for the value-free sets that the
-manuscript attributes the stability to (R2 headline channel pass, 2026-09-10):
+manuscript attributes the stability to (revision verification pass):
 
   - core4: ind_1, ind_2, ind_3, ind_8  (three process indicators + contract amendments)
   - core3: ind_1, ind_2, ind_3          (three process indicators)

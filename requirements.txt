@@ -15,6 +15,13 @@ scipy==1.17.0
 pydantic==2.12.5
 rapidfuzz==3.14.3
 
+# Parquet, Config, Analysis, Tests
+pyarrow==23.0.0
+PyYAML==6.0.3
+networkx==3.6.1
+scikit-learn==1.8.0
+pytest==9.0.2
+
 # Utilities
 requests==2.32.5
 tqdm==4.67.3
