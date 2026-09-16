@@ -316,7 +316,7 @@ def build_markdown(result: dict) -> str:
     )
     dedup = meta["tender_selection"]
     parts = [
-        "# C1c — Konvergente Validitaet gegen OpenTender/DIGIWHIST (DAP-2026-0083, R3)",
+        "# C1c — Konvergente Validitaet gegen OpenTender/DIGIWHIST (revision analysis)",
         "",
         f"Datum: {meta['date']} · Skript: `python -m scripts.analysis.run_opentender_benchmark` "
         f"· Laufzeit Benchmark {meta['elapsed_s']:.1f} s, Extraktion "

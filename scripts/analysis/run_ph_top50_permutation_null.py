@@ -1,4 +1,4 @@
-"""Runner fuer B1.1b -- selektionskorrigierter Permutationstest (DAP-2026-0083.R1).
+"""Runner fuer B1.1b -- selektionskorrigierter Permutationstest (revision analysis).
 
 Fuehrt build_permutation_null auf den v1.1-Daten aus, prueft die STOPP-Bedingung
 (Identitaets-Permutation reproduziert 46/50 Platzhalter UND die Paper-Top-50), misst die
@@ -216,10 +216,10 @@ def render_markdown(result: dict, runtime_s: float) -> str:
     thr = result["budget_thresholds"]
     patterns = ", ".join(f"`{k}`: {v:,}" for k, v in strata["missing_patterns"].items())
     match = "JA" if result["observed_top_matches_paper_selection"] else "NEIN"
-    return f"""# B1.1b -- Selektionskorrigierter Permutationstest zu B1.1 (DAP-2026-0083.R1)
+    return f"""# B1.1b -- Selektionskorrigierter Permutationstest zu B1.1 (revision analysis)
 
 **Datum:** {STAMP}
-**Anlass:** Codex-Review Befunde 2 + 6: Die 46 Platzhalter-Records aus B1.1 wurden ueber den
+**Anlass:** interne Messungs-Review, Befunde 2 + 6: Die 46 Platzhalter-Records aus B1.1 wurden ueber den
 7er-Composite selektiert, der die Prozessindikatoren enthaelt. Ihre Prozess-Retention im
 wertfreien 5er-Score braucht eine auf dieselbe Selektion konditionierte Nullverteilung, keine
 unkonditionierte Basisrate.

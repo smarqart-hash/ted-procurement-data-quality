@@ -1,4 +1,4 @@
-"""Runner fuer B1.1 -- Perzentil-Test der Alternativhypothese R3.1b (DAP-2026-0083.R1).
+"""Runner fuer B1.1 -- Perzentil-Test der Alternativhypothese (revision analysis).
 
 Fuehrt build_valuefree_rank auf den v1.1-Daten aus, prueft die STOPP-Bedingung (46/50),
 meldet die 6er-Sanity (1/46, Paper Z.184) und schreibt JSON + Markdown nach
@@ -174,11 +174,11 @@ def render_markdown(result: dict, sanity: dict) -> str:
         f"- 6er-Score, Rangmethode (rank <= 50, Average-Ties): "
         f"{result['sanity_six_score_top50_rank_method']} von {n_ph}"
     )
-    return f"""# B1.1 -- Perzentil-Test der Alternativhypothese R3.1b (DAP-2026-0083.R1)
+    return f"""# B1.1 -- Perzentil-Test der Alternativhypothese (revision analysis)
 
 **Datum:** {STAMP}
 **Frage:** Ranken die 46 Platzhalter-Records der Original-Top-50 (Open Procedure, v1.1)
-auch OHNE den Wertkanal hoch? Reviewer 3: "merited attention on process grounds alone".
+auch OHNE den Wertkanal hoch? Alternativlesart: das Prozessprofil allein rechtfertigt die Aufmerksamkeit.
 **Datenquelle:** `{SCORES_FILE}` (pre-filter) + `{CLEAN_FILE}`
 (clean {result['n_clean_rows']:,} Lot-Zeilen -> {result['n_clean_notices']:,} Notices;
 scores {result['n_scores']:,}; Open-Procedure-Universum n = {result['n_ope']:,}).

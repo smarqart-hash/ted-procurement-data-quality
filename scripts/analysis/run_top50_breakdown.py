@@ -60,7 +60,7 @@ def render_markdown(result: dict) -> str:
     return f"""# D1 — Per-Indikator-Aufschluesselung Top-50 Open-Procedure (Cluster D)
 
 **Datum:** {STAMP}
-**Zweck:** R4#4.2 (DAP-2026-0083) daten-gestuetzt beantworten — welche Indikatoren treiben
+**Zweck:** die Revisionsfrage nach der Indikator-Zerlegung daten-gestuetzt beantworten — welche Indikatoren treiben
 das 92%-Finding (46 von 50 hoechst-bewerteten Open-Procedure-Records sind Platzhalter)?
 **Datenquelle:** `{result['data_source']}` (verifiziert: reproduziert 46/50 exakt; v1.2
 post-filter ergibt 0/50, da Platzhalter dort auf NaN/0 gefiltert sind).
@@ -111,7 +111,7 @@ zu Table 8, sondern Selektions-Konditionierung auf den oberen Tail.
 **Paper-Sprachwahl-Regel:** {lo['ph_in_top50_without_ind5']} Platzhalter bleiben ohne ind_5 oben.
 {_language_rule(lo['ph_in_top50_without_ind5'])}
 
-## Fazit fuer R4#4.2
+## Fazit
 
 Das 92%-Finding wird durch `ind_5_price_anomaly` (value-abhaengig, Platzhalter-getrieben)
 in den oberen Tail gehoben. `ind_1`/`ind_4` sind in dieser Selektion hoch, aber global nicht

@@ -1,4 +1,4 @@
-"""B1.2-Runner: Composite-Spezifikationsvarianten auf sauberen v1.2-Daten (DAP-2026-0083.R1).
+"""B1.2-Runner: Composite-Spezifikationsvarianten auf sauberen v1.2-Daten (revision analysis).
 
 Vergleicht die Varianten (a) 7 gleichgewichtet, (b) 6 ohne ind_5, (c) 5 wertfrei,
 (d) zweistufig Prozess/Wert auf zwei Populationen:

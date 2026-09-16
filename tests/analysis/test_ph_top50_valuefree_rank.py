@@ -1,4 +1,4 @@
-"""Tests fuer B1.1 -- Perzentil-Test der Alternativhypothese R3.1b.
+"""Tests fuer B1.1 -- Perzentil-Test der Alternativhypothese.
 
 Logik-Tests mit synthetischen Mini-Daten (Perzentil-Logik, Budget-Zaehlung, Ausschluss von
 ind_5 + ind_6) + ein Integrationstest gegen die echten v1.1-Daten (46/50), der geskippt

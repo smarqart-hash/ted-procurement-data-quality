@@ -32,7 +32,7 @@ Statistical hardening:
 - Bonferroni correction for multiple comparisons
 - Coarsened Exact Matching (CEM) confounder analysis (sensitivity check; observed covariates only)
 - 9 hypotheses tested, 5 adversarial flanks resolved
-- 440 automated tests
+- 690+ automated tests (pytest)
 
 Scoring configuration: [`config/scoring_v1.2.yaml`](config/scoring_v1.2.yaml)
 
@@ -58,7 +58,7 @@ python scripts/scoring/compute_scores.py
 pytest
 ```
 
-Notebooks in `notebooks/` (01--08) reproduce all analyses and figures.
+Notebooks in `notebooks/` (01--09) reproduce the exploratory analyses and figures; the revision analyses (§4.6–§4.9 of the paper) run from `scripts/analysis/run_*.py`.
 
 ## Project Structure
 
@@ -69,8 +69,8 @@ scripts/
   analysis/     Statistical analysis, hypothesis testing, validation
   enrichment/   TED API client, text similarity
   utils/        Validation, schemas, helpers
-tests/          440 automated tests
-notebooks/      8 Jupyter notebooks, 35+ figures
+tests/          690+ automated tests
+notebooks/      9 Jupyter notebooks, 35+ figures
 config/         Scoring configuration (YAML, versioned)
 ```
 
@@ -96,7 +96,7 @@ Function names like `find_suspicious_pairs` use "suspicious" as a statistical te
   author  = {Marquart, Stefan},
   title   = {Placeholder Contamination in {EU} Public Procurement Data},
   year    = {2026},
-  url     = {https://github.com/smarquart/ted-procurement-data-quality}
+  url     = {https://github.com/smarqart-hash/ted-procurement-data-quality}
 }
 ```
 

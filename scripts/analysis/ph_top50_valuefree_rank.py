@@ -1,10 +1,10 @@
-"""B1.1 -- Perzentil-Test der Alternativhypothese R3.1b (DAP-2026-0083.R1).
+"""B1.1 -- Perzentil-Test der Alternativhypothese (revision analysis).
 
 R3 behauptet: Die 46 Platzhalter-Records unter den Top-50 Open-Procedure-Records
 (Scoring v1.1, Section 4.6 des Papers) "merited attention on process grounds alone" --
 ind_5 (Preisanomalie) habe nur Rauschen addiert. Das ist eine testbare Alternativ-
 hypothese: Wenn die 46 Records auch OHNE den Wertkanal (ind_5 UND ind_6, beide nutzen
-in v1.1 den Platzhalterwert -- Codex-Befund e) hoch ranken, haelt R3s Lesart.
+in v1.1 den Platzhalterwert -- interner Review-Befund e) hoch ranken, haelt die Alternativlesart.
 
 Vorgehen (Plan docs/plans/2026-09-09-minor-revision-r2-plan.md, Cluster B, B1.1):
 1. Original-Top-50 (Open Procedure, v1.1-integrity_index) via

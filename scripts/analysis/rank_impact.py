@@ -632,7 +632,7 @@ def compute_indicator_spec_sensitivity(
 
     Das publizierte Framework merged ind_3 (Verfahrenstyp) und ind_7 (keine
     Bekanntmachung) zu procedure_transparency = max(ind_3, ind_7), um Doppelzaehlung
-    bei NOC/AWP zu vermeiden (r=0.840 Redundanz). Reviewer R2 fragt, ob diese
+    bei NOC/AWP zu vermeiden (r=0.840 Redundanz). Eine Revisionsfrage lautet, ob diese
     Design-Entscheidung das Ranking beeinflusst.
 
     Diese Funktion rekonstruiert den 8-Indikator-Composite (ind_3 und ind_7 als
@@ -715,7 +715,7 @@ def sample_matched_nonph_lots(
 ) -> tuple[np.ndarray, dict]:
     """Waehlt pro PH-Lot ein gematchtes Non-PH-Lot (gleicher Buyer/Jahr/CPV/Verfahren).
 
-    Adressiert Codex-CRITICAL #1: unstratifiziertes Random loescht aus anderer
+    Adressiert den kritischen internen Review-Befund 1: unstratifiziertes Random loescht aus anderer
     Verteilung als PH. Matched-Removal entfernt strukturell vergleichbare Non-PH-Records
     -> sauberer Kontrast. Wenn ind_4 dann NICHT kollabiert, ist der Kollaps eine
     Placeholder-Eigenschaft; kollabiert er weiter, ist er reine Deletion-Sensitivitaet.
@@ -799,7 +799,7 @@ def compute_matched_removal_recompute(
     min_value_eur: float = 100.0,
     progress: bool = True,
 ) -> dict:
-    """Matched Non-PH Removal MIT voller Neuberechnung (Codex-CRITICAL #1).
+    """Matched Non-PH Removal MIT voller Neuberechnung (kritischer interner Review-Befund 1).
 
     Entfernt pro Iteration fuer jedes PH-Lot ein strukturell gematchtes Non-PH-Lot
     (gleicher Buyer/Jahr/CPV/Verfahren), dann volle Score-Neuberechnung. Sauberster

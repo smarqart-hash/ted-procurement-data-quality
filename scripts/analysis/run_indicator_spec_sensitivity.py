@@ -1,4 +1,4 @@
-"""H1/D4-Runner: 7- vs 8-Indikator-Spec Rank-Correlation (Reviewer R2).
+"""H1/D4-Runner: 7- vs 8-Indikator-Spec Rank-Correlation (revision analysis).
 
 Frage: Aendert der Merge von ind_3 (Verfahrenstyp) + ind_7 (keine Bekanntmachung)
 zu procedure_transparency = max(ind_3, ind_7) das Ranking? Oder ist es nur eine

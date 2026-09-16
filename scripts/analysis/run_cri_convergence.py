@@ -1,4 +1,4 @@
-"""C1-Runner: Konvergenz CRI-Proxy vs. 7-Indikator-Framework (Minor Revision R2, R3.2c).
+"""C1-Runner: Konvergenz CRI-Proxy vs. 7-Indikator-Framework (revision analysis).
 
 Notice-Level-Pfad wie run_indicator_spec_sensitivity: aggregate_to_notice_level ->
 apply_entity_mapping -> compute_cri_proxy. Inner Join mit integrity_scores.parquet
@@ -145,7 +145,7 @@ def _interpretation(result: dict) -> str:
 def build_markdown(result: dict) -> str:
     meta = result["meta"]
     parts = [
-        "# C1 — Konvergenz CRI-Proxy vs. 7-Indikator-Framework (DAP-2026-0083, R3.2c)",
+        "# C1 — Konvergenz CRI-Proxy vs. 7-Indikator-Framework (revision analysis)",
         "",
         f"Datum: {meta['date']} · Skript: `python -m scripts.analysis.run_cri_convergence`",
         "",

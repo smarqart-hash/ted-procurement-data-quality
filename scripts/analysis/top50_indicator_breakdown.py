@@ -1,6 +1,6 @@
 """D1 — Per-Indikator-Aufschluesselung der Top-50 Open-Procedure-Records.
 
-Beantwortet Reviewer R4#4.2 (DAP-2026-0083): Das 92%-Finding (46 von 50 hoechst-
+Beantwortet die Frage der Revision nach der Indikator-Zerlegung: Das 92%-Finding (46 von 50 hoechst-
 bewerteten Open-Procedure-Records sind Platzhalter) wird per Indikator aufgeschluesselt.
 
 Kern-Frage R4: single-bidder / short-deadline / procedure-transparency sind NICHT

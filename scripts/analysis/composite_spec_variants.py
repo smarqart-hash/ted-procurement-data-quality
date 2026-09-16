@@ -1,6 +1,6 @@
-"""B1.2 -- Composite-Spezifikationsvarianten auf sauberen v1.2-Daten (DAP-2026-0083.R1).
+"""B1.2 -- Composite-Spezifikationsvarianten auf sauberen v1.2-Daten (revision analysis).
 
-Reviewer R3 fragt, ob ind_5 (Preisanomalie, z-Score des log-Vertragswerts) in den
+Die Revision fragt, ob ind_5 (Preisanomalie, z-Score des log-Vertragswerts) in den
 gleichgewichteten 7-Indikator-Composite gehoert und ob Gleichgewichtung angemessen ist,
 wenn ein Indikator mechanisch am Rohwert haengt. Dieses Modul vergleicht vier
 Composite-Spezifikationen auf dem v1.2-Stand (Platzhalter bereits gefiltert):
@@ -13,7 +13,7 @@ Composite-Spezifikationen auf dem v1.2-Stand (Platzhalter bereits gefiltert):
                                       fehlt eine Dimension, zaehlt nur die andere
 
 Composite ist jeweils das Mittel (skipna) der berechenbaren Indikatoren -- die publizierte
-Regel. Da damit die effektiven Gewichte je Record variieren (Codex-Befund d), werden zwei
+Regel. Da damit die effektiven Gewichte je Record variieren (interner Review-Befund d), werden zwei
 Populationen unterschieden:
 
     P1 Complete-Case: alle 7 Indikatoren non-NaN (Gewichte identisch, echter Gewichtungstest)

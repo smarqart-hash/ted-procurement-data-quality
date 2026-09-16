@@ -1,4 +1,4 @@
-"""C1b-Runner: Shapley-Attribution der C1-Zerlegung (Reihenfolgeabhaengigkeit, R3.2c).
+"""C1b-Runner: Shapley-Attribution der C1-Zerlegung (Reihenfolgeabhaengigkeit, revision analysis).
 
 Datenpfad identisch zu run_cri_convergence (C1): aggregate_to_notice_level ->
 apply_entity_mapping -> compute_cri_proxy -> Inner Join integrity_scores.parquet
@@ -250,12 +250,12 @@ def build_markdown(result: dict) -> str:
     meta = result["meta"]
     parts = [
         "# C1b — Reihenfolgeabhaengigkeit der C1-Zerlegung: Shapley-Attribution "
-        "(DAP-2026-0083, R3.2c)",
+        "(revision analysis)",
         "",
         f"Datum: {meta['date']} · Skript: "
         "`python -m scripts.analysis.run_cri_convergence_shapley`",
         "",
-        "**Anlass:** Codex-Review Befund 4 (review-codex-measurements.md): Die C1-Deltas sind "
+        "**Anlass:** interne Messungs-Review, Befund 4: Die C1-Deltas sind "
         "reihenfolgeabhaengig und keine additiven Anteile; ind_6 ist rho-neutral, senkt aber "
         "den Top-5%-Overlap. Befund 1: Top-k-Overlaps in C1 sind eingabereihenfolgeabhaengig "
         "bei Bindungen.",
