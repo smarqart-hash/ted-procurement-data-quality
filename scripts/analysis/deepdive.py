@@ -3,14 +3,13 @@
 Stufe 1 (Desk Research), Phase 4a.
 Arbeitet mit integrity_scores.parquet + ted_cpv45_de_2018_2023_clean.parquet.
 """
-from pathlib import Path
 
 import networkx as nx
 import numpy as np
 import pandas as pd
 
 # Re-Use aus cluster_investigation
-from scripts.analysis.cluster_investigation import IND_COLS, IND_LABELS, NUTS2_LABELS
+from scripts.analysis.cluster_investigation import IND_COLS, IND_LABELS
 
 
 def apply_entity_mapping(
@@ -32,28 +31,39 @@ def apply_entity_mapping(
     Returns:
         Kopie von meta mit zusaetzlichen Spalten CAE_NAME_RESOLVED, WIN_NAME_RESOLVED
     """
+    from scripts.utils.redact_contacts import redact_contact_details
+
     result = meta.copy()
+
+    def _lookup(mapping_path: str) -> dict[str, str]:
+        # Published mappings carry contact-redacted keys; redacting both sides keeps the
+        # lookup exact for names without contact details and correct for the rest.
+        mapping = pd.read_parquet(mapping_path)
+        keys = mapping["raw_name"].map(redact_contact_details)
+        table: dict[str, str] = {}
+        ambiguous: set[str] = set()
+        for key, canonical in zip(keys, mapping["canonical_name"]):
+            if key in table and table[key] != canonical:
+                ambiguous.add(key)
+            table.setdefault(key, canonical)
+        for key in ambiguous:
+            table.pop(key, None)
+        return table
 
     # Buyer-Mapping
     if buyer_mapping_path and "CAE_NAME" in result.columns:
-        buyer_map = pd.read_parquet(buyer_mapping_path)
-        name_to_canonical = dict(
-            zip(buyer_map["raw_name"], buyer_map["canonical_name"])
-        )
+        name_to_canonical = _lookup(buyer_mapping_path)
         result["CAE_NAME_RESOLVED"] = result["CAE_NAME"].map(
-            lambda x: name_to_canonical.get(x, x)
+            lambda x: name_to_canonical.get(redact_contact_details(x), x)
         )
     elif "CAE_NAME" in result.columns:
         result["CAE_NAME_RESOLVED"] = result["CAE_NAME"]
 
     # Supplier-Mapping
     if supplier_mapping_path and "WIN_NAME" in result.columns:
-        supplier_map = pd.read_parquet(supplier_mapping_path)
-        name_to_canonical = dict(
-            zip(supplier_map["raw_name"], supplier_map["canonical_name"])
-        )
+        name_to_canonical = _lookup(supplier_mapping_path)
         result["WIN_NAME_RESOLVED"] = result["WIN_NAME"].map(
-            lambda x: name_to_canonical.get(x, x)
+            lambda x: name_to_canonical.get(redact_contact_details(x), x)
         )
     elif "WIN_NAME" in result.columns:
         result["WIN_NAME_RESOLVED"] = result["WIN_NAME"]

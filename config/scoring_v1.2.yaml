@@ -1,6 +1,5 @@
 # Scoring-Konfiguration v1.2 — OSINT Vergabedaten-Analyse
 # Versioniert in Git. Aenderungen erfordern neuen Scoring-Run.
-# Referenz: docs/plans/2026-02-26-scoring-v1.2-value-filter.md
 #
 # Changelog v1.1 → v1.2:
 # - VALUE_EURO < min_value_eur (100) als wahrscheinlicher Platzhalter behandelt
