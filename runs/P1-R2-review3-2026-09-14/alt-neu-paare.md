@@ -319,3 +319,8 @@ While preparing the replication package, a computational limitation of the entit
 ## R3E-01b/03b (nach blindem Check): 'ρ ≥ 0.994' → 'ρ ≥ 0.99' (0.9939-Lauf der Re-Clustering-Variante eingeschlossen); 'in every re-run' → 'in every re-run of the v1.1 scoring' (Top-50-Metrik nur dort gemessen). PROBLEM des Reviewers bestaetigt: sorted()-Fix fehlte trotz Skript-Meldung in der Datei → erneut angewendet, grep-verifiziert.
 
 ## R3E-01c/03c (Runde 3 des Public-Sync-Reviews): '96–99% of notices' → je Indikator 98.0–99.7 %, Composite 96–97 %; 'in every re-run of the v1.1 scoring' → 'in the two v1.1 re-runs examined'. Z.340 Supplementary → Konzept-DOI.
+
+## R3F-01 (DAS, nach Zenodo-Release v1.1.0)
+**ALT:** archived on Zenodo (concept DOI 10.5281/zenodo.19071392, which resolves to the latest archived version; https://doi.org/10.5281/zenodo.19071392)
+
+**NEU:** archived on Zenodo (concept DOI 10.5281/zenodo.19071392, which resolves to the latest archived version; the version archived for this revision is 10.5281/zenodo.22793891, https://doi.org/10.5281/zenodo.22793891)
