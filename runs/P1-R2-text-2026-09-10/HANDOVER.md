@@ -51,7 +51,7 @@ Akteur. Letter-Konvertierung: python-docx (kein pandoc), Roundtrip-Check im Mani
 Herkunft §3.3/§4.8 (drei Extensions dieser Studie), systematischer Abkuerzungs-Token-Scan (EU/DIGIWHIST/API/OSF/GDPR/BT + PH/ER/Laendercodes;
 Abstract 250, PSS 118), "safe to discard"-Framing (§4.5/§4.7/App. A → Wert verworfen wegen fehlender Bedeutung, d-Vergleiche deskriptiv),
 App. A Flank 5 deskriptiv, §4.8 Proxy-Reichweite, Figure 1 v2.1 druckgross (8 in/9 pt/160 mm → ~7 pt), Upload-Checkliste (Figure 1 IMMER
-ersetzen), README Key Findings + TED-Link, App. B "version-controlled", CPV 85 "health services". Faithfulness blind PASS (39 Paare) +
+ersetzen), README Key Findings (TED-Link: 16.09. auf data.europa.eu zurueck, beide Links live), App. B "version-controlled", CPV 85 "health services". Faithfulness blind PASS (39 Paare) +
 PASS-WITH-FIXES (4; CONCERN = Blind-Artefakt, begruendet verworfen). PDF MD5 e7e3a190… (36 S., Tabellen 1–16), .docx 3d707558…
 (Roundtrip 4,685), Figure_1.png c0cd499f…, Body 13,290 (Letter-Note "10,760 → 13,290") — durch Runde 3c ueberholt, s. u. Details `runs/P1-R2-review3-2026-09-14/harden-decision.md`.
 
@@ -62,8 +62,12 @@ definiert (Plattformnamen per Web-Quelle bestaetigt), "at most six rather than s
 
 **Erledigt (2026-09-14):** Supplementary-Zeile `docs/review/` auf Stefans Entscheidung gestrichen → PDF MD5 **737cf584…** (36 S.).
 
-**Naechster Schritt (Stefan): Portal-Upload** nach `upload-checklist.md` (PDF 737cf584…, .docx 4e061b42…, Figure 1 ersetzen!),
-Public-Scope des Branches vor Push (README-Fix wird erst mit Push oeffentlich). Falls noch eine externe Runde: gleicher Ablauf wie Runde 3.
+**Erledigt (2026-09-16):** Tabellen-Layout (Zellen linksbuendig, Abstand vor/nach Tabellen), App.-C-Liste als Satz, README-TED-Link zurueck auf data.europa.eu (beide live). draft.pdf MD5 **224f0ed9d8e0…** (36 S.). **ACHTUNG: Kopie nach paper/submission/ war gesperrt (Viewer offen) — nach Schliessen `cp paper/draft.pdf paper/submission/Marquart_2026_PlaceholderContaminationTED.pdf` und MD5 abgleichen.**
+
+**Naechster Schritt (Stefan): Portal-Upload** nach `upload-checklist.md` (PDF 224f0ed9d8e0…, .docx 4e061b42…, Figure 1 ersetzen!).
+**Public-Repo (Stefan-Entscheidung):** `origin/main` ist sauber (kein paper/, runs/, keine Reviewer-Texte) aber 57 Commits zurueck; DAS verspricht den Code.
+Vorschlag kuratierter Sync: neuer Branch von origin/main, `git checkout revision/paper1-minor-r2 -- README.md scripts/ tests/ config/ pyproject.toml requirements*.txt .gitignore`,
+NICHT: `paper/submission/reviewer-reports*`, `paper/submission/response-to-reviewers*`, `runs/`, `paper/draft*` (Manuskript erst nach Annahme), dann Push + neue Zenodo-Version. Kein Push ohne Stefans Wort. Falls noch eine externe Runde: gleicher Ablauf wie Runde 3.
 
 **Historisch — Ablauf Runde 3 (war: Naechster Schritt 2026-09-14): frische externe Review-Runde** (Codex-Gegencheck wie am 14.09.) auf HEAD 4965de7.
 Koordinations-Session: Befunde gegen Dateien verifizieren (nicht glauben, nicht abwehren), valide Punkte fixen, paper-cos

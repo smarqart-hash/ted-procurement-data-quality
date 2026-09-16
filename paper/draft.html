@@ -244,32 +244,32 @@ em {
 </thead>
 <tbody>
 <tr>
-<td>Indicator 1 — single bidder (CRI)</td>
-<td>ind_1 single bidder</td>
+<td align="left">Indicator 1 — single bidder (CRI)</td>
+<td align="left">ind_1 single bidder</td>
 </tr>
 <tr>
-<td>Indicator 2 — short decision period (CRI)</td>
-<td>ind_2 short deadline</td>
+<td align="left">Indicator 2 — short decision period (CRI)</td>
+<td align="left">ind_2 short deadline</td>
 </tr>
 <tr>
-<td>Indicator 3 — procedure type + Indicator 7 — no call for tenders (CRI)</td>
-<td>ind_3 procedure transparency (merged via max)</td>
+<td align="left">Indicator 3 — procedure type + Indicator 7 — no call for tenders (CRI)</td>
+<td align="left">ind_3 procedure transparency (merged via max)</td>
 </tr>
 <tr>
-<td>Indicator 4 — repeat winner (extension)</td>
-<td>ind_4 repeat winner</td>
+<td align="left">Indicator 4 — repeat winner (extension)</td>
+<td align="left">ind_4 repeat winner</td>
 </tr>
 <tr>
-<td>Indicator 5 — price anomaly (extension, value-based)</td>
-<td>ind_5 price anomaly</td>
+<td align="left">Indicator 5 — price anomaly (extension, value-based)</td>
+<td align="left">ind_5 price anomaly</td>
 </tr>
 <tr>
-<td>Indicator 6 — contract splitting (extension, value-based)</td>
-<td>ind_6 contract splitting</td>
+<td align="left">Indicator 6 — contract splitting (extension, value-based)</td>
+<td align="left">ind_6 contract splitting</td>
 </tr>
 <tr>
-<td>Indicator 8 — contract amendments (OpenTender contract modification)</td>
-<td>ind_8 contract amendments (label retained)</td>
+<td align="left">Indicator 8 — contract amendments (OpenTender contract modification)</td>
+<td align="left">ind_8 contract amendments (label retained)</td>
 </tr>
 </tbody>
 </table>
@@ -476,22 +476,22 @@ em {
 </thead>
 <tbody>
 <tr>
-<td>G1: Country comparison</td>
-<td>≥ 3 countries, significant difference</td>
-<td>Population-level (&lt; 2 EUR): Germany 13.8% vs France 2.2%, Italy 0.9%, Spain 1.6%; all Fisher p &lt; 0.001</td>
-<td>GO</td>
+<td align="left">G1: Country comparison</td>
+<td align="left">≥ 3 countries, significant difference</td>
+<td align="left">Population-level (&lt; 2 EUR): Germany 13.8% vs France 2.2%, Italy 0.9%, Spain 1.6%; all Fisher p &lt; 0.001</td>
+<td align="left">GO</td>
 </tr>
 <tr>
-<td>G2: API sample</td>
-<td>≥ 20 records classified</td>
-<td>20/20 input artifact, CI [83.2%, 100%]</td>
-<td>GO</td>
+<td align="left">G2: API sample</td>
+<td align="left">≥ 20 records classified</td>
+<td align="left">20/20 input artifact, CI [83.2%, 100%]</td>
+<td align="left">GO</td>
 </tr>
 <tr>
-<td>G3: Entity-resolution precision</td>
-<td>≥ 85% manual precision</td>
-<td>86% (CI [77.9%, 91.5%])</td>
-<td>GO (marginal)</td>
+<td align="left">G3: Entity-resolution precision</td>
+<td align="left">≥ 85% manual precision</td>
+<td align="left">86% (CI [77.9%, 91.5%])</td>
+<td align="left">GO (marginal)</td>
 </tr>
 </tbody>
 </table>
@@ -499,11 +499,7 @@ em {
 <h2>Appendix C: Hypothesis Sweep and Investigative Leads</h2>
 <p>A systematic hypothesis sweep tested nine structural and contextual factors against integrity scores (Table 10). Of six testable hypotheses, five reached Bonferroni-corrected statistical significance (p &lt; 0.05/6). However, only two showed practically relevant effect sizes: procurement award criteria (H2, Cohen's d = 0.124, medium) and joint bidding (H4, naïve Cohen's d = 1.766, large—but confounded). For H4, the effect is reported in two scales that should not be conflated: the standardized naïve effect is Cohen's d = 1.766, while the matching analysis reports the effect in raw units (number of bids received)—naïve ATE = −1.94 bids, CEM-adjusted ATE = −0.446 bids, and CEM-adjusted ATE excluding placeholder records = −0.260 bids (Table 7, §4.5). The remaining significant hypotheses (lot division H3, framework agreements H6, geography H9) showed negligible effect sizes despite statistical significance, a consequence of the large sample size (N &gt; 90,000) that renders even trivial differences significant.</p>
 <p>Of six investigative leads generated through exploratory analysis, three fell entirely after statistical hardening: Lead 1 (contract splitting) was consistent with base-rate expectations (Monte Carlo simulation: 30 observed vs. 48.1 expected, p = 1.0); Lead 2 (Bremen's elevated scores) normalized within a city-state comparison corridor (0.233 vs. 0.235 benchmark); Lead 4 (Frankfurt's anomaly) was explained by Bundesbank headquarters confounding. Of the remaining three leads, Lead 3 (buyer–supplier pair concentration) retained 189 of 214 pairs (88.3%) after removing circular and confounder-driven associations; Lead 5 (temporal shifts) showed insufficient sample size; and Lead 6 (OPE anomalies) yielded 125 of 200 plausible cases warranting further investigation. These results illustrate how silent contamination generates false leads: each initially plausible anomaly dissolved under statistical hardening, consuming analytical resources that could have been directed at genuine irregularities.</p>
-<p>Additional quality checks performed outside the version-controlled gates:
-- Lot-vs-notice robustness check: 99.4% of placeholder values are exactly 0.01 or 1.00 at both lot and notice level, confirming consistency
-- DÖE upstream triangulation: independent confirmation of placeholder persistence in eForms era
-- Threshold sensitivity analysis: entity resolution precision at thresholds 80/85/90/95 confirms 85 as balanced choice
-- H4 placeholder sensitivity: CEM-ATE with and without placeholders leads to same qualitative conclusion</p>
+<p>Additional quality checks performed outside the version-controlled gates: (a) lot-vs-notice robustness check—99.4% of placeholder values are exactly 0.01 or 1.00 at both lot and notice level, confirming consistency; (b) DÖE upstream triangulation—independent confirmation of placeholder persistence in the eForms era; (c) threshold sensitivity analysis—entity resolution precision at thresholds 80/85/90/95 confirms 85 as a balanced choice; (d) H4 placeholder sensitivity—CEM-ATE with and without placeholders leads to the same qualitative conclusion.</p>
 <h2>Appendix D: Entity Resolution Methodology</h2>
 <p><strong>Algorithm.</strong> Following the general framework for record linkage under uncertainty (Cohen, Ravikumar, &amp; Fienberg, 2003), entity resolution operates in two stages. Stage 1 normalizes names by lowercasing, stripping legal form suffixes (GmbH, AG, e.V., mbH), replacing Unicode variants (em-dashes, ligatures), and collapsing whitespace. Stage 2 clusters normalized names using fuzzy string matching via the rapidfuzz library (<code>token_sort_ratio</code> metric), with a similarity threshold of 85.</p>
 <p><strong>Validation.</strong> 100 randomly sampled merge pairs (50 buyers, 50 suppliers) were classified; each pair was labeled as a true positive (TP, same organization) or false positive (FP, different organizations). Results: overall precision 86% (86/100 TP; Wilson 95% CI [77.9%, 91.5%]), buyer precision 84% (42/50), supplier precision 88% (44/50).</p>
@@ -521,48 +517,48 @@ em {
 </thead>
 <tbody>
 <tr>
-<td>Total records</td>
-<td>115,494</td>
+<td align="left">Total records</td>
+<td align="left">115,494</td>
 </tr>
 <tr>
-<td>VALUE_EURO coverage</td>
-<td>83.8% (96,838 non-null)</td>
+<td align="left">VALUE_EURO coverage</td>
+<td align="left">83.8% (96,838 non-null)</td>
 </tr>
 <tr>
-<td>NUMBER_OFFERS coverage</td>
-<td>83.2% (96,058 non-null)</td>
+<td align="left">NUMBER_OFFERS coverage</td>
+<td align="left">83.2% (96,058 non-null)</td>
 </tr>
 <tr>
-<td>WIN_NAME coverage</td>
-<td>85.7% (99,021 non-null)</td>
+<td align="left">WIN_NAME coverage</td>
+<td align="left">85.7% (99,021 non-null)</td>
 </tr>
 <tr>
-<td>Procedure: open (OPE)</td>
-<td>90.6%</td>
+<td align="left">Procedure: open (OPE)</td>
+<td align="left">90.6%</td>
 </tr>
 <tr>
-<td>Procedure: negotiated w/o publication (NIC)</td>
-<td>5.8%</td>
+<td align="left">Procedure: negotiated w/o publication (NIC)</td>
+<td align="left">5.8%</td>
 </tr>
 <tr>
-<td>Procedure: negotiated w/ publication (NOC)</td>
-<td>2.0%</td>
+<td align="left">Procedure: negotiated w/ publication (NOC)</td>
+<td align="left">2.0%</td>
 </tr>
 <tr>
-<td>Procedure: restricted (RES)</td>
-<td>1.1%</td>
+<td align="left">Procedure: restricted (RES)</td>
+<td align="left">1.1%</td>
 </tr>
 <tr>
-<td>Notice: contract award (ID_TYPE = 3)</td>
-<td>91.8%</td>
+<td align="left">Notice: contract award (ID_TYPE = 3)</td>
+<td align="left">91.8%</td>
 </tr>
 <tr>
-<td>Notice: modification (ID_TYPE = 6)</td>
-<td>8.0%</td>
+<td align="left">Notice: modification (ID_TYPE = 6)</td>
+<td align="left">8.0%</td>
 </tr>
 <tr>
-<td>Placeholder rate (VALUE_EURO &lt; 100 EUR)</td>
-<td>13.8% (16.5% of non-null)</td>
+<td align="left">Placeholder rate (VALUE_EURO &lt; 100 EUR)</td>
+<td align="left">13.8% (16.5% of non-null)</td>
 </tr>
 </tbody>
 </table>
@@ -578,34 +574,34 @@ em {
 </thead>
 <tbody>
 <tr>
-<td>Input artifact</td>
-<td>VAL_TOTAL = 0.01 present in source XML</td>
-<td>20</td>
-<td>100.0%</td>
+<td align="left">Input artifact</td>
+<td align="left">VAL_TOTAL = 0.01 present in source XML</td>
+<td align="left">20</td>
+<td align="left">100.0%</td>
 </tr>
 <tr>
-<td>Export artifact</td>
-<td>VAL_TOTAL absent (TED-inserted)</td>
-<td>0</td>
-<td>0.0%</td>
+<td align="left">Export artifact</td>
+<td align="left">VAL_TOTAL absent (TED-inserted)</td>
+<td align="left">0</td>
+<td align="left">0.0%</td>
 </tr>
 <tr>
-<td>Discrepancy</td>
-<td>VAL_TOTAL = other value</td>
-<td>0</td>
-<td>0.0%</td>
+<td align="left">Discrepancy</td>
+<td align="left">VAL_TOTAL = other value</td>
+<td align="left">0</td>
+<td align="left">0.0%</td>
 </tr>
 <tr>
-<td>XML error</td>
-<td>retrieval failure</td>
-<td>0</td>
-<td>0.0%</td>
+<td align="left">XML error</td>
+<td align="left">retrieval failure</td>
+<td align="left">0</td>
+<td align="left">0.0%</td>
 </tr>
 <tr>
-<td>Robustness (5 Stadt Leipzig records excluded)</td>
-<td>input artifact</td>
-<td>15/15</td>
-<td>100% (CI [77.3%, 100%])</td>
+<td align="left">Robustness (5 Stadt Leipzig records excluded)</td>
+<td align="left">input artifact</td>
+<td align="left">15/15</td>
+<td align="left">100% (CI [77.3%, 100%])</td>
 </tr>
 </tbody>
 </table>
@@ -621,34 +617,34 @@ em {
 </thead>
 <tbody>
 <tr>
-<td>&lt; 1 EUR</td>
-<td>12,828</td>
-<td>11.1%</td>
-<td>13.3%</td>
+<td align="left">&lt; 1 EUR</td>
+<td align="left">12,828</td>
+<td align="left">11.1%</td>
+<td align="left">13.3%</td>
 </tr>
 <tr>
-<td>&lt; 2 EUR (bimodal spike)</td>
-<td>15,953</td>
-<td>13.8%</td>
-<td>16.5%</td>
+<td align="left">&lt; 2 EUR (bimodal spike)</td>
+<td align="left">15,953</td>
+<td align="left">13.8%</td>
+<td align="left">16.5%</td>
 </tr>
 <tr>
-<td>&lt; 100 EUR (baseline)</td>
-<td>15,983</td>
-<td>13.8%</td>
-<td>16.5%</td>
+<td align="left">&lt; 100 EUR (baseline)</td>
+<td align="left">15,983</td>
+<td align="left">13.8%</td>
+<td align="left">16.5%</td>
 </tr>
 <tr>
-<td>&lt; 1,000 EUR</td>
-<td>16,035</td>
-<td>13.9%</td>
-<td>16.6%</td>
+<td align="left">&lt; 1,000 EUR</td>
+<td align="left">16,035</td>
+<td align="left">13.9%</td>
+<td align="left">16.6%</td>
 </tr>
 <tr>
-<td>Records 2 ≤ value &lt; 100</td>
-<td>30</td>
-<td>+0.03 pp</td>
-<td>—</td>
+<td align="left">Records 2 ≤ value &lt; 100</td>
+<td align="left">30</td>
+<td align="left">+0.03 pp</td>
+<td align="left">—</td>
 </tr>
 </tbody>
 </table>
@@ -667,40 +663,40 @@ em {
 </thead>
 <tbody>
 <tr>
-<td>Germany</td>
-<td>115,494</td>
-<td>13.8%</td>
-<td>[13.6%, 14.0%]</td>
-<td>13.8%</td>
-<td>[13.6%, 14.0%]</td>
-<td>0.01 EUR (80%)</td>
+<td align="left">Germany</td>
+<td align="left">115,494</td>
+<td align="left">13.8%</td>
+<td align="left">[13.6%, 14.0%]</td>
+<td align="left">13.8%</td>
+<td align="left">[13.6%, 14.0%]</td>
+<td align="left">0.01 EUR (80%)</td>
 </tr>
 <tr>
-<td>France</td>
-<td>149,228</td>
-<td>2.2%</td>
-<td>[2.2%, 2.3%]</td>
-<td>2.3%</td>
-<td>[2.2%, 2.4%]</td>
-<td>1.00 EUR (92.7%)</td>
+<td align="left">France</td>
+<td align="left">149,228</td>
+<td align="left">2.2%</td>
+<td align="left">[2.2%, 2.3%]</td>
+<td align="left">2.3%</td>
+<td align="left">[2.2%, 2.4%]</td>
+<td align="left">1.00 EUR (92.7%)</td>
 </tr>
 <tr>
-<td>Spain</td>
-<td>8,182</td>
-<td>1.6%</td>
-<td>[1.4%, 1.9%]</td>
-<td>6.5%</td>
-<td>[6.0%, 7.0%]</td>
-<td>dispersed (2–100 EUR)</td>
+<td align="left">Spain</td>
+<td align="left">8,182</td>
+<td align="left">1.6%</td>
+<td align="left">[1.4%, 1.9%]</td>
+<td align="left">6.5%</td>
+<td align="left">[6.0%, 7.0%]</td>
+<td align="left">dispersed (2–100 EUR)</td>
 </tr>
 <tr>
-<td>Italy</td>
-<td>9,096</td>
-<td>0.9%</td>
-<td>[0.8%, 1.1%]</td>
-<td>0.9%</td>
-<td>[0.8%, 1.2%]</td>
-<td>1.00 EUR (84 of 85)</td>
+<td align="left">Italy</td>
+<td align="left">9,096</td>
+<td align="left">0.9%</td>
+<td align="left">[0.8%, 1.1%]</td>
+<td align="left">0.9%</td>
+<td align="left">[0.8%, 1.2%]</td>
+<td align="left">1.00 EUR (84 of 85)</td>
 </tr>
 </tbody>
 </table>
@@ -719,67 +715,67 @@ em {
 </thead>
 <tbody>
 <tr>
-<td>2023-11</td>
-<td>8,943</td>
-<td>419</td>
-<td>1,759</td>
-<td>7</td>
-<td>1.7%</td>
-<td>80.8%</td>
+<td align="left">2023-11</td>
+<td align="left">8,943</td>
+<td align="left">419</td>
+<td align="left">1,759</td>
+<td align="left">7</td>
+<td align="left">1.7%</td>
+<td align="left">80.8%</td>
 </tr>
 <tr>
-<td>2024-01</td>
-<td>10,018</td>
-<td>659</td>
-<td>2,116</td>
-<td>53</td>
-<td>8.0%</td>
-<td>76.3%</td>
+<td align="left">2024-01</td>
+<td align="left">10,018</td>
+<td align="left">659</td>
+<td align="left">2,116</td>
+<td align="left">53</td>
+<td align="left">8.0%</td>
+<td align="left">76.3%</td>
 </tr>
 <tr>
-<td>2024-03</td>
-<td>13,308</td>
-<td>700</td>
-<td>2,561</td>
-<td>49</td>
-<td>7.0%</td>
-<td>78.5%</td>
+<td align="left">2024-03</td>
+<td align="left">13,308</td>
+<td align="left">700</td>
+<td align="left">2,561</td>
+<td align="left">49</td>
+<td align="left">7.0%</td>
+<td align="left">78.5%</td>
 </tr>
 <tr>
-<td>2024-06</td>
-<td>12,688</td>
-<td>816</td>
-<td>3,052</td>
-<td>97</td>
-<td>11.9%</td>
-<td>78.9%</td>
+<td align="left">2024-06</td>
+<td align="left">12,688</td>
+<td align="left">816</td>
+<td align="left">3,052</td>
+<td align="left">97</td>
+<td align="left">11.9%</td>
+<td align="left">78.9%</td>
 </tr>
 <tr>
-<td>2024-09</td>
-<td>10,879</td>
-<td>1,004</td>
-<td>2,423</td>
-<td>136</td>
-<td>13.5%</td>
-<td>70.7%</td>
+<td align="left">2024-09</td>
+<td align="left">10,879</td>
+<td align="left">1,004</td>
+<td align="left">2,423</td>
+<td align="left">136</td>
+<td align="left">13.5%</td>
+<td align="left">70.7%</td>
 </tr>
 <tr>
-<td>2024-12</td>
-<td>9,987</td>
-<td>1,211</td>
-<td>1,904</td>
-<td>174</td>
-<td>14.4%</td>
-<td>61.1%</td>
+<td align="left">2024-12</td>
+<td align="left">9,987</td>
+<td align="left">1,211</td>
+<td align="left">1,904</td>
+<td align="left">174</td>
+<td align="left">14.4%</td>
+<td align="left">61.1%</td>
 </tr>
 <tr>
-<td>Total</td>
-<td>65,823</td>
-<td>4,809</td>
-<td>13,815</td>
-<td>516</td>
-<td>10.7%</td>
-<td>74.2%</td>
+<td align="left">Total</td>
+<td align="left">65,823</td>
+<td align="left">4,809</td>
+<td align="left">13,815</td>
+<td align="left">516</td>
+<td align="left">10.7%</td>
+<td align="left">74.2%</td>
 </tr>
 </tbody>
 </table>
@@ -797,76 +793,76 @@ em {
 </thead>
 <tbody>
 <tr>
-<td>80</td>
-<td>Education</td>
-<td>274</td>
-<td>239</td>
-<td>87.2%</td>
-<td>[79.3%, 92.4%]</td>
+<td align="left">80</td>
+<td align="left">Education</td>
+<td align="left">274</td>
+<td align="left">239</td>
+<td align="left">87.2%</td>
+<td align="left">[79.3%, 92.4%]</td>
 </tr>
 <tr>
-<td>09</td>
-<td>Petroleum / gas</td>
-<td>166</td>
-<td>86</td>
-<td>51.8%</td>
-<td>[39.5%, 63.9%]</td>
+<td align="left">09</td>
+<td align="left">Petroleum / gas</td>
+<td align="left">166</td>
+<td align="left">86</td>
+<td align="left">51.8%</td>
+<td align="left">[39.5%, 63.9%]</td>
 </tr>
 <tr>
-<td>60</td>
-<td>Transport services</td>
-<td>109</td>
-<td>51</td>
-<td>46.8%</td>
-<td>[32.3%, 61.9%]</td>
+<td align="left">60</td>
+<td align="left">Transport services</td>
+<td align="left">109</td>
+<td align="left">51</td>
+<td align="left">46.8%</td>
+<td align="left">[32.3%, 61.9%]</td>
 </tr>
 <tr>
-<td>85</td>
-<td>Health</td>
-<td>103</td>
-<td>48</td>
-<td>46.6%</td>
-<td>[31.7%, 62.1%]</td>
+<td align="left">85</td>
+<td align="left">Health</td>
+<td align="left">103</td>
+<td align="left">48</td>
+<td align="left">46.6%</td>
+<td align="left">[31.7%, 62.1%]</td>
 </tr>
 <tr>
-<td>48</td>
-<td>Software</td>
-<td>269</td>
-<td>105</td>
-<td>39.0%</td>
-<td>[30.0%, 48.9%]</td>
+<td align="left">48</td>
+<td align="left">Software</td>
+<td align="left">269</td>
+<td align="left">105</td>
+<td align="left">39.0%</td>
+<td align="left">[30.0%, 48.9%]</td>
 </tr>
 <tr>
-<td>72</td>
-<td>IT services</td>
-<td>323</td>
-<td>119</td>
-<td>36.8%</td>
-<td>[28.7%, 45.8%]</td>
+<td align="left">72</td>
+<td align="left">IT services</td>
+<td align="left">323</td>
+<td align="left">119</td>
+<td align="left">36.8%</td>
+<td align="left">[28.7%, 45.8%]</td>
 </tr>
 <tr>
-<td>79</td>
-<td>Business services</td>
-<td>343</td>
-<td>124</td>
-<td>36.2%</td>
-<td>[28.3%, 44.9%]</td>
+<td align="left">79</td>
+<td align="left">Business services</td>
+<td align="left">343</td>
+<td align="left">124</td>
+<td align="left">36.2%</td>
+<td align="left">[28.3%, 44.9%]</td>
 </tr>
 <tr>
-<td>71</td>
-<td>Architecture / engineering</td>
-<td>1,875</td>
-<td>415</td>
-<td>22.1%</td>
-<td>[19.2%, 25.4%]</td>
+<td align="left">71</td>
+<td align="left">Architecture / engineering</td>
+<td align="left">1,875</td>
+<td align="left">415</td>
+<td align="left">22.1%</td>
+<td align="left">[19.2%, 25.4%]</td>
 </tr>
 <tr>
-<td>45</td>
-<td>Construction (rank 38/42)</td>
-<td>4,807</td>
-<td>516</td>
-<td>10.7%</td>
-<td>[9.4%, 12.3%]</td>
+<td align="left">45</td>
+<td align="left">Construction (rank 38/42)</td>
+<td align="left">4,807</td>
+<td align="left">516</td>
+<td align="left">10.7%</td>
+<td align="left">[9.4%, 12.3%]</td>
 </tr>
 </tbody>
 </table>
@@ -883,25 +879,25 @@ em {
 </thead>
 <tbody>
 <tr>
-<td>With placeholders (N = 88,462)</td>
-<td>−1.94</td>
-<td>−0.446</td>
-<td>3,999</td>
-<td>4.5%</td>
+<td align="left">With placeholders (N = 88,462)</td>
+<td align="left">−1.94</td>
+<td align="left">−0.446</td>
+<td align="left">3,999</td>
+<td align="left">4.5%</td>
 </tr>
 <tr>
-<td>Without placeholders (N = 74,347)</td>
-<td>−0.92</td>
-<td>−0.260</td>
-<td>2,903</td>
-<td>3.9%</td>
+<td align="left">Without placeholders (N = 74,347)</td>
+<td align="left">−0.92</td>
+<td align="left">−0.260</td>
+<td align="left">2,903</td>
+<td align="left">3.9%</td>
 </tr>
 <tr>
-<td>Effect-size shift (CEM)</td>
-<td>—</td>
-<td>42% reduction</td>
-<td>—</td>
-<td>—</td>
+<td align="left">Effect-size shift (CEM)</td>
+<td align="left">—</td>
+<td align="left">42% reduction</td>
+<td align="left">—</td>
+<td align="left">—</td>
 </tr>
 </tbody>
 </table>
@@ -920,67 +916,67 @@ em {
 </thead>
 <tbody>
 <tr>
-<td>ind_1 single bidder</td>
-<td>0.500</td>
-<td>0.502</td>
-<td>−0.001</td>
-<td>1.000</td>
-<td>−0.004</td>
-<td>no difference</td>
+<td align="left">ind_1 single bidder</td>
+<td align="left">0.500</td>
+<td align="left">0.502</td>
+<td align="left">−0.001</td>
+<td align="left">1.000</td>
+<td align="left">−0.004</td>
+<td align="left">no difference</td>
 </tr>
 <tr>
-<td>ind_2 short deadline</td>
-<td>0.454</td>
-<td>0.458</td>
-<td>−0.004</td>
-<td>0.0001</td>
-<td>−0.036</td>
-<td>negligible</td>
+<td align="left">ind_2 short deadline</td>
+<td align="left">0.454</td>
+<td align="left">0.458</td>
+<td align="left">−0.004</td>
+<td align="left">0.0001</td>
+<td align="left">−0.036</td>
+<td align="left">negligible</td>
 </tr>
 <tr>
-<td>ind_3 procedure transparency</td>
-<td>0.062</td>
-<td>0.031</td>
-<td>+0.031</td>
-<td>&lt;0.0001</td>
-<td>+0.190</td>
-<td>small effect</td>
+<td align="left">ind_3 procedure transparency</td>
+<td align="left">0.062</td>
+<td align="left">0.031</td>
+<td align="left">+0.031</td>
+<td align="left">&lt;0.0001</td>
+<td align="left">+0.190</td>
+<td align="left">small effect</td>
 </tr>
 <tr>
-<td>ind_4 repeat winner</td>
-<td>0.468</td>
-<td>0.474</td>
-<td>−0.006</td>
-<td>0.043</td>
-<td>−0.025</td>
-<td>negligible</td>
+<td align="left">ind_4 repeat winner</td>
+<td align="left">0.468</td>
+<td align="left">0.474</td>
+<td align="left">−0.006</td>
+<td align="left">0.043</td>
+<td align="left">−0.025</td>
+<td align="left">negligible</td>
 </tr>
 <tr>
-<td>ind_5 price anomaly</td>
-<td>—</td>
-<td>0.232</td>
-<td>—</td>
-<td>—</td>
-<td>—</td>
-<td>not computable (placeholder → NaN)</td>
+<td align="left">ind_5 price anomaly</td>
+<td align="left">—</td>
+<td align="left">0.232</td>
+<td align="left">—</td>
+<td align="left">—</td>
+<td align="left">—</td>
+<td align="left">not computable (placeholder → NaN)</td>
 </tr>
 <tr>
-<td>ind_6 contract splitting</td>
-<td>0.000</td>
-<td>0.041</td>
-<td>−0.041</td>
-<td>&lt;0.0001</td>
-<td>−0.430</td>
-<td>medium (cascade artifact)</td>
+<td align="left">ind_6 contract splitting</td>
+<td align="left">0.000</td>
+<td align="left">0.041</td>
+<td align="left">−0.041</td>
+<td align="left">&lt;0.0001</td>
+<td align="left">−0.430</td>
+<td align="left">medium (cascade artifact)</td>
 </tr>
 <tr>
-<td>ind_8 contract amendments</td>
-<td>0.002</td>
-<td>0.001</td>
-<td>+0.001</td>
-<td>1.000</td>
-<td>+0.044</td>
-<td>no difference</td>
+<td align="left">ind_8 contract amendments</td>
+<td align="left">0.002</td>
+<td align="left">0.001</td>
+<td align="left">+0.001</td>
+<td align="left">1.000</td>
+<td align="left">+0.044</td>
+<td align="left">no difference</td>
 </tr>
 </tbody>
 </table>
@@ -998,60 +994,60 @@ em {
 </thead>
 <tbody>
 <tr>
-<td>Price anomaly (ind_5)</td>
-<td>0.959</td>
-<td>1.000</td>
-<td>48</td>
-<td>48</td>
-<td>yes</td>
+<td align="left">Price anomaly (ind_5)</td>
+<td align="left">0.959</td>
+<td align="left">1.000</td>
+<td align="left">48</td>
+<td align="left">48</td>
+<td align="left">yes</td>
 </tr>
 <tr>
-<td>Repeat winner (ind_4)</td>
-<td>0.929</td>
-<td>1.000</td>
-<td>49</td>
-<td>49</td>
-<td>no</td>
+<td align="left">Repeat winner (ind_4)</td>
+<td align="left">0.929</td>
+<td align="left">1.000</td>
+<td align="left">49</td>
+<td align="left">49</td>
+<td align="left">no</td>
 </tr>
 <tr>
-<td>Single bidder (ind_1)</td>
-<td>0.920</td>
-<td>0.945</td>
-<td>49</td>
-<td>49</td>
-<td>no</td>
+<td align="left">Single bidder (ind_1)</td>
+<td align="left">0.920</td>
+<td align="left">0.945</td>
+<td align="left">49</td>
+<td align="left">49</td>
+<td align="left">no</td>
 </tr>
 <tr>
-<td>Short deadline (ind_2)</td>
-<td>0.519</td>
-<td>0.517</td>
-<td>48</td>
-<td>48</td>
-<td>no</td>
+<td align="left">Short deadline (ind_2)</td>
+<td align="left">0.519</td>
+<td align="left">0.517</td>
+<td align="left">48</td>
+<td align="left">48</td>
+<td align="left">no</td>
 </tr>
 <tr>
-<td>Contract splitting (ind_6)</td>
-<td>0.155</td>
-<td>0.000</td>
-<td>50</td>
-<td>34</td>
-<td>yes</td>
+<td align="left">Contract splitting (ind_6)</td>
+<td align="left">0.155</td>
+<td align="left">0.000</td>
+<td align="left">50</td>
+<td align="left">34</td>
+<td align="left">yes</td>
 </tr>
 <tr>
-<td>Contract amendments (ind_8)</td>
-<td>0.057</td>
-<td>0.000</td>
-<td>50</td>
-<td>4</td>
-<td>no</td>
+<td align="left">Contract amendments (ind_8)</td>
+<td align="left">0.057</td>
+<td align="left">0.000</td>
+<td align="left">50</td>
+<td align="left">4</td>
+<td align="left">no</td>
 </tr>
 <tr>
-<td>Procedure transparency (ind_3)</td>
-<td>0.000</td>
-<td>0.000</td>
-<td>50</td>
-<td>0</td>
-<td>no</td>
+<td align="left">Procedure transparency (ind_3)</td>
+<td align="left">0.000</td>
+<td align="left">0.000</td>
+<td align="left">50</td>
+<td align="left">0</td>
+<td align="left">no</td>
 </tr>
 </tbody>
 </table>
@@ -1070,60 +1066,60 @@ em {
 </thead>
 <tbody>
 <tr>
-<td>H1 central purchasing</td>
-<td>not significant</td>
-<td>0.508</td>
-<td>1.000</td>
-<td>0.002 (negligible)</td>
+<td align="left">H1 central purchasing</td>
+<td align="left">not significant</td>
+<td align="left">0.508</td>
+<td align="left">1.000</td>
+<td align="left">0.002 (negligible)</td>
 </tr>
 <tr>
-<td>H2 award criterion</td>
-<td>significant</td>
-<td>8.0e-17</td>
-<td>4.8e-16</td>
-<td>0.124 (medium)</td>
+<td align="left">H2 award criterion</td>
+<td align="left">significant</td>
+<td align="left">8.0e-17</td>
+<td align="left">4.8e-16</td>
+<td align="left">0.124 (medium)</td>
 </tr>
 <tr>
-<td>H3 lot division</td>
-<td>significant</td>
-<td>2.5e-209</td>
-<td>1.5e-208</td>
-<td>0.008 (negligible)</td>
+<td align="left">H3 lot division</td>
+<td align="left">significant</td>
+<td align="left">2.5e-209</td>
+<td align="left">1.5e-208</td>
+<td align="left">0.008 (negligible)</td>
 </tr>
 <tr>
-<td>H4 joint bidding</td>
-<td>significant</td>
-<td>4.8e-14</td>
-<td>2.9e-13</td>
-<td>1.766 (large; confounded)</td>
+<td align="left">H4 joint bidding</td>
+<td align="left">significant</td>
+<td align="left">4.8e-14</td>
+<td align="left">2.9e-13</td>
+<td align="left">1.766 (large; confounded)</td>
 </tr>
 <tr>
-<td>H5 EU funds</td>
-<td>differentiated</td>
-<td>—</td>
-<td>—</td>
-<td>ind_1/2/6 significant</td>
+<td align="left">H5 EU funds</td>
+<td align="left">differentiated</td>
+<td align="left">—</td>
+<td align="left">—</td>
+<td align="left">ind_1/2/6 significant</td>
 </tr>
 <tr>
-<td>H6 framework agreement</td>
-<td>significant</td>
-<td>5.2e-3</td>
-<td>3.1e-2</td>
-<td>0.018 (negligible)</td>
+<td align="left">H6 framework agreement</td>
+<td align="left">significant</td>
+<td align="left">5.2e-3</td>
+<td align="left">3.1e-2</td>
+<td align="left">0.018 (negligible)</td>
 </tr>
 <tr>
-<td>H7–H8 context flags</td>
-<td>not testable</td>
-<td>—</td>
-<td>—</td>
-<td>data unavailable</td>
+<td align="left">H7–H8 context flags</td>
+<td align="left">not testable</td>
+<td align="left">—</td>
+<td align="left">—</td>
+<td align="left">data unavailable</td>
 </tr>
 <tr>
-<td>H9 geography</td>
-<td>significant</td>
-<td>4.2e-11</td>
-<td>2.5e-10</td>
-<td>0.003 (negligible)</td>
+<td align="left">H9 geography</td>
+<td align="left">significant</td>
+<td align="left">4.2e-11</td>
+<td align="left">2.5e-10</td>
+<td align="left">0.003 (negligible)</td>
 </tr>
 </tbody>
 </table>
@@ -1139,70 +1135,70 @@ em {
 </thead>
 <tbody>
 <tr>
-<td>ind_3 procedure transparency</td>
-<td>1.000</td>
-<td>—</td>
-<td>—</td>
+<td align="left">ind_3 procedure transparency</td>
+<td align="left">1.000</td>
+<td align="left">—</td>
+<td align="left">—</td>
 </tr>
 <tr>
-<td>ind_5 price anomaly</td>
-<td>1.000</td>
-<td>—</td>
-<td>—</td>
+<td align="left">ind_5 price anomaly</td>
+<td align="left">1.000</td>
+<td align="left">—</td>
+<td align="left">—</td>
 </tr>
 <tr>
-<td>ind_1 single bidder</td>
-<td>0.997</td>
-<td>—</td>
-<td>—</td>
+<td align="left">ind_1 single bidder</td>
+<td align="left">0.997</td>
+<td align="left">—</td>
+<td align="left">—</td>
 </tr>
 <tr>
-<td>ind_6 contract splitting</td>
-<td>0.988</td>
-<td>—</td>
-<td>—</td>
+<td align="left">ind_6 contract splitting</td>
+<td align="left">0.988</td>
+<td align="left">—</td>
+<td align="left">—</td>
 </tr>
 <tr>
-<td>ind_2 short deadline</td>
-<td>0.987</td>
-<td>—</td>
-<td>—</td>
+<td align="left">ind_2 short deadline</td>
+<td align="left">0.987</td>
+<td align="left">—</td>
+<td align="left">—</td>
 </tr>
 <tr>
-<td>ind_8 contract amendments</td>
-<td>0.827</td>
-<td>—</td>
-<td>—</td>
+<td align="left">ind_8 contract amendments</td>
+<td align="left">0.827</td>
+<td align="left">—</td>
+<td align="left">—</td>
 </tr>
 <tr>
-<td>ind_4 repeat winner</td>
-<td>0.0003</td>
-<td>0.012 (SD 0.006)</td>
-<td>0.003 (SD 0.005)</td>
+<td align="left">ind_4 repeat winner</td>
+<td align="left">0.0003</td>
+<td align="left">0.012 (SD 0.006)</td>
+<td align="left">0.003 (SD 0.005)</td>
 </tr>
 <tr>
-<td>Composite (all 7)</td>
-<td>0.736</td>
-<td>0.773 (SD 0.002)</td>
-<td>0.770 (SD 0.002)</td>
+<td align="left">Composite (all 7)</td>
+<td align="left">0.736</td>
+<td align="left">0.773 (SD 0.002)</td>
+<td align="left">0.770 (SD 0.002)</td>
 </tr>
 <tr>
-<td>Composite excluding ind_4 (six indicators, incl. ind_5 and ind_6)</td>
-<td>0.995</td>
-<td>—</td>
-<td>—</td>
+<td align="left">Composite excluding ind_4 (six indicators, incl. ind_5 and ind_6)</td>
+<td align="left">0.995</td>
+<td align="left">—</td>
+<td align="left">—</td>
 </tr>
 <tr>
-<td>Composite, four value-free indicators (ind_1, ind_2, ind_3, ind_8)</td>
-<td>0.995</td>
-<td>—</td>
-<td>—</td>
+<td align="left">Composite, four value-free indicators (ind_1, ind_2, ind_3, ind_8)</td>
+<td align="left">0.995</td>
+<td align="left">—</td>
+<td align="left">—</td>
 </tr>
 <tr>
-<td>Composite, three process indicators (ind_1, ind_2, ind_3)</td>
-<td>0.996</td>
-<td>—</td>
-<td>—</td>
+<td align="left">Composite, three process indicators (ind_1, ind_2, ind_3)</td>
+<td align="left">0.996</td>
+<td align="left">—</td>
+<td align="left">—</td>
 </tr>
 </tbody>
 </table>
@@ -1219,46 +1215,46 @@ em {
 </thead>
 <tbody>
 <tr>
-<td>Single bidder (ind_1)</td>
-<td>Single bidder</td>
-<td>no</td>
-<td>none</td>
+<td align="left">Single bidder (ind_1)</td>
+<td align="left">Single bidder</td>
+<td align="left">no</td>
+<td align="left">none</td>
 </tr>
 <tr>
-<td>Short deadline (ind_2)</td>
-<td>Decision period (dispatch-to-award)</td>
-<td>no</td>
-<td>none</td>
+<td align="left">Short deadline (ind_2)</td>
+<td align="left">Decision period (dispatch-to-award)</td>
+<td align="left">no</td>
+<td align="left">none</td>
 </tr>
 <tr>
-<td>Procedure transparency (ind_3, merged)</td>
-<td>Procedure type + no call for tenders (kept separate in CRI)</td>
-<td>no</td>
-<td>none</td>
+<td align="left">Procedure transparency (ind_3, merged)</td>
+<td align="left">Procedure type + no call for tenders (kept separate in CRI)</td>
+<td align="left">no</td>
+<td align="left">none</td>
 </tr>
 <tr>
-<td>Repeat winner (ind_4)</td>
-<td>— (extension beyond core CRI)</td>
-<td>no</td>
-<td>none (but fragile to record deletion, §4.7)</td>
+<td align="left">Repeat winner (ind_4)</td>
+<td align="left">— (extension beyond core CRI)</td>
+<td align="left">no</td>
+<td align="left">none (but fragile to record deletion, §4.7)</td>
 </tr>
 <tr>
-<td>Price anomaly (ind_5)</td>
-<td>— (value-based; not a core CRI process indicator)</td>
-<td>yes</td>
-<td>high (NaN under filter)</td>
+<td align="left">Price anomaly (ind_5)</td>
+<td align="left">— (value-based; not a core CRI process indicator)</td>
+<td align="left">yes</td>
+<td align="left">high (NaN under filter)</td>
 </tr>
 <tr>
-<td>Contract splitting (ind_6)</td>
-<td>— (extension; value-based)</td>
-<td>yes</td>
-<td>high (forced to 0)</td>
+<td align="left">Contract splitting (ind_6)</td>
+<td align="left">— (extension; value-based)</td>
+<td align="left">yes</td>
+<td align="left">high (forced to 0)</td>
 </tr>
 <tr>
-<td>Contract amendments (ind_8)</td>
-<td>Contract modification</td>
-<td>no</td>
-<td>none</td>
+<td align="left">Contract amendments (ind_8)</td>
+<td align="left">Contract modification</td>
+<td align="left">no</td>
+<td align="left">none</td>
 </tr>
 </tbody>
 </table>
@@ -1276,44 +1272,44 @@ em {
 </thead>
 <tbody>
 <tr>
-<td>Germany (all)</td>
-<td>0.231</td>
-<td>0.231</td>
-<td>0.140</td>
-<td>115,493</td>
-<td>92.5%</td>
+<td align="left">Germany (all)</td>
+<td align="left">0.231</td>
+<td align="left">0.231</td>
+<td align="left">0.140</td>
+<td align="left">115,493</td>
+<td align="left">92.5%</td>
 </tr>
 <tr>
-<td>Germany (placeholders removed, nulls retained)</td>
-<td>0.226</td>
-<td>0.228</td>
-<td>0.139</td>
-<td>99,510</td>
-<td>91.5%</td>
+<td align="left">Germany (placeholders removed, nulls retained)</td>
+<td align="left">0.226</td>
+<td align="left">0.228</td>
+<td align="left">0.139</td>
+<td align="left">99,510</td>
+<td align="left">91.5%</td>
 </tr>
 <tr>
-<td>France</td>
-<td>0.274</td>
-<td>0.248</td>
-<td>0.210</td>
-<td>149,228</td>
-<td>91.1%</td>
+<td align="left">France</td>
+<td align="left">0.274</td>
+<td align="left">0.248</td>
+<td align="left">0.210</td>
+<td align="left">149,228</td>
+<td align="left">91.1%</td>
 </tr>
 <tr>
-<td>Italy</td>
-<td>0.239</td>
-<td>0.238</td>
-<td>0.138</td>
-<td>9,096</td>
-<td>91.2%</td>
+<td align="left">Italy</td>
+<td align="left">0.239</td>
+<td align="left">0.238</td>
+<td align="left">0.138</td>
+<td align="left">9,096</td>
+<td align="left">91.2%</td>
 </tr>
 <tr>
-<td>Spain</td>
-<td>0.203</td>
-<td>0.213</td>
-<td>0.156</td>
-<td>8,182</td>
-<td>84.3%</td>
+<td align="left">Spain</td>
+<td align="left">0.203</td>
+<td align="left">0.213</td>
+<td align="left">0.156</td>
+<td align="left">8,182</td>
+<td align="left">84.3%</td>
 </tr>
 </tbody>
 </table>
@@ -1332,52 +1328,52 @@ em {
 </thead>
 <tbody>
 <tr>
-<td>Single bid</td>
-<td>Single bidder (NUMBER_OFFERS = 1; graded: ind_1)</td>
-<td>82,263</td>
-<td>98.1%</td>
-<td>0.909</td>
-<td>0.497</td>
+<td align="left">Single bid</td>
+<td align="left">Single bidder (NUMBER_OFFERS = 1; graded: ind_1)</td>
+<td align="left">82,263</td>
+<td align="left">98.1%</td>
+<td align="left">0.909</td>
+<td align="left">0.497</td>
 </tr>
 <tr>
-<td>Procedure type</td>
-<td>Procedure type (CRI-proxy component)</td>
-<td>82,579</td>
-<td>99.5%</td>
-<td>0.933</td>
-<td>0.934</td>
+<td align="left">Procedure type</td>
+<td align="left">Procedure type (CRI-proxy component)</td>
+<td align="left">82,579</td>
+<td align="left">99.5%</td>
+<td align="left">0.933</td>
+<td align="left">0.934</td>
 </tr>
 <tr>
-<td>Call-for-tender publication</td>
-<td>No call for tenders (CRI-proxy component)</td>
-<td>82,579</td>
-<td>95.6%</td>
-<td>0.440</td>
-<td>0.502</td>
+<td align="left">Call-for-tender publication</td>
+<td align="left">No call for tenders (CRI-proxy component)</td>
+<td align="left">82,579</td>
+<td align="left">95.6%</td>
+<td align="left">0.440</td>
+<td align="left">0.502</td>
 </tr>
 <tr>
-<td>Decision period</td>
-<td>Short deadline (ind_2)</td>
-<td>80,016</td>
-<td>—</td>
-<td>—</td>
-<td>−0.036</td>
+<td align="left">Decision period</td>
+<td align="left">Short deadline (ind_2)</td>
+<td align="left">80,016</td>
+<td align="left">—</td>
+<td align="left">—</td>
+<td align="left">−0.036</td>
 </tr>
 <tr>
-<td>Advertisement period</td>
-<td>— (no counterpart)</td>
-<td>82,579</td>
-<td>—</td>
-<td>—</td>
-<td>—</td>
+<td align="left">Advertisement period</td>
+<td align="left">— (no counterpart)</td>
+<td align="left">82,579</td>
+<td align="left">—</td>
+<td align="left">—</td>
+<td align="left">—</td>
 </tr>
 <tr>
-<td>Multiple valid bids</td>
-<td>— (never calculated in the German export)</td>
-<td>0</td>
-<td>—</td>
-<td>—</td>
-<td>—</td>
+<td align="left">Multiple valid bids</td>
+<td align="left">— (never calculated in the German export)</td>
+<td align="left">0</td>
+<td align="left">—</td>
+<td align="left">—</td>
+<td align="left">—</td>
 </tr>
 </tbody>
 </table>
@@ -1393,25 +1389,25 @@ em {
 </thead>
 <tbody>
 <tr>
-<td>CRI proxy (four core components)</td>
-<td>0.341</td>
-<td>0.266</td>
-<td>0.597</td>
-<td>0.517</td>
+<td align="left">CRI proxy (four core components)</td>
+<td align="left">0.341</td>
+<td align="left">0.266</td>
+<td align="left">0.597</td>
+<td align="left">0.517</td>
 </tr>
 <tr>
-<td>Process composite (five value-free indicators)</td>
-<td>0.278</td>
-<td>0.216</td>
-<td>0.490</td>
-<td>0.452</td>
+<td align="left">Process composite (five value-free indicators)</td>
+<td align="left">0.278</td>
+<td align="left">0.216</td>
+<td align="left">0.490</td>
+<td align="left">0.452</td>
 </tr>
 <tr>
-<td>Published composite (seven indicators)</td>
-<td>0.254</td>
-<td>0.197</td>
-<td>0.481</td>
-<td>0.419</td>
+<td align="left">Published composite (seven indicators)</td>
+<td align="left">0.254</td>
+<td align="left">0.197</td>
+<td align="left">0.481</td>
+<td align="left">0.419</td>
 </tr>
 </tbody>
 </table>
@@ -1428,20 +1424,20 @@ em {
 </thead>
 <tbody>
 <tr>
-<td>Placeholder (VALUE_EURO &lt; 100)</td>
-<td>14,276</td>
-<td>97.8%</td>
-<td>0.0%</td>
-<td>0.0%</td>
-<td>96.5%</td>
+<td align="left">Placeholder (VALUE_EURO &lt; 100)</td>
+<td align="left">14,276</td>
+<td align="left">97.8%</td>
+<td align="left">0.0%</td>
+<td align="left">0.0%</td>
+<td align="left">96.5%</td>
 </tr>
 <tr>
-<td>Regular</td>
-<td>72,141</td>
-<td>5.5%</td>
-<td>89.8%</td>
-<td>0.0%</td>
-<td>1.4%</td>
+<td align="left">Regular</td>
+<td align="left">72,141</td>
+<td align="left">5.5%</td>
+<td align="left">89.8%</td>
+<td align="left">0.0%</td>
+<td align="left">1.4%</td>
 </tr>
 </tbody>
 </table>
@@ -1461,58 +1457,58 @@ em {
 </thead>
 <tbody>
 <tr>
-<td>(b) Six indicators, without ind_5</td>
-<td>complete case</td>
-<td>0.901</td>
-<td>0.749</td>
-<td>0.66</td>
-<td>0.631</td>
-<td>0.662</td>
+<td align="left">(b) Six indicators, without ind_5</td>
+<td align="left">complete case</td>
+<td align="left">0.901</td>
+<td align="left">0.749</td>
+<td align="left">0.66</td>
+<td align="left">0.631</td>
+<td align="left">0.662</td>
 </tr>
 <tr>
-<td>(c) Five value-free indicators, without ind_5 and ind_6</td>
-<td>complete case</td>
-<td>0.883</td>
-<td>0.720</td>
-<td>0.64</td>
-<td>0.573</td>
-<td>0.607</td>
+<td align="left">(c) Five value-free indicators, without ind_5 and ind_6</td>
+<td align="left">complete case</td>
+<td align="left">0.883</td>
+<td align="left">0.720</td>
+<td align="left">0.64</td>
+<td align="left">0.573</td>
+<td align="left">0.607</td>
 </tr>
 <tr>
-<td>(d) Two-tier process/value, 50:50</td>
-<td>complete case</td>
-<td>0.922</td>
-<td>0.762</td>
-<td>0.34</td>
-<td>0.506</td>
-<td>0.598</td>
+<td align="left">(d) Two-tier process/value, 50:50</td>
+<td align="left">complete case</td>
+<td align="left">0.922</td>
+<td align="left">0.762</td>
+<td align="left">0.34</td>
+<td align="left">0.506</td>
+<td align="left">0.598</td>
 </tr>
 <tr>
-<td>(b) Six indicators, without ind_5</td>
-<td>all reliable</td>
-<td>0.938</td>
-<td>0.809</td>
-<td>0.58</td>
-<td>0.691</td>
-<td>0.737</td>
+<td align="left">(b) Six indicators, without ind_5</td>
+<td align="left">all reliable</td>
+<td align="left">0.938</td>
+<td align="left">0.809</td>
+<td align="left">0.58</td>
+<td align="left">0.691</td>
+<td align="left">0.737</td>
 </tr>
 <tr>
-<td>(c) Five value-free indicators, without ind_5 and ind_6</td>
-<td>all reliable</td>
-<td>0.924</td>
-<td>0.786</td>
-<td>0.50</td>
-<td>0.686</td>
-<td>0.729</td>
+<td align="left">(c) Five value-free indicators, without ind_5 and ind_6</td>
+<td align="left">all reliable</td>
+<td align="left">0.924</td>
+<td align="left">0.786</td>
+<td align="left">0.50</td>
+<td align="left">0.686</td>
+<td align="left">0.729</td>
 </tr>
 <tr>
-<td>(d) Two-tier process/value, 50:50</td>
-<td>all reliable</td>
-<td>0.896</td>
-<td>0.730</td>
-<td>0.58</td>
-<td>0.414</td>
-<td>0.564</td>
+<td align="left">(d) Two-tier process/value, 50:50</td>
+<td align="left">all reliable</td>
+<td align="left">0.896</td>
+<td align="left">0.730</td>
+<td align="left">0.58</td>
+<td align="left">0.414</td>
+<td align="left">0.564</td>
 </tr>
 </tbody>
 </table>
@@ -1531,36 +1527,36 @@ em {
 </thead>
 <tbody>
 <tr>
-<td>Buyers</td>
-<td>50</td>
-<td>42</td>
-<td>8</td>
-<td>84.0%</td>
-<td>[71.5%, 91.7%]</td>
+<td align="left">Buyers</td>
+<td align="left">50</td>
+<td align="left">42</td>
+<td align="left">8</td>
+<td align="left">84.0%</td>
+<td align="left">[71.5%, 91.7%]</td>
 </tr>
 <tr>
-<td>Suppliers</td>
-<td>50</td>
-<td>44</td>
-<td>6</td>
-<td>88.0%</td>
-<td>[76.2%, 94.4%]</td>
+<td align="left">Suppliers</td>
+<td align="left">50</td>
+<td align="left">44</td>
+<td align="left">6</td>
+<td align="left">88.0%</td>
+<td align="left">[76.2%, 94.4%]</td>
 </tr>
 <tr>
-<td>Combined</td>
-<td>100</td>
-<td>86</td>
-<td>14</td>
-<td>86.0%</td>
-<td>[77.9%, 91.5%]</td>
+<td align="left">Combined</td>
+<td align="left">100</td>
+<td align="left">86</td>
+<td align="left">14</td>
+<td align="left">86.0%</td>
+<td align="left">[77.9%, 91.5%]</td>
 </tr>
 <tr>
-<td>Automated estimate (strict, fuzzy ≥ 70 = TP)</td>
-<td>100</td>
-<td>93</td>
-<td>7</td>
-<td>93.0%</td>
-<td>[86.3%, 96.6%]</td>
+<td align="left">Automated estimate (strict, fuzzy ≥ 70 = TP)</td>
+<td align="left">100</td>
+<td align="left">93</td>
+<td align="left">7</td>
+<td align="left">93.0%</td>
+<td align="left">[86.3%, 96.6%]</td>
 </tr>
 </tbody>
 </table>
@@ -1574,24 +1570,24 @@ em {
 </thead>
 <tbody>
 <tr>
-<td>Threshold 80</td>
-<td>47.6%</td>
-<td>18.8%</td>
+<td align="left">Threshold 80</td>
+<td align="left">47.6%</td>
+<td align="left">18.8%</td>
 </tr>
 <tr>
-<td>Threshold 85 (chosen)</td>
-<td>39.1%</td>
-<td>12.6%</td>
+<td align="left">Threshold 85 (chosen)</td>
+<td align="left">39.1%</td>
+<td align="left">12.6%</td>
 </tr>
 <tr>
-<td>Threshold 90</td>
-<td>32.6%</td>
-<td>9.2%</td>
+<td align="left">Threshold 90</td>
+<td align="left">32.6%</td>
+<td align="left">9.2%</td>
 </tr>
 <tr>
-<td>Threshold 95</td>
-<td>28.1%</td>
-<td>6.9%</td>
+<td align="left">Threshold 95</td>
+<td align="left">28.1%</td>
+<td align="left">6.9%</td>
 </tr>
 </tbody>
 </table></body></html>

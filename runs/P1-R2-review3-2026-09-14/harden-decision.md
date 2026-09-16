@@ -14,7 +14,7 @@ Befund-Verifikation: `befund-verifikation.md` — 11/11 Punkte valide (Tabelle B
 | 6 §4.8 Proxy-Reichweite | Mittelwert-Shift beim Proxy belassen; OpenTender-Produktionsindex "not recomputed"; Export-Befund (kein Betrag, value-missing-Flag) benannt | P1-R3-P48 (c1c) |
 | 7 Figure 1 Lesbarkeit | v2.1: 8 × 7.4 in, 9-pt, Einbettung 160 mm (build_pdf F1) → ~7.1 pt; Selbstcheck OK; PNG + PDF-Seite 12 angesehen (Boxen getrennt, kein Ueberlauf) | P1-R3-F1b |
 | 8 Upload-Checkliste | Figure-1-Anweisung oben + Schritt 4 ersetzt ("immer hochladen und ersetzen"); MD5-Zeilen aktualisiert | – |
-| 9 README | Key Findings auf Manuskript-Stand, toter data.europa-Link → DAS-Link, Decarolis 2020; docs/review-Zeile bleibt Stefan-Entscheidung | Faithfulness R3-RM1 OK |
+| 9 README | Key Findings auf Manuskript-Stand, TED-Link (16.09. korrigiert: data.europa.eu ist live und DAS-Erstlink; README wieder darauf, API-Seite ergaenzt), Decarolis 2020; docs/review-Zeile bleibt Stefan-Entscheidung | Faithfulness R3-RM1 OK |
 | 10 "pre-registered" App. B | → "version-controlled (§3.4)" / "outside the version-controlled gates" | – |
 | 11 CPV 85 | "health services (CPV 85)" == Tab. 6 / Fig. 3 "Health" | – |
 
@@ -43,3 +43,8 @@ Stand: PDF MD5 **4533a4ea…** (36 S.), .docx **4e061b42…** (Roundtrip 4,707),
 Offen (Stefan): Supplementary-Zeile `docs/review/` (Z.348) — Codex empfiehlt streichen; Portal-Upload; Push-Scope.
 
 ## Nachtrag (2026-09-14): Supplementary-Zeile `docs/review/` auf Stefans Entscheidung gestrichen → PDF MD5 **737cf584…** (36 S.). Offen nur noch Portal-Upload + Push-Scope.
+
+## Nachtrag 2026-09-16 (Stefan: Formatierung S. 5 / Public-Repo)
+- Tabellen: Blocksatz in Zellen + fehlender Abstand vor Tabellen waren fpdf2-Defaults, keine Konvention → `<td align="left">`, `ln(2)` vor/nach Tabellen. App. C: Markdown-Liste ohne Leerzeile rendert als Fliesstext → Satz (a)–(d), Wortlaut unveraendert (R3D-01, Selbstreview; keine inhaltliche Aenderung). draft.pdf MD5 **224f0ed9d8e0…** (36 S.).
+- README-Link: data.europa.eu ist live (200) und DAS-Erstlink — Runde-3-Begruendung "toter Link" war falsch, korrigiert (README zurueck, API-Seite ergaenzt). Lehre: Link-Status per curl pruefen, nicht aus Memory.
+- Public-Repo: sauber (keine Reviewer-Texte auf origin/main), aber stale. Kuratierter Push (README, scripts/, tests/, config/, pyproject) ohne `paper/submission/reviewer-reports*`, `response-to-reviewers*`, `runs/` → Stefan-Entscheidung; zusaetzlich neue Zenodo-Version, damit die DAS-Archivzusage die §4.8/§4.9-Scripts deckt.

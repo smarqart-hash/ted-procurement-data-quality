@@ -433,11 +433,7 @@ A systematic hypothesis sweep tested nine structural and contextual factors agai
 
 Of six investigative leads generated through exploratory analysis, three fell entirely after statistical hardening: Lead 1 (contract splitting) was consistent with base-rate expectations (Monte Carlo simulation: 30 observed vs. 48.1 expected, p = 1.0); Lead 2 (Bremen's elevated scores) normalized within a city-state comparison corridor (0.233 vs. 0.235 benchmark); Lead 4 (Frankfurt's anomaly) was explained by Bundesbank headquarters confounding. Of the remaining three leads, Lead 3 (buyer–supplier pair concentration) retained 189 of 214 pairs (88.3%) after removing circular and confounder-driven associations; Lead 5 (temporal shifts) showed insufficient sample size; and Lead 6 (OPE anomalies) yielded 125 of 200 plausible cases warranting further investigation. These results illustrate how silent contamination generates false leads: each initially plausible anomaly dissolved under statistical hardening, consuming analytical resources that could have been directed at genuine irregularities.
 
-Additional quality checks performed outside the version-controlled gates:
-- Lot-vs-notice robustness check: 99.4% of placeholder values are exactly 0.01 or 1.00 at both lot and notice level, confirming consistency
-- DÖE upstream triangulation: independent confirmation of placeholder persistence in eForms era
-- Threshold sensitivity analysis: entity resolution precision at thresholds 80/85/90/95 confirms 85 as balanced choice
-- H4 placeholder sensitivity: CEM-ATE with and without placeholders leads to same qualitative conclusion
+Additional quality checks performed outside the version-controlled gates: (a) lot-vs-notice robustness check—99.4% of placeholder values are exactly 0.01 or 1.00 at both lot and notice level, confirming consistency; (b) DÖE upstream triangulation—independent confirmation of placeholder persistence in the eForms era; (c) threshold sensitivity analysis—entity resolution precision at thresholds 80/85/90/95 confirms 85 as a balanced choice; (d) H4 placeholder sensitivity—CEM-ATE with and without placeholders leads to the same qualitative conclusion.
 
 ## Appendix D: Entity Resolution Methodology
 

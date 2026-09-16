@@ -96,7 +96,9 @@ def sanitize_html_for_fpdf(html: str) -> str:
     # Finde <td>...</td> und <th>...</th> und bereinige innere Tags.
     # WICHTIG: (?:\s[^>]*)? statt [^>]* — sonst matcht <th[^>]*> faelschlich
     # auch <thead> (th + "ead" als [^>]*) und frisst <thead>/<tr> mit weg.
-    html = re.sub(r'<td(?:\s[^>]*)?>(.*?)</td>', lambda m: f'<td>{strip_inner_tags(m)}</td>', html, flags=re.DOTALL)
+    # align="left": fpdf2-Tabellenzellen ohne align werden im Blocksatz gesetzt (breite
+    # Wortluecken in schmalen Spalten); Kopfzellen bleiben zentriert (fpdf2-Default).
+    html = re.sub(r'<td(?:\s[^>]*)?>(.*?)</td>', lambda m: f'<td align="left">{strip_inner_tags(m)}</td>', html, flags=re.DOTALL)
     html = re.sub(r'<th(?:\s[^>]*)?>(.*?)</th>', lambda m: f'<th>{strip_inner_tags(m)}</th>', html, flags=re.DOTALL)
 
     # fpdf2 mag kein <hr>
@@ -153,11 +155,18 @@ def build_pdf(md_text: str, output_path: Path):
             # fpdf2 2.8.x: Tabellenzellen ohne eigenes Style erben den zuletzt aktiven
             # Font-Style des Textstroms (z.B. <em>Notes:</em> vor der Tabelle -> ganze
             # Tabelle kursiv). Daher vor jeder <table> den Font explizit zuruecksetzen.
-            for piece in re.split(r"(?=<table>)", section_html):
+            # Zusaetzlich an </table> splitten, um vor und nach jeder Tabelle einen
+            # Abstand zu setzen (write_html klebt die Kopfzeile sonst an den Absatz).
+            for piece in re.split(r"(?=<table>)|(?<=</table>)", section_html):
                 if not piece.strip():
                     continue
                 pdf.set_font("TNR", "", 11)
+                is_table = piece.lstrip().startswith("<table>")
+                if is_table:
+                    pdf.ln(2)
                 pdf.write_html(piece)
+                if is_table:
+                    pdf.ln(2)
         except Exception as e:
             print(f"  HTML-Warnung in Section {section_id}: {str(e)[:100]}")
             # Fallback: Plain-Text rendern

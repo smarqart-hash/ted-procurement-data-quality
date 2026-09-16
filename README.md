@@ -45,7 +45,7 @@ Scoring configuration: [`config/scoring_v1.2.yaml`](config/scoring_v1.2.yaml)
 
 ### Data
 
-1. Download TED CSV bulk data: <https://ted.europa.eu/en/simap/developers-corner-for-reusers>
+1. Download TED CSV bulk data: <https://data.europa.eu/data/datasets/ted-csv> (API and file downloads: <https://ted.europa.eu/en/simap/developers-corner-for-reusers>)
 2. Filter: CPV 45\*, Country DE, Period 2018--2023
 3. Place file in `data/raw/`
 4. Verify checksums: `sha256sum -c data/checksums.sha256`
@@ -78,7 +78,7 @@ config/         Scoring configuration (YAML, versioned)
 
 | Source | License | Usage |
 |--------|---------|-------|
-| [TED](https://ted.europa.eu/en/simap/developers-corner-for-reusers) (European Commission) | CC BY 4.0 | Primary data source |
+| [TED](https://data.europa.eu/data/datasets/ted-csv) (European Commission) | CC BY 4.0 | Primary data source |
 | [DÖE](https://oeffentlichevergabe.de) (Datenservice Öffentlicher Einkauf) | dl-de/by-2-0 | Upstream triangulation |
 
 ## Disclaimer

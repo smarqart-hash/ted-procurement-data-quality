@@ -110,3 +110,16 @@ Abstract 250/250 (hart PASS); PDF MD5 **10895a81e33dbc2dd0146e082db38d54** == dr
 
 ## Nachtrag Supplementary-Zeile (2026-09-14, Stefan: "streiche")
 "All review documents: `docs/review/`" aus dem Supplementary-Block entfernt (Ordner gitignored, nicht oeffentlich). Neubuild: PDF MD5 **737cf584131feafec846cf228d979900** == draft.pdf, 36 Seiten, Tabellen 1–16, "docs/review" nicht mehr im PDF-Text. Letter/.docx unveraendert (4e061b42…). **R6: PASS — kein offener Stefan-Punkt mehr ausser Portal-Upload und Push-Scope.**
+
+## Nachtrag Layout + Public-Scope (2026-09-16)
+| Pruefpunkt | Ist | Status |
+|---|---|---|
+| Tabellen-Layout | `build_pdf.py`: `<td align="left">` (fpdf2 2.8.7 setzt Zellen ohne align im Blocksatz → breite Wortluecken), `ln(2)` vor/nach jeder Tabelle (Kopfzeile klebte am Absatz). Seiten 5, 26, 28, 32 angesehen; Tab. 12 passt jetzt auf eine Seite | PASS |
+| App. C Liste | Markdown-Liste ohne Leerzeile rendert als " - "-Fliesstext → Aufzaehlungssatz (a)–(d), Wortlaut unveraendert (wie Supplementary-Block; fpdf2-Bullet-Fallback vermeiden) | PASS |
+| Manuskript-PDF | draft.pdf MD5 **224f0ed9d8e0bd6753f99016a8c36a42**, 36 Seiten, Tabellen 1–16, 0 Warnungen. **ACHTUNG: Kopie nach paper/submission/ war gesperrt (Viewer offen) — nach Schliessen `cp paper/draft.pdf paper/submission/Marquart_2026_PlaceholderContaminationTED.pdf` und MD5 abgleichen.** | OFFEN (Kopie) |
+| Body / Abstract / PSS | 13,314 / 250 / 118 (Body +4 durch (a)–(d); Letter-Note "13,310" bleibt gueltig) | PASS |
+| Letter .docx | unveraendert 4e061b42… | PASS |
+| README | TED-Link zurueck auf data.europa.eu (DAS-Erstlink; beide Links live HTTP 200 am 16.09.; Runde-3-Notiz "tot" war falsch), API-Seite ergaenzt | PASS (oeffentlich erst mit Push) |
+| Bekannte Restgrenze | fpdf2 kennt kein keep-with-next: eine Tabellen-Caption kann am Seitenende stehen, die Tabelle auf der Folgeseite (z. B. Tab. 5, S. 28/29). Kosmetisch, kein Gate | INFO |
+| Public-Repo | `origin/main` = 3d225cc (28.02.): kein `paper/`, kein `runs/`, keine Reviewer-Texte → sauber, aber 57 Commits zurueck: README alt, 24 neue Analyse-Scripts + 13 Tests fehlen, Zenodo-Version ebenfalls aelter als §4.8/§4.9-Analysen. DAS verspricht "All analysis code … available" → vor/bei Einreichung kuratierter Push noetig (Stefan-Gate) | HOLD (Stefan) |
+**R6: PASS** (Public-Sync = offener Stefan-Punkt; Submission-Kopie nachholen).

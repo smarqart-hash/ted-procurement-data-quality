@@ -285,3 +285,15 @@
 **ALT:** Seven integrity indicators; four re-implement red flags of the DIGIWHIST Corruption Risk Index (CRI), one follows the OpenTender contract-modification indicator, and three are extensions of this study (repeat winner, price anomaly, contract splitting):
 
 **NEU:** Seven integrity indicators: three re-implement four red flags of the DIGIWHIST Corruption Risk Index (CRI) (procedure type and no call for tenders are merged into one indicator), one follows the OpenTender contract-modification indicator, and three are extensions of this study (repeat winner, price anomaly, contract splitting):
+
+# Nachtrag Layout 2026-09-16
+
+## R3D-01 (draft.md, App. C Liste -> Satz; Wortlaut unveraendert)
+**ALT:** Additional quality checks performed outside the version-controlled gates:
+- Lot-vs-notice robustness check: 99.4% of placeholder values are exactly 0.01 or 1.00 at both lot and notice level, confirming consistency
+- DÖE upstream triangulation: independent confirmation of placeholder persistence in eForms era
+- Threshold sensitivity analysis: entity resolution precision at thresholds 80/85/90/95 confirms 85 as balanced choice
+- H4 placeholder sensitivity: CEM-ATE with and without placeholders leads to same qualitative conclusion
+
+
+**NEU:** Additional quality checks performed outside the version-controlled gates: (a) lot-vs-notice robustness check—99.4% of placeholder values are exactly 0.01 or 1.00 at both lot and notice level, confirming consistency; (b) DÖE upstream triangulation—independent confirmation of placeholder persistence in the eForms era; (c) threshold sensitivity analysis—entity resolution precision at thresholds 80/85/90/95 confirms 85 as a balanced choice; (d) H4 placeholder sensitivity—CEM-ATE with and without placeholders leads to the same qualitative conclusion.
