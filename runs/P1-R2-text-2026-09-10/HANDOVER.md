@@ -1,12 +1,14 @@
 # CONTINUATION 2026-09-16 — Stefans Durchsicht der heutigen Edits in Letter und Manuskript
 
 **Arbeitsort:** Haupt-Checkout `C:/Users/stefa/Documents/Claude Code Test/osint vergabe`, Branch `revision/paper1-minor-r2`,
-HEAD **1b6a3f3**, Tree clean. Agent-Worktrees ungeeignet (data/, docs/ nur hier); Subagenten schreiben per Bash-Heredoc mit
+HEAD = Commit der Durchsicht vom 16.09. (nach 2abec45), Tree clean. Agent-Worktrees ungeeignet (data/, docs/ nur hier); Subagenten schreiben per Bash-Heredoc mit
 absolutem Pfad in den Haupt-Checkout (Write-Tool blockt dort; Skript-Erfolgsmeldung ist kein Beleg — Dateizustand per grep pruefen).
 **Revisionsbranch NIE pushen:** Commit 4ee6ca3 enthaelt die unredigierten Entity-Mappings (Kontaktdaten). Public-Sync laeuft nur ueber
 kuratierte Branches (`public/sync-2026-09-16` = f2acd17, gepusht; Worktree `.claude/worktrees/public-sync`).
 
-**Aufgabe der Fortsetzung:** Stefan geht die heutigen Aenderungen in `paper/submission/response-to-reviewers-R2.md` und
+**Durchsicht 16.09. ERLEDIGT (Stefan-Freigabe):** einziger Befund = Summary-Tabelle nannte die ER-Reproduzierbarkeits-Offenlegung nicht → Change-/Location-Zelle "Additional verification" ergaenzt (R3G-01 in `alt-neu-paare.md`, blind PASS), .docx neu (MD5 **c30966f639ec…**, Roundtrip 3,778 == 3,778, 5 Probes), Checkliste/Manifest nachgezogen. Manuskript/PDF unveraendert (ab170436…). Kein Push.
+
+**Urspruengliche Aufgabe der Fortsetzung (erledigt):** Stefan geht die heutigen Aenderungen in `paper/submission/response-to-reviewers-R2.md` und
 `paper/draft.md` noch einmal durch. Ziel ist Lesen/Freigeben, nicht Neuschreiben; bei jeder Textaenderung gilt der Build-Ablauf unten.
 
 ## Diffs auf einen Blick
@@ -44,7 +46,7 @@ PDF `paper/submission/Marquart_2026_PlaceholderContaminationTED.pdf` MD5 **ab170
    Absatz "Older passages and Figure 1" (jede Korrektur einmal, keine Prozesshistorie); neuer Absatz Reproduzierbarkeits-Limitation
    (identisch zu §5.5 skaliert) + Satz zur neuen Zenodo-Version (R3F-02).
 4. Wordcount-Note Z.13: "10,760 → 13,440 words" (Checkliste Cover-Letter-Feld identisch).
-Stand: .docx `paper/submission/response-to-reviewers-R2.docx` MD5 **6c8ac887e260…**, Roundtrip 3,899 == 3,899 (Build
+Stand: .docx `paper/submission/response-to-reviewers-R2.docx` MD5 **c30966f639ec…** (nach R3G-01; davor 6c8ac887e260…), Roundtrip 3,778 == 3,778 (Build
 `python paper/build_letter_docx.py <md> <docx>`).
 
 ## Public-Repo / Archiv (erledigt 16.09.)
@@ -65,7 +67,7 @@ v1.1-Config; kein paper/, runs/, docs/). Release v1.1.0 → Zenodo **10.5281/zen
    uebernehmen, Scope pruefen, Push nur mit Stefans Wort; danach ggf. Release v1.1.1.
 
 ## Offen (Stefan)
-Portal-Upload nach `upload-checklist.md`: PDF ab170436…, .docx 6c8ac887…, Figure_1.png ersetzen (c0cd499f…), Affiliation "Independent",
+Portal-Upload nach `upload-checklist.md`: PDF ab170436…, .docx c30966f6…, Figure_1.png ersetzen (c0cd499f…), Affiliation "Independent",
 Cover-Letter-Feld = Wordcount-Note. Danach Memory auf SUBMITTED setzen. Due 2026-10-09.
 
 ---
@@ -138,7 +140,7 @@ definiert (Plattformnamen per Web-Quelle bestaetigt), "at most six rather than s
 
 **Erledigt (2026-09-16, Teil 2):** Letter-Endredaktion (−20 %, "I", Selbstkommentierung/Prozess-Chronik raus, blind PASS-WITH-FIXES umgesetzt) → .docx **933391ed2111…**; DAS: 692 Tests, Konzept-DOI 10.5281/zenodo.19071392 → PDF **2faa40fdfdd0…** (36 S.). Public-Sync Runde 2: depersonalize_draft.py ausgeschlossen, Reste neutralisiert, `compute_scores.py --config/--exclude-placeholders/--output`, Requirements + README-Reproduktionspfad (`python -m`), Testzahl 692.
 
-**Naechster Schritt (Stefan): Portal-Upload** nach `upload-checklist.md` (PDF ab170436ed3d…, .docx 6c8ac887e260…, Figure 1 ersetzen!). Public-Repo + Zenodo v1.1.0 sind erledigt — Portal-Upload ist der letzte offene Schritt.
+**Naechster Schritt (Stefan): Portal-Upload** nach `upload-checklist.md` (PDF ab170436ed3d…, .docx c30966f639ec…, Figure 1 ersetzen!). Public-Repo + Zenodo v1.1.0 sind erledigt — Portal-Upload ist der letzte offene Schritt.
 **Erledigt (2026-09-16, Teil 4):** Public-Sync Runde 3 — Mappings kontaktdaten-redigiert publiziert (without_ph bit-identisch), README Path A/B, v1.1-Config getrackt, §5.5/Letter praezisiert, Z.340 Konzept-DOI.
 **Erledigt (2026-09-16, Teil 3):** Reproduzierbarkeit Entity Resolution: `list(set)`-Reihenfolge → ind_4/6/8 lauf-abhaengig; Fix `sorted()`, `--entity-mapping`, fuenf eingefrorene Artefakte (Score-Parquets + Mappings) im Replikationspaket, §5.5-Limitation + Letter-Absatz; Evidenz `runs/P1-R2-review3-2026-09-14/repro-entity-resolution-2026-09-16.md`.
 **Public-Repo (Stefan-Entscheidung):** `origin/main` ist sauber (kein paper/, runs/, keine Reviewer-Texte) aber 57 Commits zurueck; DAS verspricht den Code.

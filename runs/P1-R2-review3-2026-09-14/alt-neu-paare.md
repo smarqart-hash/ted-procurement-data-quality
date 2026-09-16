@@ -329,3 +329,10 @@ While preparing the replication package, a computational limitation of the entit
 **ALT:** The archived score files on which all reported figures rest are now part of the replication package, and the clustering has been made order-independent.
 
 **NEU:** The archived score files on which all reported figures rest are now part of the replication package, and the clustering has been made order-independent. The replication package has been updated accordingly and archived as a new Zenodo version (10.5281/zenodo.22793891; the version of the first submission remains available under 10.5281/zenodo.19071393); the Data Availability Statement cites both the concept DOI and this version.
+
+## R3G-01 (Letter, Summary-Tabelle Zeile "Additional verification", 2026-09-16 Durchsicht)
+**ALT:** | Additional verification | Re-derivation of all headline figures | All reproduced; ρ = 0.995 attribution, CEM matching covariate, two reporting errors, and older passages including Figure 1 corrected | §1; §3.3; §4.3; §4.5; §4.6; §4.7; §4.8; §5.5; §6; Tables 7, 11; Appendices A–B; Figure 1 |
+
+**NEU:** | Additional verification | Re-derivation of all headline figures | All reproduced; ρ = 0.995 attribution, CEM matching covariate, two reporting errors, and older passages including Figure 1 corrected; entity-resolution reproducibility limitation disclosed and the replication package re-archived | §1; §3.3; §4.3; §4.5; §4.6; §4.7; §4.8; §5.5; §6; Tables 7, 11; Appendices A–B; Figure 1; Data Availability Statement |
+
+Grund: Die Tabellenzeile nannte die dritte Selbst-Offenlegung (ER-Reproduzierbarkeit, §5.5 + DAS/Zenodo v1.1.0) nicht, obwohl der Fliesstext des Abschnitts sie enthaelt.

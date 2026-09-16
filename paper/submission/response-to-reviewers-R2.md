@@ -31,7 +31,7 @@ All section references below refer to the revised manuscript.
 | AE | Author contributions in CRediT format, before the references | Rewritten as "Term: Initials" for 12 CRediT terms; disclosure statements placed at the end of the main text before the references | Author Contributions |
 | Self-correction 1 | "1 of 46" in §4.6 | Figure rested on a composite that still contained ind_6 (which used the placeholder value in scoring v1.1); replaced by the value-free figure (5 of 46) with the reason stated | §4.6; Table 9 |
 | Self-correction 2 | "Existing systems … exposed" in §5.5 | Tested for OpenTender.eu and found not to hold in its published export; exposure scoped to analyses that use the TED CSV value fields directly | §4.8; §5.5; §6 |
-| Additional verification | Re-derivation of all headline figures | All reproduced; ρ = 0.995 attribution, CEM matching covariate, two reporting errors, and older passages including Figure 1 corrected | §1; §3.3; §4.3; §4.5; §4.6; §4.7; §4.8; §5.5; §6; Tables 7, 11; Appendices A–B; Figure 1 |
+| Additional verification | Re-derivation of all headline figures | All reproduced; ρ = 0.995 attribution, CEM matching covariate, two reporting errors, and older passages including Figure 1 corrected; entity-resolution reproducibility limitation disclosed and the replication package re-archived | §1; §3.3; §4.3; §4.5; §4.6; §4.7; §4.8; §5.5; §6; Tables 7, 11; Appendices A–B; Figure 1; Data Availability Statement |
 | Citation correction | Open Contracting Partnership (2024) carried the 2016 title | Title and URL corrected | References |
 
 ---
