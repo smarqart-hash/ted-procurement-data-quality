@@ -5,7 +5,7 @@ meldet die 6er-Sanity (1/46, Paper Z.184) und schreibt JSON + Markdown nach
 runs/P1-R2-measurements-2026-09-09/.
 
 Datenladen wie run_top50_breakdown.py; OSINT_DATA_ROOT ist optional und defaultet auf
-<repo>/data/processed (Daten gitignored, nur im Haupt-Repo vorhanden).
+<repo>/data/processed (the frozen score files ship with the repository).
 
 Aufruf:
     python -m scripts.analysis.run_ph_top50_valuefree_rank

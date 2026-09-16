@@ -2,7 +2,7 @@
 
 Logik-Tests mit synthetischen Mini-Daten (Perzentil-Logik, Budget-Zaehlung, Ausschluss von
 ind_5 + ind_6) + ein Integrationstest gegen die echten v1.1-Daten (46/50), der geskippt
-wird, wenn die Parquets fehlen (gitignored, nur im Haupt-Repo vorhanden).
+wird, wenn die Parquets fehlen.
 """
 
 from __future__ import annotations

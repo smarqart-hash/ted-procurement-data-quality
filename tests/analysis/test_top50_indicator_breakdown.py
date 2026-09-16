@@ -2,7 +2,7 @@
 
 Logik-Tests mit synthetischen Fixtures + Integrationstest gegen die echten v1.1-Daten
 (46/50-Reproduktion). Der Integrationstest wird geskippt, wenn die Parquets fehlen
-(gitignored, nur im Haupt-Repo vorhanden).
+(skipped when the parquet files are absent).
 """
 
 from __future__ import annotations

@@ -1,7 +1,7 @@
 """Runner fuer D1 — fuehrt build_breakdown aus und schreibt JSON + Markdown-Review.
 
-Reads data/processed/ (override with OSINT_DATA_ROOT); writes JSON + Markdown to runs/ (override with OSINT_OUT_ROOT).
-(gitignored, nicht committet — nur die Paper-Tabelle wird committet).
+Reads data/processed/ (override with OSINT_DATA_ROOT) and writes JSON + Markdown to runs/
+(override with OSINT_OUT_ROOT).
 
 Aufruf:
     python -m scripts.analysis.run_top50_breakdown
